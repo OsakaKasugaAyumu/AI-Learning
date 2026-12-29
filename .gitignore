@@ -1,0 +1,14 @@
+.preview/
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+.private/
+personal/
+AI-Learning-note-*.html
+AI-Learning-note-*.json
+AI-Learning-task-*.html
+AI-Learning-task-*.json
+.DS_Store
+Thumbs.db

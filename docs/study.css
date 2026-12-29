@@ -1,0 +1,109 @@
+/* Added components. The original reader.css governs type, colors and page width. */
+.skip{position:absolute;left:1em;top:-10em;padding:.3em .9em;background:var(--green);color:white;z-index:9}
+.skip:focus{top:.5em;color:white}
+article>p+p,.prose p+p,.case-text p+p{margin-top:.65rem}
+article>p.eyebrow+h1{margin-top:.25rem}
+h1,h2{text-wrap:balance}
+article h2{margin-top:1.38rem}
+article .prompt{margin:.9rem 0}
+article .prompt p{font:1rem/1.82 var(--serif)}
+article .hero{padding:0 0 .7rem}
+article .pager{margin-top:1.6rem}
+article .hint,details .meta{margin:.5rem 0}
+article dl>div{grid-template-columns:9rem minmax(0,1fr)}
+article dd p+p{margin-top:.38rem}
+ul.steps,ol.steps{margin:.46rem 0 .88rem;padding-left:1.45rem}
+.steps li{padding-left:.16rem;margin:.2rem 0}
+.leaf{padding:.36rem 0}
+.prompt b{font-weight:650}
+.choice h3{margin-bottom:.22rem}
+.choice .links{margin-top:.38rem}
+.headline{color:var(--ink)}
+fieldset{padding:0;border:0;min-width:0;margin:.8rem 0}
+legend{padding:0;color:var(--green);font:600 .94rem/1.7 var(--ui)}
+.picks{display:flex;gap:.56rem;flex-wrap:wrap;margin:.55rem 0}
+.picks button{font:.94rem/1.7 var(--ui);padding:.42rem .72rem;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.picks button:hover:not([aria-pressed=true]){background:var(--tint)}
+.result{border-left:3px solid var(--green);padding-left:.8rem;line-height:1.8}
+.result.retry{border-color:var(--terra)}
+.result b{font:650 .92rem/1.75 var(--ui);color:var(--green)}
+.result.retry b{color:var(--terra)}
+details>div.expand{padding-top:.48rem}
+summary{list-style-position:outside;margin-left:1.1em;overflow-wrap:anywhere}
+summary:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--terra);outline-offset:.24rem}
+details>summary::marker{color:var(--green)}
+aside summary{margin-left:1em}
+aside .hint{font:.83rem/1.65 var(--ui)}
+.nowrap{white-space:nowrap}
+a.quiet{font:.89rem/1.6 var(--ui)}
+a,li,dt,label,button{overflow-wrap:anywhere}
+ol li::marker{font:600 .88em/1 var(--ui);color:var(--green)}
+.dir{list-style:none;margin:0;padding:0}
+.dir li{border-top:1px solid var(--line);padding:.65rem 0 .8rem}
+.dir>li>a,.dir>li>div>a{font:600 1.01rem/1.7 var(--ui)}
+.dir li .num{display:inline-block;min-width:2.2rem}
+.dir li p{font-size:1rem;line-height:1.75;margin:.15rem 0}
+.dir li .meta{font:.86rem/1.65 var(--ui);margin:.12rem 0}
+.dir li .hint{font:.88rem/1.65 var(--ui)}
+.tagrow a{font:.92rem/1.72 var(--ui)}
+section .tagrow{margin:.5rem 0 1rem}
+.readings li{padding:.3rem 0}
+.readings li p{font-size:.95rem}
+pre{tab-size:4}
+pre code{font:inherit}
+.formlabel{display:block;color:var(--green);font:600 .95rem/1.6 var(--ui);margin:1.06rem 0 .32rem}
+input[type=date],select,textarea,input[type=text]{max-width:100%;font:1rem/1.75 var(--serif);background:#fffdf7;border:1px solid #899991;color:var(--ink);border-radius:.18rem;padding:.4rem .65rem}
+select{font:1rem/1.75 var(--ui);max-width:100%;min-width:0}
+textarea{display:block;resize:vertical;width:100%;min-height:5.3rem}
+input[type=text]{width:100%}
+input[type=search]{max-width:100%;font-size:1rem}
+button.primary:disabled{opacity:.65}
+button{max-width:100%}
+.records .actions{display:flex;flex-wrap:wrap;gap:.65rem;margin:1.08rem 0 .55rem;align-items:baseline;font:.92rem/1.6 var(--ui)}
+.error{color:var(--terra)}
+code{white-space:normal}
+pre code{white-space:pre-wrap}
+.group-title{padding-top:.4rem}
+.jump{font:.91rem/1.7 var(--ui);display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;margin:.5rem 0}
+.chapters{margin:.8rem 0}
+.chapters .current{margin:.7rem 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mobile-only{display:none}
+.lesson .mobile-only>summary{font-size:.93rem}
+aside .group a{overflow-wrap:anywhere}
+.headinglink{font-size:.83rem;font-family:var(--ui);font-weight:500}
+.instructions h3{font-size:1.13rem;margin-top:.9rem}
+.no-js .interactive,.js .fallback{display:none!important}
+.prose h2,.notebody h2{margin-top:1.32rem}
+.prose p,.notebody p{margin-top:.55rem}
+:target{scroll-margin-top:1.2rem}
+@media(max-width:52rem){
+  .js aside{display:none}
+  .js .mobile-only{display:block;margin-top:.55rem;padding:.25rem 0 .53rem;border-bottom:1px solid var(--line)}
+  .mobile-only aside{display:block;position:static;margin:.6rem 0 0;padding:.52rem 0;border-bottom:0}
+  .layout{padding-top:.9rem}
+  .mobile-only aside .group{display:block}
+}
+@media(max-width:44rem){
+ article dl>div{grid-template-columns:minmax(0,1fr)}
+ .pager{align-items:flex-start}
+ .nav{row-gap:0}
+ .picks{display:grid;grid-template-columns:minmax(0,1fr)}
+ .picks button{width:100%}
+ .dir li .num{min-width:1.47rem}
+ .wrap.nav{font-size:.84rem}
+ .meta{line-height:1.7}
+ .tools input[type=search]{width:100%}
+ .links,.road{row-gap:.52rem}
+}
+@media print{
+ .mobile-only,.picks,.actions,.interactive,.skip,.tools,.no-print,.nav,.links,.road,.jump,.controls{display:none!important}
+ .no-js .fallback,.js .fallback{display:block!important}
+ details{break-inside:auto}
+ details>*:not(summary){display:block!important}
+ summary{list-style:none;margin-left:0}
+ article dl>div,.prompt,pre{break-inside:avoid}
+ h1,h2,h3,dt,summary{break-after:avoid}
+ body{background:white;color:black}
+ a{text-decoration:none}
+}

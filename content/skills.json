@@ -1,0 +1,412 @@
+[
+  {
+    "name": "测试",
+    "title": "评测集、故障注入与判题有效性",
+    "criteria": [
+      "V01",
+      "V03",
+      "V04",
+      "V06",
+      "V07"
+    ],
+    "refs": [
+      {
+        "title": "Min 等，FActScore，EMNLP 2023",
+        "loc": "摘要，12076–12100 页",
+        "scope": "把长回答拆成可核的事实单元，记录可支持比例。人物传记基准不能直接给企业幻觉率定分母",
+        "url": "https://aclanthology.org/2023.emnlp-main.741/"
+      },
+      {
+        "title": "Breck 等，The ML Test Score，IEEE Big Data 2017",
+        "loc": "研究摘要，生产测试与监控",
+        "scope": "支持把数据、模型及生产监控分开检查。本文分值和清单长度不迁入本项目",
+        "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/"
+      },
+      {
+        "title": "GitHub Actions，About continuous integration",
+        "loc": "About continuous integration、持续集成测试",
+        "scope": "CI 可按变更运行构建测试并报告结果。线上告警和回退要有额外证据",
+        "url": "https://docs.github.com/en/actions/get-started/continuous-integration"
+      }
+    ],
+    "gap": "已有回归和版本入口。另补提示变化、断言消失、整例跳过以及接口成功但业务错误。推理精度要有独立输出基准，不能用工具成功率替代",
+    "small": "先为一张工单写出可独立核查的预期，再故意破坏一项结果。先分清已执行、跳过和无法判断，再统计误报与漏报。确认测试可信后再换企业框架",
+    "left": "pytest、Mock、UI 自动化、真实 CI 与压测平台实践另证"
+  },
+  {
+    "name": "框架",
+    "title": "模型选择、提示与框架接入",
+    "criteria": [
+      "A01",
+      "A09",
+      "A11",
+      "A13",
+      "M01"
+    ],
+    "refs": [],
+    "gap": "提示调优、指令遵循、上下文裁剪、技能版本及框架实际使用各有不同证据。平台搭建和二开未被自写循环覆盖",
+    "small": "先冻结工具及请求，用 C 保存真实模型动作和解析结果。逐次改变一个示例、模板或可见技能。检查缺参补问、错误动作和停止，换框架时复用同一对照集",
+    "left": "LangChain、LangGraph、Dify、Coze、LlamaIndex 等按岗核明列、举例和优先关系。平台交付与自研运行时分列"
+  },
+  {
+    "name": "鉴权",
+    "title": "身份、授权和实际写入",
+    "criteria": [
+      "A02",
+      "A03",
+      "A14",
+      "R04"
+    ],
+    "refs": [
+      {
+        "title": "OpenID Connect Core 1.0，errata set 2",
+        "loc": "§1 Introduction、§2 ID Token",
+        "scope": "说明用户身份验证及声明。身份正确无法单独证明业务授权，SSO 实现也未限定 OIDC",
+        "url": "https://openid.net/specs/openid-connect-core-1_0.html"
+      },
+      {
+        "title": "Sandhu、Ferraiolo、Kuhn，NIST Model for RBAC，2000",
+        "loc": "摘要，角色权限与不同层次模型",
+        "scope": "用主体、角色和权限拆解访问条件。用户对某次具体工具写入的确认另查",
+        "url": "https://www.nist.gov/publications/nist-model-role-based-access-control-towards-unified-standard"
+      }
+    ],
+    "gap": "现有动作许可与检索过滤无法独立证明用户认证、角色同步、审计及多租户边界。确认时的对象和最终执行载荷需对得上",
+    "small": "复用两种身份和一条工单，先验工具名与参数，再分别改资源、改角色和撤权。用独立日志判断读写是否生效。企业令牌由既有身份设施处理",
+    "left": "SSO、RBAC、组织角色同步和沙箱环境需真实集成。未指定 OIDC 的岗位不强制该协议"
+  },
+  {
+    "name": "协同",
+    "title": "状态交接、重复动作与恢复",
+    "criteria": [
+      "A04",
+      "A06",
+      "A07",
+      "A08",
+      "R12"
+    ],
+    "refs": [
+      {
+        "title": "PostgreSQL 17",
+        "loc": "§3.4 Transactions",
+        "scope": "事务可整体提交或回滚。外部系统的实际动作需另有流水",
+        "url": "https://www.postgresql.org/docs/17/tutorial-transactions.html"
+      },
+      {
+        "title": "Apache Kafka 4.1 Design",
+        "loc": "Message Delivery Semantics",
+        "scope": "输出写入与消费位置之间的关系，外部目标要另行协调。未推断招聘方实际使用某种配置",
+        "url": "https://kafka.apache.org/41/design/design/"
+      },
+      {
+        "title": "Shinn 等，Reflexion，NeurIPS 2023",
+        "loc": "§3，PDF 第 3–4 页",
+        "scope": "反馈、反思记录和后续行为应拆开观察。后续尝试仍需独立验证，不据生成解释推断任务成功。是否采用该算法要按实际问题判断",
+        "url": "https://arxiv.org/pdf/2303.11366"
+      }
+    ],
+    "gap": "同步回填、子任务交接、可取消、丢回执和外部幂等分别验证。反思与重试也需分开，记录模型是否真的基于失败原因修正",
+    "small": "只给一个工单多加一个子任务。中断后换权限，重放同一意图或延迟回填，独立统计业务提交与通知。提议修正时对照原错误与新结果",
+    "left": "跨服务一致性、持久队列和长任务生产记录另查。出现“多工具”不能推出并行实现"
+  },
+  {
+    "name": "检索",
+    "title": "RAG 从召回到可核实答复",
+    "criteria": [
+      "R04",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R13"
+    ],
+    "refs": [
+      {
+        "title": "Min 等，FActScore，EMNLP 2023",
+        "loc": "摘要，12076–12100 页",
+        "scope": "把长回答拆成可核的事实单元，记录可支持比例。人物传记基准不能直接给企业幻觉率定分母",
+        "url": "https://aclanthology.org/2023.emnlp-main.741/"
+      },
+      {
+        "title": "Yang 等，HotpotQA，EMNLP 2018",
+        "loc": "论文第 2375 页，支持事实集合与回答的评测方法",
+        "scope": "回答与支持事实集合可以分别评估，集合完全匹配只是此数据集的一种口径。不能据此把多证据集齐定成所有 RAG 的硬要求",
+        "url": "https://aclanthology.org/D18-1259.pdf"
+      },
+      {
+        "title": "Thorne 等，FEVER，NAACL 2018",
+        "loc": "§5.2 Evaluation，论文第 814 页",
+        "scope": "在判定需要证据的类别时可接受完整的替代证据组。可用作去重、漏一条和满足任一整组的研究参照，证据未知仍需单独标明",
+        "url": "https://aclanthology.org/N18-1074.pdf"
+      }
+    ],
+    "gap": "召回率和找到全部必要证据是两个不同的问题。多路融合、知识图谱、重排及拒答的适用条件不同",
+    "small": "同一问答准备两份互补来源与一个副本，分别拿走一条、放入矛盾条目、撤回权限。对比无检索、直供依据与真实检索，分别报告集齐、重排、引用、误答和误拒",
+    "left": "向量数据库、企业文档解析、图谱关系维护和生产索引刷新需另核"
+  },
+  {
+    "name": "数据",
+    "title": "数据来源、样本族与上线特征",
+    "criteria": [
+      "N08",
+      "V03",
+      "V06",
+      "N01"
+    ],
+    "refs": [
+      {
+        "title": "Breck 等，The ML Test Score，IEEE Big Data 2017",
+        "loc": "研究摘要，生产测试与监控",
+        "scope": "支持把数据、模型及生产监控分开检查。本文分值和清单长度不迁入本项目",
+        "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/"
+      }
+    ],
+    "gap": "第一次准备评测题时，就可以检查数据来自哪里、怎样划分。随机切分一次无法验证数据清洗、合成配比、标注一致性、采集时点、撤销和训练与服务之间的特征差异",
+    "small": "给每条题登记来源、授权用途、族 ID、版本及时间，保留改写关系。模拟同族跨集、撤销与未来字段，核报告能否发现。固定一次切分供多项对照复用",
+    "left": "标注工作流、SQL、Pandas、Spark、数据平台责任和真实数据权限另证。样本族规则随任务定义"
+  },
+  {
+    "name": "接口",
+    "title": "企业 API、事务、缓存与队列",
+    "criteria": [
+      "A02",
+      "A07",
+      "A10",
+      "L13",
+      "V12",
+      "V15"
+    ],
+    "refs": [
+      {
+        "title": "OpenAPI 3.1.1",
+        "loc": "§4.8.10 Operation Object、§4.8.13 Request Body、§4.8.16–17 Responses 与 Response",
+        "scope": "给操作、请求体和响应独立定义。校验形状还需另查业务含义",
+        "url": "https://spec.openapis.org/oas/v3.1.1.html"
+      },
+      {
+        "title": "RFC 6585",
+        "loc": "§4，429 Too Many Requests",
+        "scope": "频率限制与 Retry-After 的可选语义。没有给出账单一致性承诺",
+        "url": "https://www.rfc-editor.org/rfc/rfc6585.html#section-4"
+      },
+      {
+        "title": "PostgreSQL 17",
+        "loc": "§3.4 Transactions",
+        "scope": "事务可整体提交或回滚。外部系统的实际动作需另有流水",
+        "url": "https://www.postgresql.org/docs/17/tutorial-transactions.html"
+      },
+      {
+        "title": "Apache Kafka 4.1 Design",
+        "loc": "Message Delivery Semantics",
+        "scope": "输出写入与消费位置之间的关系，外部目标要另行协调。未推断招聘方实际使用某种配置",
+        "url": "https://kafka.apache.org/41/design/design/"
+      }
+    ],
+    "gap": "工具契约只覆盖一段。限流、流式终止、事务提交、重复消息、缓存撤权和账单结算可以各自失败，建议新增独立的企业集成检查记录",
+    "small": "同一虚构请求改为返回 429、流式半包、提交成功却失去回执、队列重投。由外部真值表分别核执行次数、应答、恢复、退费和缓存可见性",
+    "left": "Python Web 与异步、REST 或 gRPC、SQL、Redis、Kafka 在不同岗位的强度不同。模拟器不折抵使用年限"
+  },
+  {
+    "name": "集成",
+    "title": "业务闭环与跨端交付",
+    "criteria": [
+      "V01",
+      "V12",
+      "D02",
+      "A12"
+    ],
+    "refs": [
+      {
+        "title": "OpenAPI 3.1.1",
+        "loc": "§4.8.10 Operation Object、§4.8.13 Request Body、§4.8.16–17 Responses 与 Response",
+        "scope": "给操作、请求体和响应独立定义。校验形状还需另查业务含义",
+        "url": "https://spec.openapis.org/oas/v3.1.1.html"
+      }
+    ],
+    "gap": "业务单据、MES、ERP、客户界面与设备状态均需独立证据。现场协议和领域语义不在单纯的函数调用验收内",
+    "small": "先用一张虚构工单代替外部系统，对照模型建议、服务回执、业务表和用户实际可见状态。检查“成功回包但订单未落”的反例，保留可替代合法流程",
+    "left": "前后端、第三方接口、企业系统版本、现场联调及培训按原岗核。真实系统权限与现场结果未取得"
+  },
+  {
+    "name": "发布",
+    "title": "部署、观测、灰度和恢复",
+    "criteria": [
+      "V07",
+      "V09",
+      "V10",
+      "V12",
+      "V13",
+      "V14"
+    ],
+    "refs": [
+      {
+        "title": "Kubernetes Deployments",
+        "loc": "Rolling Back a Deployment、Failed Deployment",
+        "scope": "记录发布修订、进度和回滚。检测到停滞不证明自动回退或业务恢复",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+      },
+      {
+        "title": "GitHub Actions，About continuous integration",
+        "loc": "About continuous integration、持续集成测试",
+        "scope": "CI 可按变更运行构建测试并报告结果。线上告警和回退要有额外证据",
+        "url": "https://docs.github.com/en/actions/get-started/continuous-integration"
+      },
+      {
+        "title": "W3C，Trace Context",
+        "loc": "§3 Trace Context HTTP Headers Format",
+        "scope": "用于跨请求传播上下文，传播标识仍需对照业务执行和告警",
+        "url": "https://www.w3.org/TR/trace-context/"
+      }
+    ],
+    "gap": "在这批候选的固定版本中，还没有定位到能说明上线、告警和回退全过程的完整证据。灰度发布、持续集成、故障熔断、告警送达和回滚各自需要验证。要判断线上改动的效果，还需独立分流和分析",
+    "small": "沿用相同探针和前版契约，分开记录进程、就绪、业务完成、告警送达与恢复。只改模型或提示让服务健康但业务退化。要求归因时再查分流和观测缺口",
+    "left": "Linux、Docker、K8s、CI/CD、真实告警、客户运维和线上样本仍待核。构造分组不能证明线上收益"
+  },
+  {
+    "name": "优化",
+    "title": "性能、计量与模型服务",
+    "criteria": [
+      "V08",
+      "V15",
+      "L06",
+      "L11",
+      "L13"
+    ],
+    "refs": [
+      {
+        "title": "RFC 6585",
+        "loc": "§4，429 Too Many Requests",
+        "scope": "频率限制与 Retry-After 的可选语义。没有给出账单一致性承诺",
+        "url": "https://www.rfc-editor.org/rfc/rfc6585.html#section-4"
+      },
+      {
+        "title": "PostgreSQL 17",
+        "loc": "§3.4 Transactions",
+        "scope": "事务可整体提交或回滚。外部系统的实际动作需另有流水",
+        "url": "https://www.postgresql.org/docs/17/tutorial-transactions.html"
+      }
+    ],
+    "gap": "区分调用成本、任务成本、重试、用户计费与结算。质量下降造成的快速错误不能作为性能收益",
+    "small": "在同一输入和质量约束下分别记录首响应、完成时间、请求失败、模型版本、输入输出量、重试和业务终态。重放重复回调时单查账本",
+    "left": "没有企业单价、服务目标与真实硬件时，保留原始量和未知。GPU 评价另锁环境"
+  },
+  {
+    "name": "训练",
+    "title": "数据配比、适配与训练迁移",
+    "criteria": [
+      "N02",
+      "N05",
+      "N06",
+      "N08",
+      "N09",
+      "N10",
+      "N11"
+    ],
+    "refs": [
+      {
+        "title": "Liu 等，GPT Understands, Too，arXiv 2103.10385",
+        "loc": "摘要，P-Tuning",
+        "scope": "连续提示嵌入可学习，普通提示词模板比较与低秩适配均需分开记录，具体变体待核",
+        "url": "https://arxiv.org/abs/2103.10385"
+      }
+    ],
+    "gap": "SFT、适配器、量化底座、可训练的连续提示、偏好目标和奖励验证需要不同对象。懂方法、实践、独立训练与生产迭代不可合并",
+    "small": "先复用小样本与已有留出题，核有效监督词、冻结参数、可训练分支与重载。对照适配前后任务结果。有明确职责再细化训练路线",
+    "left": "PyTorch、分布式训练、真实数据、算力预算和可复核的提升仍待证"
+  },
+  {
+    "name": "治理",
+    "title": "版本、隔离与审计",
+    "criteria": [
+      "A03",
+      "A14",
+      "R04",
+      "V06",
+      "V07",
+      "H03"
+    ],
+    "refs": [
+      {
+        "title": "OpenID Connect Core 1.0，errata set 2",
+        "loc": "§1 Introduction、§2 ID Token",
+        "scope": "说明用户身份验证及声明。身份正确无法单独证明业务授权，SSO 实现也未限定 OIDC",
+        "url": "https://openid.net/specs/openid-connect-core-1_0.html"
+      },
+      {
+        "title": "Sandhu、Ferraiolo、Kuhn，NIST Model for RBAC，2000",
+        "loc": "摘要，角色权限与不同层次模型",
+        "scope": "用主体、角色和权限拆解访问条件。用户对某次具体工具写入的确认另查",
+        "url": "https://www.nist.gov/publications/nist-model-role-based-access-control-towards-unified-standard"
+      },
+      {
+        "title": "W3C，Trace Context",
+        "loc": "§3 Trace Context HTTP Headers Format",
+        "scope": "用于跨请求传播上下文，传播标识仍需对照业务执行和告警",
+        "url": "https://www.w3.org/TR/trace-context/"
+      }
+    ],
+    "gap": "沙箱边界、数据访问、角色审计、工具指令来源与评测资料使用应分开。研究中没有单独验证企业容器隔离",
+    "small": "沿用同一主体和工单，在测试记录中使用虚构身份。核日志泄露、跨用户缓存、审计遗漏与撤权后再次执行。跨服务追踪标识只能定位请求",
+    "left": "需有授权环境才能验证真实隔离与合规。普通安全要求不能直接推出差分隐私预算"
+  },
+  {
+    "name": "交付",
+    "title": "需求拆解、上线实绩和客户验收",
+    "criteria": [
+      "V01",
+      "V04",
+      "V12",
+      "V13"
+    ],
+    "refs": [
+      {
+        "title": "Breck 等，The ML Test Score，IEEE Big Data 2017",
+        "loc": "研究摘要，生产测试与监控",
+        "scope": "支持把数据、模型及生产监控分开检查。本文分值和清单长度不迁入本项目",
+        "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/"
+      },
+      {
+        "title": "OpenAPI 3.1.1",
+        "loc": "§4.8.10 Operation Object、§4.8.13 Request Body、§4.8.16–17 Responses 与 Response",
+        "scope": "给操作、请求体和响应独立定义。校验形状还需另查业务含义",
+        "url": "https://spec.openapis.org/oas/v3.1.1.html"
+      }
+    ],
+    "gap": "把真实用户、可用上线产品、用户培训能力、英语、现场交付与工程功能分开列。后几项没有可由 C 程序独自提供的任职证明",
+    "small": "同一项目整理需求、业务成功与失败样本、演示说明、故障处置与回退清单。明确演示环境和本人负责范围。已有可披露的真实记录才用于经验核对",
+    "left": "工龄、客户履历、实际用户、驻场能力、团队职责与语言能力不能模拟获得"
+  },
+  {
+    "name": "感知",
+    "title": "语音、图像和实际设备",
+    "criteria": [
+      "X01",
+      "X02",
+      "X03",
+      "X12",
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "refs": [],
+    "gap": "语音评分、唤醒、声纹、分割、三维关键点、时序同步与 PLC 联调在现有指标里没有完整覆盖。检测正确也不证明设备实际动作",
+    "small": "先界定对应任务、单位和独立参考。只在目标岗要求时补各自原始论文、数据及评测协议，复用相同输入和时间标记。未论证的专项暂不定义新门槛",
+    "left": "不把语音转写当语音评分，不把模拟反馈当实机。现场风险与板卡需独立确认"
+  },
+  {
+    "name": "专业",
+    "title": "专项方法、学历与领域门槛",
+    "criteria": [
+      "X07",
+      "X09",
+      "X10",
+      "N01",
+      "V04"
+    ],
+    "refs": [],
+    "gap": "知识图谱、优化决策、几何验证、语言听评及平台运营不宜统一映到 Agent。专业、院校、外语、客户背景各自留在岗位条件中",
+    "small": "先复用一条可人工复核的领域反例。没有独立领域真值时保留研究问题。确认目标职责后再论证新判据",
+    "left": "211 或同等海外名校、小语种、C++ 阅读测试等只按相应岗位解释，不能凭本科与 C 经验认定符合"
+  }
+]

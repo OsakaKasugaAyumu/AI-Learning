@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>xiph/rnnoise · AI Learning · 纯 C 学 AI</title>
+<link rel="stylesheet" href="../reader.css"><link rel="stylesheet" href="../study.css">
+<script defer src="../study.js"></script>
+</head><body id="top">
+<a class="skip" href="#content">跳到正文</a>
+<header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b> / 纯 C 学 AI</a><span class="stamp">AGENT HARNESS　 /　 MCP　 /　 LLM</span></div>
+<nav class="wrap nav" aria-label="站点栏目"><a href="../index.html">总览</a><a href="../tasks.html">任务卡</a><a href="../notes.html">学习笔记</a><a href="../road.html">四种用途</a><a href="../skills.html">企业技能</a><a href="../checks.html">验证方法</a><a href="../repos.html" aria-current="page">源码索引</a><a href="../record.html">学习记录</a></nav></header>
+<main id="content" class="lesson"><div class="links"><a href="../repos.html">源码索引</a><span aria-hidden="true">/</span>降噪与生成</div><div class="layout"><aside aria-label="章节目录"><h2>G18　降噪与生成</h2><div class="group"><a href="../repos/56.html" aria-current="page">56　rnnoise</a><a href="../repos/57.html">57　voxtral-tts.c</a><a href="../repos/58.html">58　iris.c</a></div><div class="leaf"><a href="../repos.html#p4">同用途项目 →</a></div></aside><article><div class="hero"><p class="eyebrow">仓 56　/　xiph/rnnoise</p><h1>rnnoise</h1><p class="lead">逐帧降噪、频带增益与语音活动估计</p><div class="links"><a href="https://github.com/xiph/rnnoise/tree/70f1d256acd4b34a572f999a05c87bf00b67730d">查看固定提交 70f1d256ac ↗</a><a href="../road.html#p4">AI 专项能力扩展</a></div></div><h2>先读哪一段</h2><p>分析当前帧，卷积层与三个 GRU 状态预测增益及语音活动概率，处理延迟频谱后合成。</p><div class="prompt"><b>带着这个反例去读</b><p>对干净语音、静音、噪声和混合音分开测，先对齐帧延迟，再比较失真、噪声残留和状态重置。</p></div><p class="hint">额外准备　频谱、基音、跨帧记忆、干净与带噪配对音频</p><p class="note">已有降噪与语音活动检测路径。现有检查项目没有单列音频增强质量，仍需按该任务另设参考。</p><nav class="pager" aria-label="连续阅读"><a href="../repos.html#p4">← 返回源码索引</a><a href="../checks.html">按验证方法查找 →</a></nav></article></div></main>
+<footer><div class="wrap" style="padding:0"><span>OsakaKasugaAyumu　/　<a href="https://github.com/OsakaKasugaAyumu/AI-Learning">GitHub 仓库</a>　·　<a href="https://osakakasugaayumu.github.io/Harness/">Harness 源码阅读指南</a>　·　<a href="../about.html">版本与来源</a></span><a href="#top">回到页首 ↑</a></div></footer>
+</body></html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>espressif/esp-nn · AI Learning · 纯 C 学 AI</title>
+<link rel="stylesheet" href="../reader.css"><link rel="stylesheet" href="../study.css">
+<script defer src="../study.js"></script>
+</head><body id="top">
+<a class="skip" href="#content">跳到正文</a>
+<header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b> / 纯 C 学 AI</a><span class="stamp">AGENT HARNESS　 /　 MCP　 /　 LLM</span></div>
+<nav class="wrap nav" aria-label="站点栏目"><a href="../index.html">总览</a><a href="../tasks.html">任务卡</a><a href="../notes.html">学习笔记</a><a href="../road.html">四种用途</a><a href="../skills.html">企业技能</a><a href="../checks.html">验证方法</a><a href="../repos.html" aria-current="page">源码索引</a><a href="../record.html">学习记录</a></nav></header>
+<main id="content" class="lesson"><div class="links"><a href="../repos.html">源码索引</a><span aria-hidden="true">/</span>量化算子</div><div class="layout"><aside aria-label="章节目录"><h2>G14　量化算子</h2><div class="group"><a href="../repos/45.html">45　CMSIS-NN</a><a href="../repos/46.html" aria-current="page">46　esp-nn</a></div><div class="leaf"><a href="../repos.html#p2">同用途项目 →</a></div></aside><article><div class="hero"><p class="eyebrow">仓 46　/　espressif/esp-nn</p><h1>esp-nn</h1><p class="lead">ESP 系列 INT8 卷积的 ANSI C 与优化对照</p><div class="links"><a href="https://github.com/espressif/esp-nn/tree/01a078669fa1d11576e79046a7fd14e7aba1f8dd">查看固定提交 01a078669f ↗</a><a href="../road.html#p2">个人职业差异化</a></div></div><h2>先读哪一段</h2><p>标量路径累加乘积与偏置，再量化并按激活范围截断。</p><div class="prompt"><b>带着这个反例去读</b><p>构造奇数通道、负移位、非零零点和边界填充，逐元素对照独立整数参考，测有无优化时工作区差异。</p></div><p class="hint">额外准备　ESP-IDF、目标芯片、标量参考和汇编边界</p><h2>按问题追到代码</h2><p class="hint">点击技术名称可查验证方法。以下标签描述已读到的材料，不代表工程验收结果。</p><details><summary>C 机制　/　线性量化的舍入和饱和</summary><div class="expand"><p>有可读的整数卷积、缩放和钳位。</p><div class="links"><a href="https://github.com/espressif/esp-nn/blob/01a078669fa1d11576e79046a7fd14e7aba1f8dd/src/convolution/esp_nn_conv_ansi.c#L56-L97">固定版本源码 ↗</a><a href="../checks/L08.html">L08　线性量化的舍入和饱和</a></div></div></details><details><summary>C 机制　/　端侧模型、算子与内存峰值</summary><div class="expand"><p>有可读的整数卷积、缩放和钳位。</p><div class="links"><a href="https://github.com/espressif/esp-nn/blob/01a078669fa1d11576e79046a7fd14e7aba1f8dd/src/convolution/esp_nn_conv_ansi.c#L56-L97">固定版本源码 ↗</a><a href="../checks/D01.html">D01　端侧模型、算子与内存峰值</a></div></div></details><nav class="pager" aria-label="连续阅读"><a href="../repos.html#p2">← 返回源码索引</a><a href="../checks.html">按验证方法查找 →</a></nav></article></div></main>
+<footer><div class="wrap" style="padding:0"><span>OsakaKasugaAyumu　/　<a href="https://github.com/OsakaKasugaAyumu/AI-Learning">GitHub 仓库</a>　·　<a href="https://osakakasugaayumu.github.io/Harness/">Harness 源码阅读指南</a>　·　<a href="../about.html">版本与来源</a></span><a href="#top">回到页首 ↑</a></div></footer>
+</body></html>

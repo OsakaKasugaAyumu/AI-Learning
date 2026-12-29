@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>nenadmarkus/pico · AI Learning · 纯 C 学 AI</title>
+<link rel="stylesheet" href="../reader.css"><link rel="stylesheet" href="../study.css">
+<script defer src="../study.js"></script>
+</head><body id="top">
+<a class="skip" href="#content">跳到正文</a>
+<header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b> / 纯 C 学 AI</a><span class="stamp">AGENT HARNESS　 /　 MCP　 /　 LLM</span></div>
+<nav class="wrap nav" aria-label="站点栏目"><a href="../index.html">总览</a><a href="../tasks.html">任务卡</a><a href="../notes.html">学习笔记</a><a href="../road.html">四种用途</a><a href="../skills.html">企业技能</a><a href="../checks.html">验证方法</a><a href="../repos.html" aria-current="page">源码索引</a><a href="../record.html">学习记录</a></nav></header>
+<main id="content" class="lesson"><div class="links"><a href="../repos.html">源码索引</a><span aria-hidden="true">/</span>视觉检测与 OCR</div><div class="layout"><aside aria-label="章节目录"><h2>G16　视觉检测与 OCR</h2><div class="group"><a href="../repos/48.html" aria-current="page">48　pico</a><a href="../repos/49.html">49　sod</a><a href="../repos/50.html">50　yolo2_light</a><a href="../repos/51.html">51　lw.PPOCR.C</a></div><div class="leaf"><a href="../repos.html#p4">同用途项目 →</a></div></aside><article><div class="hero"><p class="eyebrow">仓 48　/　nenadmarkus/pico</p><h1>pico</h1><p class="lead">滑窗级联检测、级联训练与人脸框评测</p><div class="links"><a href="https://github.com/nenadmarkus/pico/tree/6ed0feb156a66965b0383fa0e1f5cf2573239567">查看固定提交 6ed0feb156 ↗</a><a href="../road.html#p4">AI 专项能力扩展</a></div></div><h2>先读哪一段</h2><p>多尺度扫描后合并相邻预测。验证程序按最高 IoU 匹配真值，区分忽略框、首次命中和重复检测，再累积精确率、召回率和 AP。</p><div class="prompt"><b>带着这个反例去读</b><p>构造同一真值两次命中、跨忽略框和无目标三张图，手算分母与匹配。改变步长后记录漏检和耗时。</p></div><p class="hint">额外准备　级联格式、坐标约定、标注与评测分母</p><h2>按问题追到代码</h2><p class="hint">点击技术名称可查验证方法。以下标签描述已读到的材料，不代表工程验收结果。</p><details><summary>C 机制　/　检测的类别与位置</summary><div class="expand"><p>检测与评测可分别定位。此处为人脸单类评测，不能推出多类性能。</p><div class="links"><a href="https://github.com/nenadmarkus/pico/blob/6ed0feb156a66965b0383fa0e1f5cf2573239567/core/picornt.c#L580-L591">固定版本源码 ↗</a><a href="../checks/X03.html">X03　检测的类别与位置</a></div></div></details><nav class="pager" aria-label="连续阅读"><a href="../repos.html#p4">← 返回源码索引</a><a href="../checks.html">按验证方法查找 →</a></nav></article></div></main>
+<footer><div class="wrap" style="padding:0"><span>OsakaKasugaAyumu　/　<a href="https://github.com/OsakaKasugaAyumu/AI-Learning">GitHub 仓库</a>　·　<a href="https://osakakasugaayumu.github.io/Harness/">Harness 源码阅读指南</a>　·　<a href="../about.html">版本与来源</a></span><a href="#top">回到页首 ↑</a></div></footer>
+</body></html>

@@ -1,0 +1,3785 @@
+[
+  {
+    "id": "01",
+    "name": "bravenewxyz/agent-c",
+    "group": "G01",
+    "groupName": "通用 Agent 循环",
+    "purpose": 1,
+    "role": "最小模型与工具循环",
+    "mechanism": "将流式模型片段拼为工具请求，把工具输出按调用 ID 写回对话。主循环每次输入最多进入五轮。",
+    "risk": "在无副作用替身中拆分参数和调用 ID，分别输入缺失字段、未知工具名和超过五轮的响应，记录真实执行次数。",
+    "cost": "Apple 框架、模型替身、分片输入、替换工具",
+    "sha": "f047f274c02f38c1eedcfb09c50ce0e037654c3e",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "单工具执行、回填及轮数限制。单次阻塞上界另核。",
+        "url": "https://github.com/bravenewxyz/agent-c/blob/f047f274c02f38c1eedcfb09c50ce0e037654c3e/agent.c#L326-L351"
+      },
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "识别增量工具参数，尚需验证按名校验及边界截断。",
+        "url": "https://github.com/bravenewxyz/agent-c/blob/f047f274c02f38c1eedcfb09c50ce0e037654c3e/agent.c#L115-L139"
+      },
+      {
+        "key": "A05",
+        "kind": "直",
+        "clue": "单工具执行、回填及轮数限制。单次阻塞上界另核。",
+        "url": "https://github.com/bravenewxyz/agent-c/blob/f047f274c02f38c1eedcfb09c50ce0e037654c3e/agent.c#L326-L351"
+      },
+      {
+        "key": "A10",
+        "kind": "片",
+        "clue": "识别增量工具参数，尚需验证按名校验及边界截断。",
+        "url": "https://github.com/bravenewxyz/agent-c/blob/f047f274c02f38c1eedcfb09c50ce0e037654c3e/agent.c#L115-L139"
+      }
+    ]
+  },
+  {
+    "id": "02",
+    "name": "genlayerlabs/subzeroclaw",
+    "group": "G01",
+    "groupName": "通用 Agent 循环",
+    "purpose": 1,
+    "role": "工具循环与带依赖的动作决策",
+    "mechanism": "常规循环逐调用回填，另有按依赖检查动作、执行条件与结束条件的决策模式。",
+    "risk": "令第一次动作成功而后续决策响应超时，验证成功动作不会被重新下发。再断进程重启，区分内存状态与持久幂等。",
+    "cost": "决策端点替身、cJSON、进程隔离、可控超时",
+    "sha": "212719414619791e21eb4ca146bc9edc72124644",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "有工具循环、轮数限制和网络重试设置。",
+        "url": "https://github.com/genlayerlabs/subzeroclaw/blob/212719414619791e21eb4ca146bc9edc72124644/src/subzeroclaw.c#L554-L590"
+      },
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "工具输入处理与上下文压缩入口，需核工具对的保留和预算超限行为。",
+        "url": "https://github.com/genlayerlabs/subzeroclaw/blob/212719414619791e21eb4ca146bc9edc72124644/src/subzeroclaw.c#L204-L218"
+      },
+      {
+        "key": "A05",
+        "kind": "直",
+        "clue": "有工具循环、轮数限制和网络重试设置。",
+        "url": "https://github.com/genlayerlabs/subzeroclaw/blob/212719414619791e21eb4ca146bc9edc72124644/src/subzeroclaw.c#L554-L590"
+      },
+      {
+        "key": "A07",
+        "kind": "测",
+        "clue": "测试针对瞬时决策失败未重复工具调用，不足以保证外部效果只发生一次。",
+        "url": "https://github.com/genlayerlabs/subzeroclaw/blob/212719414619791e21eb4ca146bc9edc72124644/test/test_decision_loop.py#L155-L174"
+      },
+      {
+        "key": "A09",
+        "kind": "片",
+        "clue": "工具输入处理与上下文压缩入口，需核工具对的保留和预算超限行为。",
+        "url": "https://github.com/genlayerlabs/subzeroclaw/blob/212719414619791e21eb4ca146bc9edc72124644/src/subzeroclaw.c#L204-L218"
+      },
+      {
+        "key": "A12",
+        "kind": "直",
+        "clue": "校验结构化动作和依赖后决定可执行或结束。",
+        "url": "https://github.com/genlayerlabs/subzeroclaw/blob/212719414619791e21eb4ca146bc9edc72124644/src/decision.h#L26-L54"
+      }
+    ]
+  },
+  {
+    "id": "03",
+    "name": "OleksandrChekhovskyi/hax",
+    "group": "G01",
+    "groupName": "通用 Agent 循环",
+    "purpose": 1,
+    "role": "支持中断与续接的交互式 Agent",
+    "mechanism": "把模型流、工具动作、被拒结果和中断结果写入会话，加载时清理不完整的调用对。",
+    "risk": "分别在工具执行前、已经执行但未写回、日志写到一半时中断。以独立业务计数器核对重启后的效果。",
+    "cost": "会话日志、流式替身、取消时序、依赖构建",
+    "sha": "8db3f4b5c649092c39d36f35943253e091872526",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "循环决定执行、拒绝或跳过，并生成相应结果。",
+        "url": "https://github.com/OleksandrChekhovskyi/hax/blob/8db3f4b5c649092c39d36f35943253e091872526/src/agent_loop.c#L289-L300"
+      },
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "生成模式并处理参数、禁用工具。需检查实际参数与批准内容是否一致。",
+        "url": "https://github.com/OleksandrChekhovskyi/hax/blob/8db3f4b5c649092c39d36f35943253e091872526/src/tool_schema.c#L7-L36"
+      },
+      {
+        "key": "A03",
+        "kind": "片",
+        "clue": "生成模式并处理参数、禁用工具。需检查实际参数与批准内容是否一致。",
+        "url": "https://github.com/OleksandrChekhovskyi/hax/blob/8db3f4b5c649092c39d36f35943253e091872526/src/tool_schema.c#L7-L36"
+      },
+      {
+        "key": "A04",
+        "kind": "测",
+        "clue": "批次取消和拒绝测试，不能推出并行调用结果都可正确归属。",
+        "url": "https://github.com/OleksandrChekhovskyi/hax/blob/8db3f4b5c649092c39d36f35943253e091872526/tests/test_agent_loop.c#L649-L686"
+      },
+      {
+        "key": "A05",
+        "kind": "片",
+        "clue": "流重试受策略约束，需查重试计数和整个任务的上界。",
+        "url": "https://github.com/OleksandrChekhovskyi/hax/blob/8db3f4b5c649092c39d36f35943253e091872526/src/providers/stream_retry.c#L14-L46"
+      },
+      {
+        "key": "A06",
+        "kind": "直",
+        "clue": "可恢复会话并清理残缺记录，含上下文压缩分支。任务副作用恢复仍待查。",
+        "url": "https://github.com/OleksandrChekhovskyi/hax/blob/8db3f4b5c649092c39d36f35943253e091872526/src/session.c#L1088-L1121"
+      },
+      {
+        "key": "A09",
+        "kind": "直",
+        "clue": "可恢复会话并清理残缺记录，含上下文压缩分支。任务副作用恢复仍待查。",
+        "url": "https://github.com/OleksandrChekhovskyi/hax/blob/8db3f4b5c649092c39d36f35943253e091872526/src/session.c#L1088-L1121"
+      },
+      {
+        "key": "V07",
+        "kind": "片",
+        "clue": "请求、响应状态、事件流和部分头字段脱敏都有实现。未由此证明工具及业务的全链关联。",
+        "url": "https://github.com/OleksandrChekhovskyi/hax/blob/8db3f4b5c649092c39d36f35943253e091872526/src/trace.c#L246-L275"
+      }
+    ]
+  },
+  {
+    "id": "04",
+    "name": "sqliteai/adam",
+    "group": "G01",
+    "groupName": "通用 Agent 循环",
+    "purpose": 1,
+    "role": "可嵌入 Agent 库、SQLite 会话及外部记忆",
+    "mechanism": "adam_run 循环调用已注册工具，按 ID 归还结果。SQLite 存取包含工具参数的会话。研究与自迭代模块另有汇总和外部评分回调。 另有作为工具委派子任务的 C 入口。",
+    "risk": "模拟写入中途失败和提交失败，比较返回码、旧会话可读性、工具记录完整性和外部实际调用次数。",
+    "cost": "多库依赖、条件编译、SQLite 故障注入、替代后端",
+    "sha": "d1b1d19aa77a43c74db28a5357a2ea459d5c3251",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "工具按名称执行并回填，存在重试、超时和迭代限制。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam.c#L1076-L1095"
+      },
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "可见上下文溢出处理、名称查找和流增量，参数与分片完整性待核。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam.c#L1327-L1349"
+      },
+      {
+        "key": "A05",
+        "kind": "直",
+        "clue": "工具按名称执行并回填，存在重试、超时和迭代限制。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam.c#L1076-L1095"
+      },
+      {
+        "key": "A06",
+        "kind": "直",
+        "clue": "会话存取包含工具调用及结果。不能凭快照证明断点精确续做。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam_session.c#L238-L304"
+      },
+      {
+        "key": "A08",
+        "kind": "片",
+        "clue": "可把另一智能体注册为工具，选择复用或创建历史，并回填子任务响应。中断恢复后的交接和重复提交待核。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam.c#L1688-L1705"
+      },
+      {
+        "key": "A09",
+        "kind": "片",
+        "clue": "可见上下文溢出处理、名称查找和流增量，参数与分片完整性待核。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam.c#L1327-L1349"
+      },
+      {
+        "key": "A10",
+        "kind": "片",
+        "clue": "可见上下文溢出处理、名称查找和流增量，参数与分片完整性待核。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam.c#L1327-L1349"
+      },
+      {
+        "key": "R03",
+        "kind": "外",
+        "clue": "嵌入提供方与搜索扩展被调用，模型计算职责需追到外部实现。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam_memory.c#L139-L169"
+      },
+      {
+        "key": "R12",
+        "kind": "片",
+        "clue": "会话重载与记忆查询是不同路径，删除和失效联动待核。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam_memory.c#L291-L317"
+      },
+      {
+        "key": "V01",
+        "kind": "片",
+        "clue": "迭代采纳外部评分函数的结果，未见这一步独立核对业务终态。",
+        "url": "https://github.com/sqliteai/adam/blob/d1b1d19aa77a43c74db28a5357a2ea459d5c3251/src/adam_evolve.c#L314-L343"
+      }
+    ]
+  },
+  {
+    "id": "05",
+    "name": "tnm/zclaw",
+    "group": "G02",
+    "groupName": "设备 Agent 与节点",
+    "purpose": 2,
+    "role": "ESP 设备工具循环与请求限额",
+    "mechanism": "按轮请求模型并执行工具，限额检查与请求计数分开，GPIO 路径包含引脚策略和驱动调用。",
+    "risk": "用模拟引脚输入 2、负数、非整数与越权引脚，检查上游是否挡住。再测限流后复位、断线重投和真实引脚读回。",
+    "cost": "ESP-IDF、NVS、GPIO 测量、模型与队列替身",
+    "sha": "e3ad271244c1f2e01f4df6e81c2bab346e95d1b1",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "有轮数边界、模型调用与工具执行。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/agent.c#L510-L539"
+      },
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "检查类型与引脚准入，state 数值范围还要沿调用链验证。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/tools_gpio.c#L43-L65"
+      },
+      {
+        "key": "A03",
+        "kind": "片",
+        "clue": "检查类型与引脚准入，state 数值范围还要沿调用链验证。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/tools_gpio.c#L43-L65"
+      },
+      {
+        "key": "A05",
+        "kind": "直",
+        "clue": "有轮数边界、模型调用与工具执行。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/agent.c#L510-L539"
+      },
+      {
+        "key": "A11",
+        "kind": "片",
+        "clue": "根据角色和设备策略组合系统提示，超长回退到基础提示。未见同题少样本干预得失。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/agent_prompt.c#L90-L117"
+      },
+      {
+        "key": "V07",
+        "kind": "片",
+        "clue": "有分项时延、日小时限额与请求记账，未证预留、退款和对账。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/agent.c#L87-L94"
+      },
+      {
+        "key": "V08",
+        "kind": "片",
+        "clue": "有分项时延、日小时限额与请求记账，未证预留、退款和对账。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/agent.c#L87-L94"
+      },
+      {
+        "key": "V15",
+        "kind": "片",
+        "clue": "有分项时延、日小时限额与请求记账，未证预留、退款和对账。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/agent.c#L87-L94"
+      },
+      {
+        "key": "D02",
+        "kind": "片",
+        "clue": "提供写与独立读接口，回显目标与真实读回分列。",
+        "url": "https://github.com/tnm/zclaw/blob/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1/main/tools_gpio.c#L28"
+      }
+    ]
+  },
+  {
+    "id": "06",
+    "name": "memovai/mimiclaw",
+    "group": "G02",
+    "groupName": "设备 Agent 与节点",
+    "purpose": 2,
+    "role": "多通道设备 Agent、会话与技能",
+    "mechanism": "模型请求进入工具注册表，旧结果可压缩。聊天记录分卷，长期记忆单独保存，另有技能版本操作和 GPIO 接口。 基准模式下设备提供策略，宿主维护评测环境。",
+    "risk": "先写入工具调用再切断电源，核对历史能否区分已执行和未执行。恢复旧技能后重试越界 GPIO 和只读查询。",
+    "cost": "ESP-IDF、长短期存储、可选 Lua、技能版本与设备",
+    "sha": "4bb31227a5775667761d0f2aa867a01828f6d977",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "多工具结果回填与迭代、总时长及网络重试边界。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/agent/agent_loop.c#L151-L189"
+      },
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "工具查找和引脚策略可见，读写分离。仍需物理确认及输入边界测试。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/tools/tool_registry.c#L513-L560"
+      },
+      {
+        "key": "A03",
+        "kind": "片",
+        "clue": "工具查找和引脚策略可见，读写分离。仍需物理确认及输入边界测试。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/tools/tool_registry.c#L513-L560"
+      },
+      {
+        "key": "A05",
+        "kind": "直",
+        "clue": "多工具结果回填与迭代、总时长及网络重试边界。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/agent/agent_loop.c#L151-L189"
+      },
+      {
+        "key": "A06",
+        "kind": "片",
+        "clue": "持久化用户和答复记录，并另读长期记忆。对话恢复不保证任务精确续接。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/memory/session_mgr.c#L76-L92"
+      },
+      {
+        "key": "A09",
+        "kind": "直",
+        "clue": "对旧工具结果做压缩，需观察调用对完整性。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/agent/agent_loop.c#L206-L231"
+      },
+      {
+        "key": "A11",
+        "kind": "片",
+        "clue": "外置脚本按条件追加技能说明，与设备指令组合。需隔离提示、工具和可用技能等变量。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/agent/agent_loop.c#L262-L284"
+      },
+      {
+        "key": "A13",
+        "kind": "片",
+        "clue": "技能摘要与保存、恢复命令可定位，版本兼容与发布完整性未验。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/skills/skill_loader.c#L105-L120"
+      },
+      {
+        "key": "R12",
+        "kind": "片",
+        "clue": "持久化用户和答复记录，并另读长期记忆。对话恢复不保证任务精确续接。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/memory/session_mgr.c#L76-L92"
+      },
+      {
+        "key": "V01",
+        "kind": "外",
+        "clue": "C 固件在基准开关下提供动作与观察桥。Python 运行环境、重放工具、核终态、答复和完成标志。判题不能算在固件内。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/agent/agent_loop.c#L262-L291"
+      },
+      {
+        "key": "V02",
+        "kind": "外",
+        "clue": "按题对成功次数和总次数用组合数计算抽 k 次全部成功。未见同处计算至少一次成功，n 不足的题跳过。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/experiments/tau-full/tau_full_analysis.py#L49-L54"
+      },
+      {
+        "key": "V04",
+        "kind": "外",
+        "clue": "外部脚本区分传输和模型错误。重判时缺轨迹且旧分为零仍可记一致。另一技能基准对截断输出标无效。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/experiments/tau-full/tau_run.py#L239-L252"
+      },
+      {
+        "key": "D02",
+        "kind": "片",
+        "clue": "工具查找和引脚策略可见，读写分离。仍需物理确认及输入边界测试。",
+        "url": "https://github.com/memovai/mimiclaw/blob/4bb31227a5775667761d0f2aa867a01828f6d977/main/tools/tool_registry.c#L513-L560"
+      }
+    ]
+  },
+  {
+    "id": "07",
+    "name": "tuya/TClaw",
+    "group": "G02",
+    "groupName": "设备 Agent 与节点",
+    "purpose": 2,
+    "role": "Tuya 设备 Agent 与 MCP 工具回调",
+    "mechanism": "把平台异步工具执行结果纳入下一轮，对话轮数有界。仓内还有服务端覆盖层、工具分页和 GPIO 驱动适配。",
+    "risk": "构造同轮两个回调乱序、工具失败、超时后迟到和最后一轮有工具请求，核对结果归属与终止。",
+    "cost": "Tuya SDK、覆盖层、异步事件、板卡",
+    "sha": "88bd37378f1d106fcc1175e61b368222cc8fabda",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "循环最多十轮并在最后一轮要求总结。",
+        "url": "https://github.com/tuya/TClaw/blob/88bd37378f1d106fcc1175e61b368222cc8fabda/agent/agent_loop.c#L56"
+      },
+      {
+        "key": "A04",
+        "kind": "片",
+        "clue": "存在单轮状态槽与会话追加，未确认多调用隔离和任意中断点恢复。",
+        "url": "https://github.com/tuya/TClaw/blob/88bd37378f1d106fcc1175e61b368222cc8fabda/agent/agent_loop.c#L218-L221"
+      },
+      {
+        "key": "A05",
+        "kind": "直",
+        "clue": "循环最多十轮并在最后一轮要求总结。",
+        "url": "https://github.com/tuya/TClaw/blob/88bd37378f1d106fcc1175e61b368222cc8fabda/agent/agent_loop.c#L56"
+      },
+      {
+        "key": "A06",
+        "kind": "片",
+        "clue": "存在单轮状态槽与会话追加，未确认多调用隔离和任意中断点恢复。",
+        "url": "https://github.com/tuya/TClaw/blob/88bd37378f1d106fcc1175e61b368222cc8fabda/agent/agent_loop.c#L218-L221"
+      },
+      {
+        "key": "M01",
+        "kind": "片",
+        "clue": "存在初始化和回调错误路径，版本协商、业务错误分层待核。",
+        "url": "https://github.com/tuya/TClaw/blob/88bd37378f1d106fcc1175e61b368222cc8fabda/overlay/ai_components/ai_mcp/src/ai_mcp_server.c#L936-L944"
+      },
+      {
+        "key": "M03",
+        "kind": "直",
+        "clue": "服务端分页与方法分派。",
+        "url": "https://github.com/tuya/TClaw/blob/88bd37378f1d106fcc1175e61b368222cc8fabda/overlay/ai_components/ai_mcp/src/ai_mcp_server.c#L1058-L1065"
+      },
+      {
+        "key": "M04",
+        "kind": "片",
+        "clue": "存在初始化和回调错误路径，版本协商、业务错误分层待核。",
+        "url": "https://github.com/tuya/TClaw/blob/88bd37378f1d106fcc1175e61b368222cc8fabda/overlay/ai_components/ai_mcp/src/ai_mcp_server.c#L936-L944"
+      },
+      {
+        "key": "D02",
+        "kind": "片",
+        "clue": "平台读写接口可查，独立物理回执待核。",
+        "url": "https://github.com/tuya/TClaw/blob/88bd37378f1d106fcc1175e61b368222cc8fabda/tools/tool_hw.c#L315-L330"
+      }
+    ]
+  },
+  {
+    "id": "08",
+    "name": "TongmingLAIC/openvelaAgent",
+    "group": "G02",
+    "groupName": "设备 Agent 与节点",
+    "purpose": 2,
+    "role": "设备 Harness、MCP 双端、路由和自动任务评测",
+    "mechanism": "同仓存在模型循环、并行执行、协议适配、技能安装、会话、轨迹与单独评测程序。每条路径按其进程和构建分开看。",
+    "risk": "先替换成计数工具，在并行批次发送相同 ID，检查是否执行两次。再只改闹钟标签，看判题器能否拒绝。分别对异源 MCP 对端、板端回执做验证。",
+    "cost": "协议版本、模拟任务、设备 SDK、模型路由和独立观测",
+    "sha": "dbb9b52ba1068a5973a03d9f22efaff76018fe31",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "有界模型循环和工具执行线程。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/core/agent_loop.c#L1729-L1755"
+      },
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "工具调用前有禁用、输入大小、速率检查。授权与真实操作逐一对应仍待验。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/tools/tool_registry.c#L555-L582"
+      },
+      {
+        "key": "A03",
+        "kind": "片",
+        "clue": "工具调用前有禁用、输入大小、速率检查。授权与真实操作逐一对应仍待验。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/tools/tool_registry.c#L555-L582"
+      },
+      {
+        "key": "A04",
+        "kind": "直",
+        "clue": "多线程执行后按槽位和调用 ID 组装结果，线程创建失败另测。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/core/agent_loop.c#L627-L648"
+      },
+      {
+        "key": "A05",
+        "kind": "直",
+        "clue": "有界模型循环和工具执行线程。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/core/agent_loop.c#L1729-L1755"
+      },
+      {
+        "key": "A06",
+        "kind": "片",
+        "clue": "追加会话并分开读写长期记忆，尚未证明有任务检查点。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/core/session_mgr.c#L258-L292"
+      },
+      {
+        "key": "A07",
+        "kind": "片",
+        "clue": "收集结果时去重晚于线程启动。此处无法保障业务只执行一次。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/core/agent_loop.c#L390-L401"
+      },
+      {
+        "key": "A08",
+        "kind": "片",
+        "clue": "解析任务与上下文标识，A2A 的取消请求明确不支持。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/proto_adapter/src/a2a_server_adapter.c#L323-L340"
+      },
+      {
+        "key": "A13",
+        "kind": "直",
+        "clue": "以 ID 和版本获取及安装技能。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/core/skill_hub.c#L277-L284"
+      },
+      {
+        "key": "A14",
+        "kind": "片",
+        "clue": "只确认用户消息存在模式检查，不据此认定工具回传内容也已隔离。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/tools/tool_guard.c#L279-L282"
+      },
+      {
+        "key": "M01",
+        "kind": "直",
+        "clue": "客户端握手、分页、调用及服务端处理均有实现线索。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/proto_adapter/src/mcp_adapter.c#L822-L842"
+      },
+      {
+        "key": "M03",
+        "kind": "直",
+        "clue": "客户端握手、分页、调用及服务端处理均有实现线索。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/proto_adapter/src/mcp_adapter.c#L822-L842"
+      },
+      {
+        "key": "M04",
+        "kind": "直",
+        "clue": "分开构造工具 isError 和协议错误。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/proto_adapter/src/mcp_server_adapter.c#L285-L296"
+      },
+      {
+        "key": "M07",
+        "kind": "片",
+        "clue": "任务取消状态存在，晚到结果隔离及副作用待查。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/proto_adapter/src/mcp_task.c#L278-L288"
+      },
+      {
+        "key": "R12",
+        "kind": "片",
+        "clue": "追加会话并分开读写长期记忆，尚未证明有任务检查点。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/core/session_mgr.c#L258-L292"
+      },
+      {
+        "key": "V01",
+        "kind": "直",
+        "clue": "工具结果统计、模拟终态与文本规则共同参与评测流程，判题覆盖有漏洞。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/llm_route/eval/eval.c#L420-L428"
+      },
+      {
+        "key": "V02",
+        "kind": "片",
+        "clue": "按策略和重复序号记录结果，不能直接推导多次全部成功和独立性。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/llm_route/eval/eval.c#L556-L565"
+      },
+      {
+        "key": "V04",
+        "kind": "外",
+        "clue": "汇总脚本按策略列成败。难例要求时间和标签，但模拟状态只保留时间。须通过修改标签验证判题有效性。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/llm_route/eval/report.py#L70-L85"
+      },
+      {
+        "key": "V06",
+        "kind": "片",
+        "clue": "按策略和重复序号记录结果，不能直接推导多次全部成功和独立性。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/llm_route/eval/eval.c#L556-L565"
+      },
+      {
+        "key": "V07",
+        "kind": "直",
+        "clue": "记录运行 ID、轮次、工具、延迟、后端等，尚缺跨设备全链验证。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/core/agent_trace.c#L43-L56"
+      },
+      {
+        "key": "V14",
+        "kind": "直",
+        "clue": "可取消重试与后端切换。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/LinkeeOS/llm_route/src/llm_route.c#L426-L437"
+      },
+      {
+        "key": "D02",
+        "kind": "片",
+        "clue": "振动由设备回调执行，返回码不能单独证明动作生效。",
+        "url": "https://github.com/TongmingLAIC/openvelaAgent/blob/dbb9b52ba1068a5973a03d9f22efaff76018fe31/agent_main/src/tools/tool_control.c#L27-L61"
+      }
+    ]
+  },
+  {
+    "id": "09",
+    "name": "openclaw/esp-openclaw-node",
+    "group": "G02",
+    "groupName": "设备 Agent 与节点",
+    "purpose": 2,
+    "role": "网关驱动的 ESP 节点与 GPIO 命令",
+    "mechanism": "接收 node.invoke.request、分派命令并组装结果，GPIO 模式、读取和写入由不同处理器负责。",
+    "risk": "在模拟引脚检查数值 2 与未配置模式，再在写后丢回执及网关重连时统计写入次数、独立读脚并与响应比较。",
+    "cost": "网关、会话存储、ESP-IDF、板级测量",
+    "sha": "4a06c0a8fa92be5e42369953c403111666d68b60",
+    "links": [
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "参数和模式有检查，提示的 0 和 1 取值与实际转换需对照。",
+        "url": "https://github.com/openclaw/esp-openclaw-node/blob/4a06c0a8fa92be5e42369953c403111666d68b60/examples/esp32-node/main/esp_openclaw_node_example_gpio_node_cmd.c#L25-L36"
+      },
+      {
+        "key": "D02",
+        "kind": "直",
+        "clue": "可追到请求、驱动和上报，独立读回仍需实验。",
+        "url": "https://github.com/openclaw/esp-openclaw-node/blob/4a06c0a8fa92be5e42369953c403111666d68b60/components/esp-openclaw-node/src/esp_openclaw_node_protocol.c#L998-L1034"
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "name": "radareorg/radare2-mcp",
+    "group": "G03",
+    "groupName": "MCP 服务端",
+    "purpose": 1,
+    "role": "MCP stdio 服务端与 JSON-RPC",
+    "mechanism": "解析并分派初始化、工具发现与调用，按请求 ID 构造响应，经标准输出分帧。",
+    "risk": "只以无副作用工具测试字符串和数值 ID、未知方法、错误参数、两帧粘连及诊断日志。与声明版本匹配后再换独立客户端。",
+    "cost": "r_core 依赖、stdio 子进程、协议版本夹具",
+    "sha": "2b431cdd20ca6f8fb50e5cac5e65529e747ed415",
+    "links": [
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "可追参数判断及类型化协议错误，工具执行错误是否按约定分层待查。",
+        "url": "https://github.com/radareorg/radare2-mcp/blob/2b431cdd20ca6f8fb50e5cac5e65529e747ed415/src/r2mcp.c#L576-L606"
+      },
+      {
+        "key": "M01",
+        "kind": "片",
+        "clue": "响应中写固定版本，协商及兼容范围需单测。",
+        "url": "https://github.com/radareorg/radare2-mcp/blob/2b431cdd20ca6f8fb50e5cac5e65529e747ed415/src/r2mcp.c#L17"
+      },
+      {
+        "key": "M03",
+        "kind": "直",
+        "clue": "工具列表、调用分派及标准输出换行路径。",
+        "url": "https://github.com/radareorg/radare2-mcp/blob/2b431cdd20ca6f8fb50e5cac5e65529e747ed415/src/r2mcp.c#L566-L585"
+      },
+      {
+        "key": "M04",
+        "kind": "片",
+        "clue": "可追参数判断及类型化协议错误，工具执行错误是否按约定分层待查。",
+        "url": "https://github.com/radareorg/radare2-mcp/blob/2b431cdd20ca6f8fb50e5cac5e65529e747ed415/src/r2mcp.c#L576-L606"
+      },
+      {
+        "key": "M05",
+        "kind": "直",
+        "clue": "工具列表、调用分派及标准输出换行路径。",
+        "url": "https://github.com/radareorg/radare2-mcp/blob/2b431cdd20ca6f8fb50e5cac5e65529e747ed415/src/r2mcp.c#L566-L585"
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "name": "antirez/gte-pure-C",
+    "group": "G04",
+    "groupName": "语义向量与记忆",
+    "purpose": 1,
+    "role": "文本分词与 GTE 语义向量编码",
+    "mechanism": "从文本进入基础分词和 WordPiece，经编码器、按掩码池化和归一化输出句向量。",
+    "risk": "英文、中文、空文本、未登录词和超长文本分别比 token、逐层状态、句向量及相似度，先定位首个分歧。",
+    "cost": "权重转换、词表、查询与文档参考编码器",
+    "sha": "0c3fee9afcd02848337dcec29bb48824b3d7cab3",
+    "links": [
+      {
+        "key": "R03",
+        "kind": "直",
+        "clue": "从切词到归一化向量的 C 路径。",
+        "url": "https://github.com/antirez/gte-pure-C/blob/0c3fee9afcd02848337dcec29bb48824b3d7cab3/gte.c#L323-L334"
+      },
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "从切词到归一化向量的 C 路径。",
+        "url": "https://github.com/antirez/gte-pure-C/blob/0c3fee9afcd02848337dcec29bb48824b3d7cab3/gte.c#L323-L334"
+      },
+      {
+        "key": "L02",
+        "kind": "片",
+        "clue": "模型头和读取失败处理，损坏文件尺寸覆盖待查。",
+        "url": "https://github.com/antirez/gte-pure-C/blob/0c3fee9afcd02848337dcec29bb48824b3d7cab3/gte.c#L634-L664"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "编码器含注意力归一化和层归一化，非自回归解码器。",
+        "url": "https://github.com/antirez/gte-pure-C/blob/0c3fee9afcd02848337dcec29bb48824b3d7cab3/gte.c#L227-L242"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "编码器含注意力归一化和层归一化，非自回归解码器。",
+        "url": "https://github.com/antirez/gte-pure-C/blob/0c3fee9afcd02848337dcec29bb48824b3d7cab3/gte.c#L227-L242"
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "name": "sqliteai/sqlite-memory",
+    "group": "G04",
+    "groupName": "语义向量与记忆",
+    "purpose": 1,
+    "role": "SQLite 文档记忆、切块、索引更新与混合检索",
+    "mechanism": "保存来源和内容标识，拆分文本，合并全文及向量结果，以两路权重重算排序。",
+    "risk": "两用户保存近重复中文文档，修改一处并撤回旧版。用型号、同义问法和无依据问题比较单路与融合，检验旧块和越权内容。",
+    "cost": "SQLite 扩展、分词及 Markdown、嵌入依赖、版本语料",
+    "sha": "67716690f44cc3a7b1207ea33b936c7fb26860fe",
+    "links": [
+      {
+        "key": "M01",
+        "kind": "外",
+        "clue": "CLI 的 MCP stdio 服务端在 Go 中，初始化给定固定版本并实现工具列表和调用。不是 C 客户端。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/cli/internal/mcp/mcp.go#L51-L75"
+      },
+      {
+        "key": "M03",
+        "kind": "外",
+        "clue": "CLI 的 MCP stdio 服务端在 Go 中，初始化给定固定版本并实现工具列表和调用。不是 C 客户端。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/cli/internal/mcp/mcp.go#L51-L75"
+      },
+      {
+        "key": "M05",
+        "kind": "外",
+        "clue": "CLI 的 MCP stdio 服务端在 Go 中，初始化给定固定版本并实现工具列表和调用。不是 C 客户端。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/cli/internal/mcp/mcp.go#L51-L75"
+      },
+      {
+        "key": "R01",
+        "kind": "直",
+        "clue": "内容标识、陈旧路径清理及删除操作。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/src/sqlite-memory.c#L197-L204"
+      },
+      {
+        "key": "R02",
+        "kind": "片",
+        "clue": "有区段边界和切块，剥离格式后能否精确回原文待测。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/src/dbmem-parser.c#L126-L139"
+      },
+      {
+        "key": "R03",
+        "kind": "外",
+        "clue": "本地模型库与远端服务提供编码，不能称为本仓自研编码网络。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/src/dbmem-lembed.c#L155-L177"
+      },
+      {
+        "key": "R04",
+        "kind": "片",
+        "clue": "支持上下文限定和删除，不代表所有调用方都强制隔离。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/src/dbmem-search.c#L332-L337"
+      },
+      {
+        "key": "R12",
+        "kind": "片",
+        "clue": "支持上下文限定和删除，不代表所有调用方都强制隔离。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/src/dbmem-search.c#L332-L337"
+      },
+      {
+        "key": "R13",
+        "kind": "直",
+        "clue": "合并去重并按文本和向量权重排序，独立相关性重排另核。",
+        "url": "https://github.com/sqliteai/sqlite-memory/blob/67716690f44cc3a7b1207ea33b936c7fb26860fe/src/dbmem-search.c#L202-L234"
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "name": "abdimoallim/vdb",
+    "group": "G05",
+    "groupName": "向量检索",
+    "purpose": 1,
+    "role": "单头文件精确向量搜索",
+    "mechanism": "对入库向量逐条计算距离，排序后截取结果，余弦相似度可转换为距离。",
+    "risk": "用可手算向量组覆盖零向量、重复并列、负相似度、K 大于集合和空库，对照独立双精度逐项排名及所有权释放。",
+    "cost": "手算向量、内存与排序参考",
+    "sha": "dddfb115b06ff665b79b2b0da7afa3f92d2637d6",
+    "links": [
+      {
+        "key": "R05",
+        "kind": "直",
+        "clue": "距离转换、全量扫描、排序、复制前 K 项。",
+        "url": "https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L121-L148"
+      },
+      {
+        "key": "L16",
+        "kind": "片",
+        "clue": "结果分配及失败路径，需检查再次调用与释放。",
+        "url": "https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L299-L315"
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "name": "asg017/sqlite-vec",
+    "group": "G05",
+    "groupName": "向量检索",
+    "purpose": 1,
+    "role": "SQLite KNN、近似索引与原向量重算",
+    "mechanism": "精确查询与 DiskANN、实验性 IVF 和量化候选再计算并存。需分别声明使用的索引和宏。",
+    "risk": "冻结向量和过滤集，逐条比对全扫描、DiskANN 与先量化后复排。分别记录候选入围率和入围后的排序变化。",
+    "cost": "SQLite 扩展、宏、索引构建、统一参考集",
+    "sha": "04d28bd21773981e2d266bbf6aa4efbd011eb4f6",
+    "links": [
+      {
+        "key": "R04",
+        "kind": "片",
+        "clue": "有候选位图和元数据约束机制，授权语义另核。",
+        "url": "https://github.com/asg017/sqlite-vec/blob/04d28bd21773981e2d266bbf6aa4efbd011eb4f6/sqlite-vec.c#L7331-L7342"
+      },
+      {
+        "key": "R05",
+        "kind": "直",
+        "clue": "精确计算和 KNN 分派可定位。",
+        "url": "https://github.com/asg017/sqlite-vec/blob/04d28bd21773981e2d266bbf6aa4efbd011eb4f6/sqlite-vec.c#L413-L428"
+      },
+      {
+        "key": "R06",
+        "kind": "直",
+        "clue": "图索引及 IVF 有实现，需按启用配置取证。",
+        "url": "https://github.com/asg017/sqlite-vec/blob/04d28bd21773981e2d266bbf6aa4efbd011eb4f6/sqlite-vec-diskann.c#L694-L715"
+      },
+      {
+        "key": "R08",
+        "kind": "片",
+        "clue": "过采样后按全精度向量重算并排序。尚无文本相关等级真值。",
+        "url": "https://github.com/asg017/sqlite-vec/blob/04d28bd21773981e2d266bbf6aa4efbd011eb4f6/sqlite-vec-rescore.c#L354-L359"
+      }
+    ]
+  },
+  {
+    "id": "15",
+    "name": "sqliteai/sqlite-vector",
+    "group": "G05",
+    "groupName": "向量检索",
+    "purpose": 1,
+    "role": "SQLite 全扫描和量化向量扫描",
+    "mechanism": "距离函数分派和 Top-K 堆支持全量搜索，另有量化表、流式扫描和量化分支。",
+    "risk": "固定同一向量库，对照全精度与量化，测试近并列、零向量、异常维度、重开与更新后召回一致性。",
+    "cost": "SQLite、量化表、SIMD 和基准向量",
+    "sha": "2c472d49162238eac8d10f99f69ed6318b0f80d4",
+    "links": [
+      {
+        "key": "R05",
+        "kind": "直",
+        "clue": "距离计算及堆维护，精确模式需独立验证。",
+        "url": "https://github.com/sqliteai/sqlite-vector/blob/2c472d49162238eac8d10f99f69ed6318b0f80d4/src/sqlite-vector.c#L3004"
+      },
+      {
+        "key": "R06",
+        "kind": "直",
+        "clue": "近似分数和量化扫描，检查与未量化真值的召回差。",
+        "url": "https://github.com/sqliteai/sqlite-vector/blob/2c472d49162238eac8d10f99f69ed6318b0f80d4/src/sqlite-vector.c#L1223-L1248"
+      },
+      {
+        "key": "L16",
+        "kind": "测",
+        "clue": "损坏输入测试线索，故障后连续调用待补。",
+        "url": "https://github.com/sqliteai/sqlite-vector/blob/2c472d49162238eac8d10f99f69ed6318b0f80d4/test/test_vector.c#L1031-L1054"
+      }
+    ]
+  },
+  {
+    "id": "16",
+    "name": "pgvector/pgvector",
+    "group": "G05",
+    "groupName": "向量检索",
+    "purpose": 1,
+    "role": "PostgreSQL 精确度量、HNSW 与 IVFFlat",
+    "mechanism": "有距离算子、分层图查找和继续扫描机制，倒排聚类索引另有扫描入口。",
+    "risk": "固定快照和过滤条件，强制区分顺序扫描与索引执行计划，扫多个搜索宽度并列出每问漏掉的邻居。",
+    "cost": "PostgreSQL、PGXS、执行计划、索引与数据规模",
+    "sha": "e0ad4e01eb0177d3f2506463f80a28d244bf8779",
+    "links": [
+      {
+        "key": "R05",
+        "kind": "直",
+        "clue": "距离和内积方向的实现线索。",
+        "url": "https://github.com/pgvector/pgvector/blob/e0ad4e01eb0177d3f2506463f80a28d244bf8779/src/vector.c#L546-L561"
+      },
+      {
+        "key": "R06",
+        "kind": "直",
+        "clue": "HNSW 分层搜索、续扫以及 IVFFlat 扫描。",
+        "url": "https://github.com/pgvector/pgvector/blob/e0ad4e01eb0177d3f2506463f80a28d244bf8779/src/hnswscan.c#L26-L60"
+      }
+    ]
+  },
+  {
+    "id": "17",
+    "name": "tsoding/bpe",
+    "group": "G06",
+    "groupName": "分词与模型文件",
+    "purpose": 3,
+    "role": "BPE 词表训练和合并记录",
+    "mechanism": "统计相邻符号对频次，选择最大项并处理并列，生成新符号和下一轮序列。",
+    "risk": "对空串、单字节、重复字符、并列频率和中文 UTF-8 手算首三轮，核对非重叠替换、终止及保存后重读。",
+    "cost": "手算语料、二进制对表、并列约定",
+    "sha": "98d3c9e56cfb1fb6b06b99afa5268256a0fc7deb",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "片",
+        "clue": "词对计数、选择、替换构成 BPE 训练部分，不代表模型模板兼容。",
+        "url": "https://github.com/tsoding/bpe/blob/98d3c9e56cfb1fb6b06b99afa5268256a0fc7deb/src/txt2bpe.c#L67-L81"
+      }
+    ]
+  },
+  {
+    "id": "18",
+    "name": "actual-computer/toks",
+    "group": "G06",
+    "groupName": "分词与模型文件",
+    "purpose": 3,
+    "role": "多算法分词与可移植实现",
+    "mechanism": "有 BPE 合并表、WordPiece 子词、Unigram 最佳路径和流式状态。统一接口选择具体编码器。",
+    "risk": "在多字节中间、前导空格和特殊符号之间分包，和整段及独立参考比对 ID、偏移、错误与结束行为。",
+    "cost": "分词器配置、独立参考、可移植构建与编码边界",
+    "sha": "46038f43bb6b09dc9863ee9a6ce3efa1d4b602cf",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "多种分词路径与主接口均可定位，消息模板同样需固定。",
+        "url": "https://github.com/actual-computer/toks/blob/46038f43bb6b09dc9863ee9a6ce3efa1d4b602cf/src/core/api.c#L619-L632"
+      },
+      {
+        "key": "L16",
+        "kind": "片",
+        "clue": "有参数和资源错误处理，失败后复用未实测。",
+        "url": "https://github.com/actual-computer/toks/blob/46038f43bb6b09dc9863ee9a6ce3efa1d4b602cf/src/core/wp.c#L468-L485"
+      }
+    ]
+  },
+  {
+    "id": "19",
+    "name": "antirez/gguf-tools",
+    "group": "G06",
+    "groupName": "分词与模型文件",
+    "purpose": 3,
+    "role": "GGUF 元数据、张量边界与反量化",
+    "mechanism": "映射文件、读取张量类型和维数、计算权重数量及偏移，并将特定量化块展开为浮点。",
+    "risk": "用小型已知布局验证对齐、维度乘积、文件截短、未知类型和 Q4/Q8 块。只在隔离环境测试构造文件。",
+    "cost": "二进制布局、字节序、参考张量",
+    "sha": "fdfafbed766db0a1e9019b07994cd88f133d1aab",
+    "links": [
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "有读取、对齐、维度与偏移计算，尚未证明拒绝所有异常。",
+        "url": "https://github.com/antirez/gguf-tools/blob/fdfafbed766db0a1e9019b07994cd88f133d1aab/gguflib.c#L113-L128"
+      },
+      {
+        "key": "L09",
+        "kind": "片",
+        "clue": "量化块解码可定位，仅覆盖反量化一侧。",
+        "url": "https://github.com/antirez/gguf-tools/blob/fdfafbed766db0a1e9019b07994cd88f133d1aab/gguflib.c#L541-L554"
+      }
+    ]
+  },
+  {
+    "id": "20",
+    "name": "carlini/c-chat-gpt-2",
+    "group": "G07",
+    "groupName": "基础语言模型推理与对读",
+    "purpose": 3,
+    "role": "GPT-2 自回归前向和贪心生成",
+    "mechanism": "把分词、矩阵运算、多头因果注意力、残差和下一词选择连在一个 C 文件内。",
+    "risk": "先验证短输入单层输出，再用长历史和不同末词检查截短后长度、状态和后续生成。单独检查大分数下指数归一化。",
+    "cost": "旧版检查点、模型布局、独立参考",
+    "sha": "1d990ae8540a94e6efbe2f3071adb7d662e2447b",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "切词、层归一化与残差计算。",
+        "url": "https://github.com/carlini/c-chat-gpt-2/blob/1d990ae8540a94e6efbe2f3071adb7d662e2447b/c_chat_gpt_2.c#L159-L177"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "切词、层归一化与残差计算。",
+        "url": "https://github.com/carlini/c-chat-gpt-2/blob/1d990ae8540a94e6efbe2f3071adb7d662e2447b/c_chat_gpt_2.c#L159-L177"
+      },
+      {
+        "key": "L04",
+        "kind": "片",
+        "clue": "三角掩码及指数归一化。此处不是旋转位置实现，数值稳定性待核。",
+        "url": "https://github.com/carlini/c-chat-gpt-2/blob/1d990ae8540a94e6efbe2f3071adb7d662e2447b/c_chat_gpt_2.c#L73"
+      },
+      {
+        "key": "L05",
+        "kind": "片",
+        "clue": "三角掩码及指数归一化。此处不是旋转位置实现，数值稳定性待核。",
+        "url": "https://github.com/carlini/c-chat-gpt-2/blob/1d990ae8540a94e6efbe2f3071adb7d662e2447b/c_chat_gpt_2.c#L73"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "贪心选词，候选范围和停止条件需与词表对照。",
+        "url": "https://github.com/carlini/c-chat-gpt-2/blob/1d990ae8540a94e6efbe2f3071adb7d662e2447b/c_chat_gpt_2.c#L423-L437"
+      },
+      {
+        "key": "L15",
+        "kind": "片",
+        "clue": "有按已处理位置复用的矩阵运算。",
+        "url": "https://github.com/carlini/c-chat-gpt-2/blob/1d990ae8540a94e6efbe2f3071adb7d662e2447b/c_chat_gpt_2.c#L126-L142"
+      }
+    ]
+  },
+  {
+    "id": "21",
+    "name": "karpathy/llama2.c",
+    "group": "G07",
+    "groupName": "基础语言模型推理与对读",
+    "purpose": 3,
+    "role": "浮点及分组量化的 Llama 推理",
+    "mechanism": "从检查点、分词、RMSNorm、RoPE、KV 写读、注意力到采样可沿 C 单步追踪，量化版有独立入口。",
+    "risk": "固定小模型导出每层 logits，对照全前缀重算。另给全零块及非整组尺寸，检查尺度、尾部和反量化输出。",
+    "cost": "小模型、词表、浮点逐层参考及量化格式",
+    "sha": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "检查点和文本编码入口。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c#L142-L162"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "检查点和文本编码入口。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c#L142-L162"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "归一化、减最大值 softmax 与矩阵乘。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c#L182-L229"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "归一化、减最大值 softmax 与矩阵乘。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c#L182-L229"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "旋转位置、按头索引和 KV 复用。与重算等价性未测。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c#L256-L301"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "旋转位置、按头索引和 KV 复用。与重算等价性未测。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c#L256-L301"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "采样路径和生成退出条件。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c#L691-L716"
+      },
+      {
+        "key": "L08",
+        "kind": "直",
+        "clue": "分组尺度、舍入、反量化和整数矩阵乘，未见此处显式处理零尺度。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/runq.c#L139-L170"
+      },
+      {
+        "key": "L09",
+        "kind": "直",
+        "clue": "分组尺度、舍入、反量化和整数矩阵乘，未见此处显式处理零尺度。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/runq.c#L139-L170"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "归一化、减最大值 softmax 与矩阵乘。",
+        "url": "https://github.com/karpathy/llama2.c/blob/350e04fe35433e6d2941dce5a1f53308f87058eb/run.c#L182-L229"
+      }
+    ]
+  },
+  {
+    "id": "22",
+    "name": "RahulSChand/llama2.c-for-dummies",
+    "group": "G07",
+    "groupName": "基础语言模型推理与对读",
+    "purpose": 3,
+    "role": "早期 Llama 推理注释与实现对读",
+    "mechanism": "保留早期 BPE、单步 Transformer、预计算位置表和缓存行写入。",
+    "risk": "用同一输入手算一个头的查询旋转、读写下标和概率，再与异源实现比较。记录与新版本的维度约定差异。",
+    "cost": "历史权重格式、注释与现行实现差异",
+    "sha": "90d1bbc54c134af144be63498636db953f279c88",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "BPE 编码和权重映射。",
+        "url": "https://github.com/RahulSChand/llama2.c-for-dummies/blob/90d1bbc54c134af144be63498636db953f279c88/run.c#L353-L380"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "BPE 编码和权重映射。",
+        "url": "https://github.com/RahulSChand/llama2.c-for-dummies/blob/90d1bbc54c134af144be63498636db953f279c88/run.c#L353-L380"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "RMSNorm、softmax、矩阵乘。",
+        "url": "https://github.com/RahulSChand/llama2.c-for-dummies/blob/90d1bbc54c134af144be63498636db953f279c88/run.c#L159-L207"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "RMSNorm、softmax、矩阵乘。",
+        "url": "https://github.com/RahulSChand/llama2.c-for-dummies/blob/90d1bbc54c134af144be63498636db953f279c88/run.c#L159-L207"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "注意力、缓存行及采样分支。",
+        "url": "https://github.com/RahulSChand/llama2.c-for-dummies/blob/90d1bbc54c134af144be63498636db953f279c88/run.c#L208-L276"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "注意力、缓存行及采样分支。",
+        "url": "https://github.com/RahulSChand/llama2.c-for-dummies/blob/90d1bbc54c134af144be63498636db953f279c88/run.c#L208-L276"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "注意力、缓存行及采样分支。",
+        "url": "https://github.com/RahulSChand/llama2.c-for-dummies/blob/90d1bbc54c134af144be63498636db953f279c88/run.c#L208-L276"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "RMSNorm、softmax、矩阵乘。",
+        "url": "https://github.com/RahulSChand/llama2.c-for-dummies/blob/90d1bbc54c134af144be63498636db953f279c88/run.c#L159-L207"
+      }
+    ]
+  },
+  {
+    "id": "23",
+    "name": "chenyangMl/llama2.c-zh",
+    "group": "G07",
+    "groupName": "基础语言模型推理与对读",
+    "purpose": 3,
+    "role": "中文注释版 Llama 推理及输出对照",
+    "mechanism": "包含旧版 BPE、旋转注意力、缓存和 top-p 采样；有与 Python 贪心生成对读的脚本。",
+    "risk": "先比较完整 token 序列及长度，再比较 logits，最后比较显示文本。把不同空白和结束符加入反例。",
+    "cost": "同版本 checkpoint、词表、独立逐词对照",
+    "sha": "1548db45665d3a241a5747556e99c935e0f518b4",
+    "links": [
+      {
+        "key": "V11",
+        "kind": "测",
+        "clue": "文本一致性断言仅针对指定生成配置。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/test_all.py#L53-L65"
+      },
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "可定位 BPE 与权重映射。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/run.c#L355-L375"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "可定位 BPE 与权重映射。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/run.c#L355-L375"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "归一化及矩阵乘实现。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/run.c#L167-L215"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "归一化及矩阵乘实现。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/run.c#L167-L215"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "位置处理、缓存和采样路径。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/run.c#L216-L276"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "位置处理、缓存和采样路径。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/run.c#L216-L276"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "位置处理、缓存和采样路径。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/run.c#L216-L276"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "归一化及矩阵乘实现。",
+        "url": "https://github.com/chenyangMl/llama2.c-zh/blob/1548db45665d3a241a5747556e99c935e0f518b4/run.c#L167-L215"
+      }
+    ]
+  },
+  {
+    "id": "24",
+    "name": "bd4sur/Nano",
+    "group": "G07",
+    "groupName": "基础语言模型推理与对读",
+    "purpose": 3,
+    "role": "中文模型 C 推理、低秩增量加载及多语言训练支线",
+    "mechanism": "C 端解析适配器，按 Q/K/V 计算低秩增量并缩放加回，另有量化矩阵乘、旋转位置和生成。",
+    "risk": "对同一模型依次关闭适配器、装载零增量和已知非零增量，逐头检查输出。再用错误秩及不匹配的底座复测。",
+    "cost": "中文词表、权重转换、适配器形状、目标平台",
+    "sha": "583f62023a339a2925972c52a015f85d1e337ae4",
+    "links": [
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "适配器布局、归一化、softmax 及浮点和量化矩阵乘。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/infer.c#L722-L767"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "适配器布局、归一化、softmax 及浮点和量化矩阵乘。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/infer.c#L722-L767"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "适配器布局、归一化、softmax 及浮点和量化矩阵乘。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/infer.c#L722-L767"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "RoPE、缓存和生成采样。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/infer.c#L983-L1008"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "RoPE、缓存和生成采样。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/infer.c#L983-L1008"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "RoPE、缓存和生成采样。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/infer.c#L983-L1008"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "适配器布局、归一化、softmax 及浮点和量化矩阵乘。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/infer.c#L722-L767"
+      },
+      {
+        "key": "N05",
+        "kind": "片",
+        "clue": "C 路径执行低秩增量，训练层在 Python。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/infer.c#L1503-L1517"
+      },
+      {
+        "key": "N07",
+        "kind": "外",
+        "clue": "支线脚本构造 DQN 目标并更新，需核终止和独立评估。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/infer/tools/train_snake_dqn.py#L405-L417"
+      },
+      {
+        "key": "N09",
+        "kind": "外",
+        "clue": "监督样本及目标构造在 Python，未证 C 训练。",
+        "url": "https://github.com/bd4sur/Nano/blob/583f62023a339a2925972c52a015f85d1e337ae4/train.py#L97-L116"
+      }
+    ]
+  },
+  {
+    "id": "25",
+    "name": "exo-explore/llama98.c",
+    "group": "G08",
+    "groupName": "受限平台推理",
+    "purpose": 3,
+    "role": "早期 Windows 与受限平台推理移植",
+    "mechanism": "在 Llama 主干上处理权重分批读取、平台编译差异和缓存。",
+    "risk": "固定相同浮点权重，在主机和目标平台逐层对照。跟踪每批按元素还是按字节计，核未用分支和峰值内存。",
+    "cost": "历史编译器、目标系统、文件与内存上限",
+    "sha": "545660dd402d780aac8e94362a35ca9e24d967a3",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "切词及分批读取，批上限以浮点元素计。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L65-L84"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "切词及分批读取，批上限以浮点元素计。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L65-L84"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "浮点归一化和矩阵运算可定位。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L414-L468"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "浮点归一化和矩阵运算可定位。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L414-L468"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "位置、KV 及采样继承路径。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L515-L546"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "位置、KV 及采样继承路径。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L515-L546"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "位置、KV 及采样继承路径。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L515-L546"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "浮点归一化和矩阵运算可定位。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L414-L468"
+      },
+      {
+        "key": "D01",
+        "kind": "片",
+        "clue": "内存分配和移植线索，未测设备峰值。",
+        "url": "https://github.com/exo-explore/llama98.c/blob/545660dd402d780aac8e94362a35ca9e24d967a3/run.c#L67-L84"
+      }
+    ]
+  },
+  {
+    "id": "26",
+    "name": "trholding/llama2.c",
+    "group": "G08",
+    "groupName": "受限平台推理",
+    "purpose": 3,
+    "role": "多平台 Llama 分支与数值后端",
+    "mechanism": "沿上游推理主干，增加多种计算后端及系统目标。",
+    "risk": "同一小模型先锁标量路径，再切一个后端，按层比较归一化、位置参数、KV 和 token；记录平台特有依赖。",
+    "cost": "不同编译器与外部加速库、许可边界",
+    "sha": "42388f410de782d71104aa4118bf15385222c810",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "权重映射和分词。",
+        "url": "https://github.com/trholding/llama2.c/blob/42388f410de782d71104aa4118bf15385222c810/run.c#L321-L335"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "权重映射和分词。",
+        "url": "https://github.com/trholding/llama2.c/blob/42388f410de782d71104aa4118bf15385222c810/run.c#L321-L335"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "归一化与矩阵运算，实际后端分开取证。",
+        "url": "https://github.com/trholding/llama2.c/blob/42388f410de782d71104aa4118bf15385222c810/run.c#L359-L407"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "归一化与矩阵运算，实际后端分开取证。",
+        "url": "https://github.com/trholding/llama2.c/blob/42388f410de782d71104aa4118bf15385222c810/run.c#L359-L407"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "KV 写入、旋转计算及采样。",
+        "url": "https://github.com/trholding/llama2.c/blob/42388f410de782d71104aa4118bf15385222c810/run.c#L564-L595"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "KV 写入、旋转计算及采样。",
+        "url": "https://github.com/trholding/llama2.c/blob/42388f410de782d71104aa4118bf15385222c810/run.c#L564-L595"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "KV 写入、旋转计算及采样。",
+        "url": "https://github.com/trholding/llama2.c/blob/42388f410de782d71104aa4118bf15385222c810/run.c#L564-L595"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "归一化与矩阵运算，实际后端分开取证。",
+        "url": "https://github.com/trholding/llama2.c/blob/42388f410de782d71104aa4118bf15385222c810/run.c#L359-L407"
+      }
+    ]
+  },
+  {
+    "id": "27",
+    "name": "RightNow-AI/picolm",
+    "group": "G08",
+    "groupName": "受限平台推理",
+    "purpose": 3,
+    "role": "低内存语言模型推理和语法约束",
+    "mechanism": "使用低精度 K/V、逐位置在线 softmax 与量化权重解码，可在采样前修改候选分数。",
+    "risk": "对照显式注意力，逐词比在线累计值。另加无可选词、嵌套字符串和结构正确但业务错误的输出。",
+    "cost": "GGUF、低精度累积误差、约束状态机",
+    "sha": "cf3f2dfca389e4f19a10dd36ce110c41ea12c899",
+    "links": [
+      {
+        "key": "A12",
+        "kind": "片",
+        "clue": "语法约束不保证业务字段含义正确。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/grammar.c#L72-L97"
+      },
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "分词编码与模型字段解析。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/tokenizer.c#L107-L126"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "分词编码与模型字段解析。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/tokenizer.c#L107-L126"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "归一化、RoPE、FP16 缓存和在线 softmax。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/model.c#L586-L618"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "归一化、RoPE、FP16 缓存和在线 softmax。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/model.c#L586-L618"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "归一化、RoPE、FP16 缓存和在线 softmax。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/model.c#L586-L618"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "归一化、RoPE、FP16 缓存和在线 softmax。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/model.c#L586-L618"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "采样和语法筛选调用顺序。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/sampler.c#L43-L78"
+      },
+      {
+        "key": "L09",
+        "kind": "片",
+        "clue": "Q4_K 和 Q3_K 反量化。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/quant.c#L96-L142"
+      },
+      {
+        "key": "L10",
+        "kind": "片",
+        "clue": "可对读在线最大值修正，尚未证明分块合并与性能。",
+        "url": "https://github.com/RightNow-AI/picolm/blob/cf3f2dfca389e4f19a10dd36ce110c41ea12c899/picolm/model.c#L647-L679"
+      }
+    ]
+  },
+  {
+    "id": "28",
+    "name": "adriancable/qwen3.c",
+    "group": "G09",
+    "groupName": "推理实现与优化",
+    "purpose": 3,
+    "role": "Qwen3 的分组查询注意力与量化推理",
+    "mechanism": "主文件实现量化、整数矩阵乘、Q/K 逐头归一化、位置旋转和共享 KV。",
+    "risk": "手算查询头到 KV 头映射，分别验证非共享与共享情况。对全零组、短尾、极值输入和首个位置做逐层对照。",
+    "cost": "Qwen 权重、每头维度、量化与数值参考",
+    "sha": "55643ffbe4ba39fdb4530bb7828102d0dc91fb40",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "输入编码和检查点。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L218-L236"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "输入编码和检查点。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L218-L236"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "RMSNorm、softmax 与量化乘加。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L277-L329"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "RMSNorm、softmax 与量化乘加。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L277-L329"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "分组注意力、Q/K 归一化及采样。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L337-L389"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "分组注意力、Q/K 归一化及采样。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L337-L389"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "分组注意力、Q/K 归一化及采样。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L337-L389"
+      },
+      {
+        "key": "L08",
+        "kind": "直",
+        "clue": "分组缩放、舍入、浮点恢复和整数计算。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L141-L166"
+      },
+      {
+        "key": "L09",
+        "kind": "直",
+        "clue": "分组缩放、舍入、浮点恢复和整数计算。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L141-L166"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "RMSNorm、softmax 与量化乘加。",
+        "url": "https://github.com/adriancable/qwen3.c/blob/55643ffbe4ba39fdb4530bb7828102d0dc91fb40/runq.c#L277-L329"
+      }
+    ]
+  },
+  {
+    "id": "29",
+    "name": "robitec97/gemma3.c",
+    "group": "G09",
+    "groupName": "推理实现与优化",
+    "purpose": 3,
+    "role": "Gemma 3 局部与全局注意力、缓存复用",
+    "mechanism": "分开局部环形窗口与全局注意力，配合位置表和线程池。有可与新建上下文对照的复用测试。",
+    "risk": "跨过窗口边界后回退并换尾缀，将复用与全新运行的每步 logits、缓存有效范围和占用作对照。",
+    "cost": "模型获取、线程池、窗口与缓冲区",
+    "sha": "36f32c8c93bb1f3a2544b56387b17335b618b6ef",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "分词路径、权重文件映射。",
+        "url": "https://github.com/robitec97/gemma3.c/blob/36f32c8c93bb1f3a2544b56387b17335b618b6ef/gemma3_tokenizer.c#L790-L814"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "分词路径、权重文件映射。",
+        "url": "https://github.com/robitec97/gemma3.c/blob/36f32c8c93bb1f3a2544b56387b17335b618b6ef/gemma3_tokenizer.c#L790-L814"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "矩阵核、归一化和工作线程。",
+        "url": "https://github.com/robitec97/gemma3.c/blob/36f32c8c93bb1f3a2544b56387b17335b618b6ef/gemma3_kernels.c#L172-L192"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "局部可见范围、RoPE 及分头计算。",
+        "url": "https://github.com/robitec97/gemma3.c/blob/36f32c8c93bb1f3a2544b56387b17335b618b6ef/gemma3_transformer.c#L72-L83"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "局部可见范围、RoPE 及分头计算。",
+        "url": "https://github.com/robitec97/gemma3.c/blob/36f32c8c93bb1f3a2544b56387b17335b618b6ef/gemma3_transformer.c#L72-L83"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "生成时从 logits 选词。",
+        "url": "https://github.com/robitec97/gemma3.c/blob/36f32c8c93bb1f3a2544b56387b17335b618b6ef/gemma3.c#L400-L419"
+      },
+      {
+        "key": "L12",
+        "kind": "片",
+        "clue": "存在环形缓存复用与回退对照，非跨请求共享完整证据。",
+        "url": "https://github.com/robitec97/gemma3.c/blob/36f32c8c93bb1f3a2544b56387b17335b618b6ef/gemma3_transformer.c#L51-L82"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "矩阵核、归一化和工作线程。",
+        "url": "https://github.com/robitec97/gemma3.c/blob/36f32c8c93bb1f3a2544b56387b17335b618b6ef/gemma3_kernels.c#L172-L192"
+      }
+    ]
+  },
+  {
+    "id": "30",
+    "name": "qmog-ai/gemma4.c",
+    "group": "G09",
+    "groupName": "推理实现与优化",
+    "purpose": 3,
+    "role": "Gemma 4 批量预填充和 INT8 前向",
+    "mechanism": "C 文件中有输入量化、整数矩阵乘、局部缓存和旋转注意力，另有逐位置 logits 对照脚本。",
+    "risk": "比较同序列逐词与批量预填充，在窗口和批量临界位置核对首个偏差，保留原始 logits 和资源数据。",
+    "cost": "权重导出、ISA、参考 logits、批大小",
+    "sha": "73dc86181af72de2438e8839dab27a5724376106",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "分词与模型映射。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L78-L96"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "分词与模型映射。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L78-L96"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "注意力缓存与 RoPE、归一化、softmax。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L164-L174"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "注意力缓存与 RoPE、归一化、softmax。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L164-L174"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "注意力缓存与 RoPE、归一化、softmax。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L164-L174"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "注意力缓存与 RoPE、归一化、softmax。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L164-L174"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "INT8 输入量化与乘法、采样调用。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L257-L280"
+      },
+      {
+        "key": "L08",
+        "kind": "直",
+        "clue": "INT8 输入量化与乘法、采样调用。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L257-L280"
+      },
+      {
+        "key": "L09",
+        "kind": "测",
+        "clue": "有质量比较脚本，尚未隔离量化项贡献。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/validation.py#L156-L192"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "INT8 输入量化与乘法、采样调用。",
+        "url": "https://github.com/qmog-ai/gemma4.c/blob/73dc86181af72de2438e8839dab27a5724376106/gemma4.c#L257-L280"
+      }
+    ]
+  },
+  {
+    "id": "31",
+    "name": "quantumaikr/quant.cpp",
+    "group": "G09",
+    "groupName": "推理实现与优化",
+    "purpose": 3,
+    "role": "KV 低比特压缩、分页引用与可选服务",
+    "mechanism": "代码中可定位多位宽量化、反量化、缓存块追加和引用计数。另有 HTTP 服务与文档对照脚本。",
+    "risk": "固定相同查询和原始 KV，分别改变 K、V 位宽。对照逐层输出，交错共享、释放和再写两个所有者的缓存块。 另用 not supported 和 incorrect 检查裁判，故意把正确片段仅放进被弃用的中间答案。",
+    "cost": "混合构建、缓存生命周期、参考浮点模型",
+    "sha": "9eed2dc5823a1b5bec269632d0f2237aee85f11f",
+    "links": [
+      {
+        "key": "R09",
+        "kind": "外",
+        "clue": "文档片段选择和生成对照由 shell 脚本组织。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/bench/document_level_rag_test.sh#L90-L116"
+      },
+      {
+        "key": "R10",
+        "kind": "外",
+        "clue": "比较回答实体和数字与文段的词面重合，部分情况再问模型。不能保证每个事实受支持。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/bench/rlv/stages/verifier.py#L173-L197"
+      },
+      {
+        "key": "R11",
+        "kind": "外",
+        "clue": "检出短拒答后可重试。耗尽仍可能返回带低置信提示的答案，未证明满足必须拒答或澄清的要求。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/bench/rlv/stages/verifier.py#L147-L168"
+      },
+      {
+        "key": "R13",
+        "kind": "外",
+        "clue": "Python 对词项和 BM25 排名做倒数排名融合。另一处名为 vector-RAG 的基线实际上用加权词项匹配。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/bench/rlv/stages/locator.py#L216-L227"
+      },
+      {
+        "key": "V04",
+        "kind": "外",
+        "clue": "Acme 将最终回答及各次尝试合并，任意一个预期片段出现即命中。需用中间答对但最后答错的反例。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/bench/rlv/eval/eval_acme.py#L106-L121"
+      },
+      {
+        "key": "V05",
+        "kind": "外",
+        "clue": "裁判解析先查正向子串，not supported 含 supported，incorrect 含 correct。按该分支静态推演可能误当通过。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/bench/rlv/stages/verifier.py#L200-L213"
+      },
+      {
+        "key": "V09",
+        "kind": "片",
+        "clue": "有健康和聊天路由、另一服务的流式片段，需确认具体目标和真实模型接入。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/src/server/tq_server.c#L1277-L1287"
+      },
+      {
+        "key": "V11",
+        "kind": "外",
+        "clue": "文本片段命中与语义正确、找齐必需文档是三个问题，不将片段计为 R07。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/bench/rlv/eval/eval_wikitext.py#L204-L222"
+      },
+      {
+        "key": "V12",
+        "kind": "片",
+        "clue": "有健康和聊天路由、另一服务的流式片段，需确认具体目标和真实模型接入。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/src/server/tq_server.c#L1277-L1287"
+      },
+      {
+        "key": "L06",
+        "kind": "片",
+        "clue": "追加、取块、共享计数与释放。前缀复用隔离未证。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/src/cache/tq_paged_cache.c#L86-L105"
+      },
+      {
+        "key": "L09",
+        "kind": "直",
+        "clue": "三位及四位 KV 参考量化和解码，应用质量待测。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/src/core/tq_turbo_kv.c#L189-L212"
+      },
+      {
+        "key": "L12",
+        "kind": "片",
+        "clue": "追加、取块、共享计数与释放。前缀复用隔离未证。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/src/cache/tq_paged_cache.c#L86-L105"
+      },
+      {
+        "key": "L13",
+        "kind": "片",
+        "clue": "有健康和聊天路由、另一服务的流式片段，需确认具体目标和真实模型接入。",
+        "url": "https://github.com/quantumaikr/quant.cpp/blob/9eed2dc5823a1b5bec269632d0f2237aee85f11f/src/server/tq_server.c#L1277-L1287"
+      }
+    ]
+  },
+  {
+    "id": "32",
+    "name": "JustVugg/colibri",
+    "group": "G10",
+    "groupName": "大模型推理与调度",
+    "purpose": 3,
+    "role": "分层 MoE 推理、KV 复用和量化底座适配",
+    "mechanism": "除混合专家路由，还提供独立训练入口。样本切窗后对下一词按掩码求交叉熵，在选定层的注意力输出投影上训练 A、B，支持梯度累积及续训。 Python 按角色生成掩码，默认先截到 4096 词并筛掉空掩码。C 端默认另取 128+1 个词，第二次截断仍可能丢光监督位置。",
+    "risk": "先送有效样本，再送截断后全遮蔽样本。反向在清梯度前返回，外层仍累加数组，疑有上一样本梯度残留。逐项比对 dA、dB、权重及有效词计数，再测 20 步与分段续训。",
+    "cost": "微型 GLM 权重、词表、训练数据、外部梯度参考、CPU 峰值",
+    "sha": "3f367b9bd0b426db1856948c0df94219e1b1a0b7",
+    "links": [
+      {
+        "key": "M01",
+        "kind": "外",
+        "clue": "Python 脚本处理 MCP 初始化、发现、调用和工具错误。该路径是服务端。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/mcp_server.py#L407-L424"
+      },
+      {
+        "key": "M03",
+        "kind": "外",
+        "clue": "Python 脚本处理 MCP 初始化、发现、调用和工具错误。该路径是服务端。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/mcp_server.py#L407-L424"
+      },
+      {
+        "key": "M04",
+        "kind": "外",
+        "clue": "Python 脚本处理 MCP 初始化、发现、调用和工具错误。该路径是服务端。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/mcp_server.py#L407-L424"
+      },
+      {
+        "key": "M05",
+        "kind": "外",
+        "clue": "Python 脚本处理 MCP 初始化、发现、调用和工具错误。该路径是服务端。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/mcp_server.py#L407-L424"
+      },
+      {
+        "key": "V04",
+        "kind": "测",
+        "clue": "主评测脚本含不完整记录处理，测试列出记录顺序错误、重复、缺失。与另一个只取 stdout 的小样本脚本分开。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/tools/eval_glm.py#L303-L317"
+      },
+      {
+        "key": "V08",
+        "kind": "直",
+        "clue": "C 引擎计算首词与解码速度、尾消息和用量。解码率以首词后的 token 数为分子。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/qwen38.c#L629-L632"
+      },
+      {
+        "key": "V09",
+        "kind": "片",
+        "clue": "C 进程发出就绪帧，Python 暴露健康及指标接口。单独一个 ready 不能证明模型可完成请求。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/decide_serve.h#L370-L393"
+      },
+      {
+        "key": "V11",
+        "kind": "外",
+        "clue": "Python 用同一批题对比基础模型与适配器，解析单个选项，正确数按总样本计，另报有效回答数。只能作为遗忘探针，不能替代业务迁移。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/tools/eval_mmlu_subset.py#L67-L96"
+      },
+      {
+        "key": "V12",
+        "kind": "外",
+        "clue": "查询到的 HTTP 路由在 Python 中，C 消息格式和对外服务按实际入口划分。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/openai_server.py#L9573-L9584"
+      },
+      {
+        "key": "L12",
+        "kind": "片",
+        "clue": "有前缀比对与释放机制，未证明多租户共享隔离。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/kv_prefix.h#L71-L77"
+      },
+      {
+        "key": "L13",
+        "kind": "直",
+        "clue": "C 引擎计算首词与解码速度、尾消息和用量。解码率以首词后的 token 数为分子。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/qwen38.c#L629-L632"
+      },
+      {
+        "key": "L16",
+        "kind": "测",
+        "clue": "测试关注权重分层上传失败时的释放。它不能替代线上版本回退验证。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/tests/test_qwen36_tier_rollback.c#L23-L57"
+      },
+      {
+        "key": "N02",
+        "kind": "直",
+        "clue": "有效目标按 msk[t+1] 筛选并按单条样本有效词数归一。样本来源与对话标注另核。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/train/dataset.h#L64-L71"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "只更新指定 o_proj 低秩分支，能定位前反向。合并等价未验证。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/train/train_model.h#L335-L337"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "AdamW 更新及优化器、游标等状态的存取。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/train/train_main.c#L232-L240"
+      },
+      {
+        "key": "N05",
+        "kind": "直",
+        "clue": "只更新指定 o_proj 低秩分支，能定位前反向。合并等价未验证。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/train/train_model.h#L335-L337"
+      },
+      {
+        "key": "N08",
+        "kind": "外",
+        "clue": "Python 按条随机切分训练与验证。多轮变体或重复样本是否跨集合仍须查。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/tools/prepare_sft.py#L65-L88"
+      },
+      {
+        "key": "N09",
+        "kind": "直",
+        "clue": "有效目标按 msk[t+1] 筛选并按单条样本有效词数归一。样本来源与对话标注另核。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/train/dataset.h#L64-L71"
+      },
+      {
+        "key": "N10",
+        "kind": "直",
+        "clue": "量化权重回传输入梯度，适配器另存梯度。底座冻结须以逐张量对比复核。",
+        "url": "https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/train/qlora_ops.h#L27-L35"
+      }
+    ]
+  },
+  {
+    "id": "33",
+    "name": "JustVugg/lumabri",
+    "group": "G10",
+    "groupName": "大模型推理与调度",
+    "purpose": 3,
+    "role": "分段推理规划、副本准入与故障切换",
+    "mechanism": "按层估算段成本、检查内存预算、根据历史延迟与失败调整预测，结合副本准入、HTTP 服务和输出前缀重放。",
+    "risk": "限两个模型副本，制造队列拥塞、节点退出和重放首个字节不匹配。对照单机确定输出及客户端收到的每段，检查占用最终归零。",
+    "cost": "两台以上节点或替身、Colibri 版本、路由与传输故障",
+    "sha": "80bf0e33245751bdd10c70490ef6dce609054d64",
+    "links": [
+      {
+        "key": "A09",
+        "kind": "片",
+        "clue": "多种接口路由及历史中的工具调用对应关系，兼容和上下文预算待核。",
+        "url": "https://github.com/JustVugg/lumabri/blob/80bf0e33245751bdd10c70490ef6dce609054d64/src/runtime/lumabri_api.h#L601-L610"
+      },
+      {
+        "key": "V08",
+        "kind": "直",
+        "clue": "区分首词、生成词数和解码速率。",
+        "url": "https://github.com/JustVugg/lumabri/blob/80bf0e33245751bdd10c70490ef6dce609054d64/lumabri_metrics.h#L17-L32"
+      },
+      {
+        "key": "V12",
+        "kind": "片",
+        "clue": "多种接口路由及历史中的工具调用对应关系，兼容和上下文预算待核。",
+        "url": "https://github.com/JustVugg/lumabri/blob/80bf0e33245751bdd10c70490ef6dce609054d64/src/runtime/lumabri_api.h#L601-L610"
+      },
+      {
+        "key": "V14",
+        "kind": "直",
+        "clue": "延迟预测、失败观察、恢复路由约束。",
+        "url": "https://github.com/JustVugg/lumabri/blob/80bf0e33245751bdd10c70490ef6dce609054d64/lumabri_scheduler.h#L17-L65"
+      },
+      {
+        "key": "L11",
+        "kind": "直",
+        "clue": "分层资源估算与副本准入，区分内存不足和占用。",
+        "url": "https://github.com/JustVugg/lumabri/blob/80bf0e33245751bdd10c70490ef6dce609054d64/lumabri_planner.h#L161-L184"
+      },
+      {
+        "key": "L13",
+        "kind": "片",
+        "clue": "输出前缀去重与响应组装，不能外推到工具幂等。",
+        "url": "https://github.com/JustVugg/lumabri/blob/80bf0e33245751bdd10c70490ef6dce609054d64/src/runtime/lumabri_replay_prefix.h#L14-L32"
+      }
+    ]
+  },
+  {
+    "id": "34",
+    "name": "antirez/ds4",
+    "group": "G10",
+    "groupName": "大模型推理与调度",
+    "purpose": 3,
+    "role": "推理引擎、交互式 Agent、生成服务和分层评测",
+    "mechanism": "ds4-agent 有独立 C 工具执行、观察回传、聊天日志检查点及压缩。服务端另含排队和磁盘 KV 缓存；模型判题与编码 Agent 任务判题分属不同程序。",
+    "risk": "先在工具观察写入前中断，再恢复并核对外部计数；再做批处理取消、缓存回收与同前缀重算。对裁判插入缺失输出并复核错误分类。",
+    "cost": "大模型权重、CPU 分支、交互式依赖、工作目录与隔离替身",
+    "sha": "f2593ef876c0bdbd4456b4fcf98004f261edec6b",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "执行工具、生成观察并检查下一轮上下文。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_agent.c#L11168-L11180"
+      },
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "未知工具处理及特定浏览器启动审批。不能外推到所有操作。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_agent.c#L10083-L10140"
+      },
+      {
+        "key": "A03",
+        "kind": "片",
+        "clue": "未知工具处理及特定浏览器启动审批。不能外推到所有操作。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_agent.c#L10083-L10140"
+      },
+      {
+        "key": "A05",
+        "kind": "片",
+        "clue": "工具流事件及思考循环中断机制，任务总上限另核。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_agent.c#L4449-L4470"
+      },
+      {
+        "key": "A06",
+        "kind": "直",
+        "clue": "对话日志与快照恢复，外部操作去重未知。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_agent.c#L5075-L5110"
+      },
+      {
+        "key": "A09",
+        "kind": "直",
+        "clue": "压缩、尾部边界与工具返回预算。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_agent.c#L10381-L10421"
+      },
+      {
+        "key": "A10",
+        "kind": "片",
+        "clue": "工具流事件及思考循环中断机制，任务总上限另核。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_agent.c#L4449-L4470"
+      },
+      {
+        "key": "A11",
+        "kind": "片",
+        "clue": "明确解析示例的角色标记，缺同任务模板变量对照。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_prompt_prefix.c#L18-L33"
+      },
+      {
+        "key": "V01",
+        "kind": "片",
+        "clue": "C 工具层断言和 Python 交付物检查分列，尚未证明纯 C 端到端裁判。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/tests/ds4_agent_test.c#L31-L49"
+      },
+      {
+        "key": "V04",
+        "kind": "测",
+        "clue": "编程交付物的独立进程结果与工具恢复另列断言。未运行，没有得到通过率。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/tests/qwen4_agent_qa/recheck_ledger.py#L30-L47"
+      },
+      {
+        "key": "V06",
+        "kind": "片",
+        "clue": "困难集列了来源、版本和选取编号，并说明为集成样本。实际运行绑定、变体泄漏和覆盖仍待核。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/EVAL_DATA.md#L3-L21"
+      },
+      {
+        "key": "V08",
+        "kind": "片",
+        "clue": "性能输出及 API 路由，脚本覆盖部分取消场景。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_bench.c#L786-L792"
+      },
+      {
+        "key": "V11",
+        "kind": "直",
+        "clue": "C 中归一化并判答案，区分未完成、通过、失败。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_eval.c#L3390-L3410"
+      },
+      {
+        "key": "V12",
+        "kind": "片",
+        "clue": "性能输出及 API 路由，脚本覆盖部分取消场景。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_bench.c#L786-L792"
+      },
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "能定位分词、位置处理、注意力与选词入口。大文件需进一步逐函数复核。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4.c#L47722"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "能定位分词、位置处理、注意力与选词入口。大文件需进一步逐函数复核。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4.c#L47722"
+      },
+      {
+        "key": "L06",
+        "kind": "片",
+        "clue": "磁盘缓存驱逐及会话序列化测试线索，重算等价未验。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_server.c#L11382"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "能定位分词、位置处理、注意力与选词入口。大文件需进一步逐函数复核。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4.c#L47722"
+      },
+      {
+        "key": "L11",
+        "kind": "片",
+        "clue": "服务入队、流用量和请求路由。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_server.c#L15241"
+      },
+      {
+        "key": "L12",
+        "kind": "片",
+        "clue": "磁盘缓存驱逐及会话序列化测试线索，重算等价未验。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_server.c#L11382"
+      },
+      {
+        "key": "L13",
+        "kind": "片",
+        "clue": "服务入队、流用量和请求路由。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/ds4_server.c#L15241"
+      },
+      {
+        "key": "N08",
+        "kind": "片",
+        "clue": "困难集列了来源、版本和选取编号，并说明为集成样本。实际运行绑定、变体泄漏和覆盖仍待核。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/EVAL_DATA.md#L3-L21"
+      },
+      {
+        "key": "X01",
+        "kind": "测",
+        "clue": "视觉任务与外部结果核查，未证模型确实依据图片。",
+        "url": "https://github.com/antirez/ds4/blob/f2593ef876c0bdbd4456b4fcf98004f261edec6b/tests/test_server_vision_agent.py#L31-L38"
+      }
+    ]
+  },
+  {
+    "id": "35",
+    "name": "FareedKhan-dev/kimi-k3-in-c",
+    "group": "G10",
+    "groupName": "大模型推理与调度",
+    "purpose": 3,
+    "role": "Kimi K3 混合注意力、专家流式加载与前缀复用",
+    "mechanism": "按层绑定张量，KDA 与 MLA 分支处理不同状态，专家权重可按需读取。检查点与前缀用于生成计算。",
+    "risk": "固定相同 token 前缀，比预填充和逐步解码。强制专家缓存淘汰，改变一层形状并重载状态，检查首个偏差与失败后可回收性。",
+    "cost": "多分片权重、KV 与专家缓存、磁盘带宽、内存预算",
+    "sha": "b26ee8231bfa4390545ef2aec3576fd834b92ba7",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "消息模板、词表加载和层绑定。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/chat/k3_chat.c#L363-L385"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "消息模板、词表加载和层绑定。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/chat/k3_chat.c#L363-L385"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "分支选择、归一化、潜在 KV 与共享位置槽，按可见前缀计算注意力。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/core/k3_ops.c#L84-L105"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "分支选择、归一化、潜在 KV 与共享位置槽，按可见前缀计算注意力。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/core/k3_ops.c#L84-L105"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "分支选择、归一化、潜在 KV 与共享位置槽，按可见前缀计算注意力。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/core/k3_ops.c#L84-L105"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "分支选择、归一化、潜在 KV 与共享位置槽，按可见前缀计算注意力。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/core/k3_ops.c#L84-L105"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "有温度、top-p 和极值路径，需再核逐序列停止。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/chat/k3_sampler.c#L64-L100"
+      },
+      {
+        "key": "L09",
+        "kind": "片",
+        "clue": "多种权重格式的矩阵乘，质量及加速另测。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/core/k3_ops.c#L265-L282"
+      },
+      {
+        "key": "L12",
+        "kind": "直",
+        "clue": "生成前缀管理和状态存取。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/chat/k3_prefix.h#L110-L138"
+      },
+      {
+        "key": "L15",
+        "kind": "片",
+        "clue": "多种权重格式的矩阵乘，质量及加速另测。",
+        "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c/blob/b26ee8231bfa4390545ef2aec3576fd834b92ba7/src/core/k3_ops.c#L265-L282"
+      }
+    ]
+  },
+  {
+    "id": "36",
+    "name": "prabanta-dev/janas",
+    "group": "G10",
+    "groupName": "大模型推理与调度",
+    "purpose": 3,
+    "role": "多协议模型服务、MCP 双端、任务恢复、检索增强和评测",
+    "mechanism": "Responses 入口可以循环调用工具、回填检索片段、生成引用标记。独立 docs 索引做词项和向量融合。另有持久化、评测器、模型推理及指标端点。",
+    "risk": "同一问题分别提供空库、干扰、可信和已撤回文档，逐句反查原文。调用已生效时丢回执再重启，独立统计业务效果。另换异源 MCP 对端测试迟到响应。",
+    "cost": "多模块构建、持久目录、独立对端、文档真值集、生成及嵌入模型",
+    "sha": "3c57dc6deab8d269b1b7451983a34f2bdbc0a449",
+    "links": [
+      {
+        "key": "A01",
+        "kind": "直",
+        "clue": "工具结果回到模型，MCP 循环有轮次上限。重试预算另验。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/responses.c#L90-L99"
+      },
+      {
+        "key": "A03",
+        "kind": "片",
+        "clue": "工具审批分支和申请 ID 可定位，待核批准后参数是否可变。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/responses_mcp.c#L202-L212"
+      },
+      {
+        "key": "A04",
+        "kind": "片",
+        "clue": "每个待回填的调用 ID 要求一个输出。未见此检查能防外部业务重复执行。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/runs.c#L1548-L1566"
+      },
+      {
+        "key": "A05",
+        "kind": "直",
+        "clue": "工具结果回到模型，MCP 循环有轮次上限。重试预算另验。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/responses.c#L90-L99"
+      },
+      {
+        "key": "A06",
+        "kind": "直",
+        "clue": "服务端从存储列举未完成任务并重调度，恢复粒度需验证。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/store_disk.c#L147-L157"
+      },
+      {
+        "key": "A07",
+        "kind": "片",
+        "clue": "每个待回填的调用 ID 要求一个输出。未见此检查能防外部业务重复执行。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/runs.c#L1548-L1566"
+      },
+      {
+        "key": "A11",
+        "kind": "片",
+        "clue": "模板设置与结构化变量渲染在 C 内，尚缺同题零示例与换序结果。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/llm/api_template.c#L258-L273"
+      },
+      {
+        "key": "M01",
+        "kind": "直",
+        "clue": "新式请求元数据与旧式握手都有分支，需按两版分别验证。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/common/mcp_client.c#L98-L109"
+      },
+      {
+        "key": "M02",
+        "kind": "直",
+        "clue": "新式请求元数据与旧式握手都有分支，需按两版分别验证。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/common/mcp_client.c#L98-L109"
+      },
+      {
+        "key": "M03",
+        "kind": "直",
+        "clue": "客户端读 nextCursor，服务端实现工具列表和调用。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/common/mcp_client.c#L360-L387"
+      },
+      {
+        "key": "M04",
+        "kind": "直",
+        "clue": "协议错误和工具结果标志分别构造，待测执行错误是否被误判成功。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/common/mcp_client.c#L877-L897"
+      },
+      {
+        "key": "M05",
+        "kind": "直",
+        "clue": "子进程管道读写，按换行找帧。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/common/mcp_stdio.c#L76-L85"
+      },
+      {
+        "key": "M06",
+        "kind": "直",
+        "clue": "HTTP 版本、方法、名称和会话头及事件流接收，跨实现一致性未测。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/common/mcp_client_http.c#L188-L205"
+      },
+      {
+        "key": "M07",
+        "kind": "片",
+        "clue": "取消或超时通知和下一调用检查，未证取消可撤销业务效果。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/common/mcp_client.c#L188-L199"
+      },
+      {
+        "key": "R01",
+        "kind": "片",
+        "clue": "文档索引按文件属性决定是否重建，独立的向量服务测试覆盖文件删除。需试同尺寸同修改时间更换内容。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/services/docs/index.c#L350-L368"
+      },
+      {
+        "key": "R02",
+        "kind": "直",
+        "clue": "切块保留原文偏移及长度。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/services/docs/chunks.c#L18-L55"
+      },
+      {
+        "key": "R03",
+        "kind": "直",
+        "clue": "模型接口有多种池化分支，查询与文档配置仍须配对。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/llm/api_embed.c#L16-L38"
+      },
+      {
+        "key": "R04",
+        "kind": "直",
+        "clue": "向量服务对属性执行复合条件，权限隔离另查。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/vectors.c#L710-L739"
+      },
+      {
+        "key": "R05",
+        "kind": "片",
+        "clue": "向量路径取多查询非负最高余弦，另有正分阈值，不能当作无过滤全量 Top-K。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/vectors.c#L938-L962"
+      },
+      {
+        "key": "R09",
+        "kind": "直",
+        "clue": "文件搜索结果进入模型循环。独立生成对照尚缺。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/responses_mcp.c#L374-L402"
+      },
+      {
+        "key": "R10",
+        "kind": "片",
+        "clue": "有来源号与引用注释生成，未查到逐个事实蕴含判定。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/responses_mcp.c#L603-L626"
+      },
+      {
+        "key": "R13",
+        "kind": "直",
+        "clue": "docs 按倒数排名融合，向量服务这处按条件走余弦或 BM25。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/services/docs/search.c#L42-L45"
+      },
+      {
+        "key": "V04",
+        "kind": "测",
+        "clue": "逐词对照仅在读足一行后计入，分块对照的分母仍用 nn。截断参考可能减少比较或稀释差异，先查完整性。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/tests/llm_eval.c#L127-L138"
+      },
+      {
+        "key": "V05",
+        "kind": "片",
+        "clue": "模型标签和分数裁判，需独立人工复核、缺判和顺序偏差检查。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/evals.c#L358-L431"
+      },
+      {
+        "key": "V07",
+        "kind": "片",
+        "clue": "提供聚合计数和请求阶段信息，未证能关联全部工具及设备事件。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/metrics.c#L75-L113"
+      },
+      {
+        "key": "V08",
+        "kind": "直",
+        "clue": "有首词、总时长和 token 等指标，测量口径及吞吐仍待验。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/monitor.c#L130-L144"
+      },
+      {
+        "key": "V09",
+        "kind": "片",
+        "clue": "可定位启动就绪信号、流式接口和向量服务请求测试，未验存活探针或兼容全集。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/main.c#L882-L895"
+      },
+      {
+        "key": "V11",
+        "kind": "直",
+        "clue": "字符串与文本相似度评测，不充当事实真值。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/evals.c#L322-L356"
+      },
+      {
+        "key": "V12",
+        "kind": "片",
+        "clue": "可定位启动就绪信号、流式接口和向量服务请求测试，未验存活探针或兼容全集。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/main.c#L882-L895"
+      },
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "可解析并渲染会话模板，分词器、特殊符号与逐字节往返另验。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/llm/api_template.c#L190-L194"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "注意力按头读取位置编码并处理 K/V。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/llm/model_attn.c#L151-L189"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "写入逐头 K/V，分块输出与逐词比较并可加载参考。需另做逐前缀无缓存全重算。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/llm/model_attn.c#L187-L198"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "采样器选词与停止分支。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/llm/generate.c#L860-L865"
+      },
+      {
+        "key": "L09",
+        "kind": "直",
+        "clue": "K/V 格式含分组四位打包、缩放和解码，固定模式后核模型质量与资源。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/llm/kv_format.c#L200-L224"
+      },
+      {
+        "key": "L11",
+        "kind": "片",
+        "clue": "队列上限和入队拒绝，未据此认定完整抢占机制。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/engine.c#L1247-L1256"
+      },
+      {
+        "key": "L13",
+        "kind": "直",
+        "clue": "可选用量和流结束标记。",
+        "url": "https://github.com/prabanta-dev/janas/blob/3c57dc6deab8d269b1b7451983a34f2bdbc0a449/src/server/chat_stream.c#L98-L100"
+      }
+    ]
+  },
+  {
+    "id": "37",
+    "name": "andrisgauracs/needle-2-esp32",
+    "group": "G11",
+    "groupName": "MCU 语言模型",
+    "purpose": 2,
+    "role": "ESP32 本地语言模型、受限解码与 LED 执行",
+    "mechanism": "将工具描述编译成语法，模型单步输出受约束的调用，板端查表并进入 LED 驱动。",
+    "risk": "先用空调用和未知颜色检查无驱动，再发有效命令并独立读光或电平，重放同一指令检查持续时间和执行次数。",
+    "cost": "模型与词表、工具配置、ESP32-S3、实物观测",
+    "sha": "61cafad7014a5664bb3ffd5f0c457ce5aa6598ae",
+    "links": [
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "工具名对应到处理器，生成合法不等于分发端独立拒绝非法输入。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/esp32/needle_demo/main/main.c#L269-L302"
+      },
+      {
+        "key": "A12",
+        "kind": "直",
+        "clue": "语法编译与受限采样路径。业务语义需另查。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/engine/src/nd_grammar.c#L273-L297"
+      },
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "编码、按位置选缓存槽和注意力前向。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/engine/src/nd_tokenizer.c#L313-L329"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "编码、按位置选缓存槽和注意力前向。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/engine/src/nd_tokenizer.c#L313-L329"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "编码、按位置选缓存槽和注意力前向。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/engine/src/nd_tokenizer.c#L313-L329"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "语法编译与受限采样路径。业务语义需另查。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/engine/src/nd_grammar.c#L273-L297"
+      },
+      {
+        "key": "L09",
+        "kind": "片",
+        "clue": "低精度缓存、比例因子和权重行解码，内存与误差待测。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/engine/src/nd_model.c#L314-L317"
+      },
+      {
+        "key": "D01",
+        "kind": "片",
+        "clue": "低精度缓存、比例因子和权重行解码，内存与误差待测。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/engine/src/nd_model.c#L314-L317"
+      },
+      {
+        "key": "D02",
+        "kind": "直",
+        "clue": "本地分发可追到 LED 设置，物理效果和回执未测。",
+        "url": "https://github.com/andrisgauracs/needle-2-esp32/blob/61cafad7014a5664bb3ffd5f0c457ce5aa6598ae/esp32/needle_demo/main/main.c#L141-L168"
+      }
+    ]
+  },
+  {
+    "id": "38",
+    "name": "memovai/mimimodel",
+    "group": "G11",
+    "groupName": "MCU 语言模型",
+    "purpose": 2,
+    "role": "低资源工具调用生成与字节语法",
+    "mechanism": "单文件 C 实现分词、单步前向、低精度 KV 与调用字符串构造。ESP32 入口可见打印结果。",
+    "risk": "在合法 JSON 但业务错误的参数、多个调用、空工具表和资源耗尽时，分别检查输出、错误、恢复及副作用计数。",
+    "cost": "量化权重、语法、主机及板端运行差异",
+    "sha": "c2df1f5177878cb7251f968cae91e35d2b2f5585",
+    "links": [
+      {
+        "key": "A02",
+        "kind": "片",
+        "clue": "生成器约束工具参数，不代替执行前契约验证。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/bench/test_tool_types.c#L15-L20"
+      },
+      {
+        "key": "A12",
+        "kind": "直",
+        "clue": "字节文法、必备字段和空工具处理。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/needle.c#L2069-L2108"
+      },
+      {
+        "key": "R13",
+        "kind": "片",
+        "clue": "工具描述调用 BM25，在提示预算内截取，候选对象是工具。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/needle.c#L2380-L2401"
+      },
+      {
+        "key": "V01",
+        "kind": "外",
+        "clue": "预期调用与返回参数的 Python 比对，仅覆盖调用选择。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/bench/run_bench.py#L41-L67"
+      },
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "词表、概率归一化和量化 KV 写读。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/needle.c#L281-L303"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "词表、概率归一化和量化 KV 写读。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/needle.c#L281-L303"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "词表、概率归一化和量化 KV 写读。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/needle.c#L281-L303"
+      },
+      {
+        "key": "L09",
+        "kind": "片",
+        "clue": "设备内存分层与缓存缩放，峰值和误差待核。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/needle.c#L36-L51"
+      },
+      {
+        "key": "L16",
+        "kind": "测",
+        "clue": "分配失败测试，可据此设计后续重复调用检查。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/bench/test_alloc_failure.c#L5-L22"
+      },
+      {
+        "key": "D01",
+        "kind": "片",
+        "clue": "设备内存分层与缓存缩放，峰值和误差待核。",
+        "url": "https://github.com/memovai/mimimodel/blob/c2df1f5177878cb7251f968cae91e35d2b2f5585/needle.c#L36-L51"
+      }
+    ]
+  },
+  {
+    "id": "39",
+    "name": "alrevuelta/cONNXr",
+    "group": "G12",
+    "groupName": "计算图与 ONNX",
+    "purpose": 2,
+    "role": "按算子版本准备和执行 ONNX 图",
+    "mechanism": "关联输入、创建节点上下文、查找算子准备函数并执行。可进一步追到 Add 的浮点实现。",
+    "risk": "先追一个节点最终选中的版本，再测同秩不同形状、向量广播和不支持版本。每一步独立核 shape 与数据。",
+    "cost": "protobuf、测试模型、opset 与算子变体",
+    "sha": "7108b7b9003b3614afd1a80b8e0ea8337a9c3a89",
+    "links": [
+      {
+        "key": "L14",
+        "kind": "直",
+        "clue": "节点准备、执行器和算子数据路径。不能把示例跑通外推到所有图。",
+        "url": "https://github.com/alrevuelta/cONNXr/blob/7108b7b9003b3614afd1a80b8e0ea8337a9c3a89/src/inference.c#L22-L43"
+      }
+    ]
+  },
+  {
+    "id": "40",
+    "name": "xboot/libonnx",
+    "group": "G12",
+    "groupName": "计算图与 ONNX",
+    "purpose": 2,
+    "role": "C 实现的 ONNX 运行时与广播卷积",
+    "mechanism": "构建上下文后按图顺序重算节点形状并执行，包含广播地址映射及不同精度的卷积。",
+    "risk": "固定两节点 Add 和 Conv 小图，对照逐节点输出，改变广播形状、步幅和不支持的数据类型，检查报错和模型复用。",
+    "cost": "模型样本、算子类型、广播与形状参考",
+    "sha": "e6129dab4149d1b38411080d929bbd30c59339e2",
+    "links": [
+      {
+        "key": "L14",
+        "kind": "直",
+        "clue": "按节点调用形状和运行函数，Add 映射广播位置。",
+        "url": "https://github.com/xboot/libonnx/blob/e6129dab4149d1b38411080d929bbd30c59339e2/src/onnx.c#L34-L58"
+      },
+      {
+        "key": "L15",
+        "kind": "片",
+        "clue": "卷积和浮点矩阵计算路径，未测具体算法分支。",
+        "url": "https://github.com/xboot/libonnx/blob/e6129dab4149d1b38411080d929bbd30c59339e2/src/default/Conv.c#L218-L243"
+      }
+    ]
+  },
+  {
+    "id": "41",
+    "name": "OAID/Tengine",
+    "group": "G12",
+    "groupName": "计算图与 ONNX",
+    "purpose": 2,
+    "role": "异构推理框架中的 CPU 图调度",
+    "mechanism": "从 C API 创建图并预运行、进入调度器和设备，CPU 卷积可追到参考内核调用。",
+    "risk": "只启用目标 CPU 分支，截取一层卷积从图到算子的实际调用和数据类型。再使设备不可用，确认报错和资源释放。",
+    "cost": "跨设备构建、序列化与执行图、调度器",
+    "sha": "5ec1c383c8adb0078c025b9fec6fa3dea254034a",
+    "links": [
+      {
+        "key": "L14",
+        "kind": "直",
+        "clue": "从上层调度至 CPU 算子入口，转换与形状一致性待测。",
+        "url": "https://github.com/OAID/Tengine/blob/5ec1c383c8adb0078c025b9fec6fa3dea254034a/source/api/c_api.c#L368-L381"
+      },
+      {
+        "key": "D01",
+        "kind": "片",
+        "clue": "设备执行图内存及预运行路径，未量到设备峰值。",
+        "url": "https://github.com/OAID/Tengine/blob/5ec1c383c8adb0078c025b9fec6fa3dea254034a/source/device/cpu/cpu_device.c#L62-L83"
+      }
+    ]
+  },
+  {
+    "id": "42",
+    "name": "sipeed/TinyMaix",
+    "group": "G13",
+    "groupName": "TinyML 与 MCU 模型部署",
+    "purpose": 2,
+    "role": "TinyML 模型加载与小型层执行器",
+    "mechanism": "按模型头配置工作区，依次执行卷积、全局池化、全连接与 softmax，并传递量化参数。",
+    "risk": "主机和设备使用同一输入和模型，记录每层量化参数、饱和位置和工作区峰值，再缩小缓冲区检查失败路径。",
+    "cost": "转换工具、端口配置、量化张量、设备内存",
+    "sha": "0532eceb92097dc97fb39b1d01a41f6736eb51bb",
+    "links": [
+      {
+        "key": "L08",
+        "kind": "片",
+        "clue": "分层取参数并调用量化后处理，实际舍入规则及形状需继续核查。",
+        "url": "https://github.com/sipeed/TinyMaix/blob/0532eceb92097dc97fb39b1d01a41f6736eb51bb/src/tm_model.c#L105-L123"
+      },
+      {
+        "key": "L14",
+        "kind": "片",
+        "clue": "分层取参数并调用量化后处理，实际舍入规则及形状需继续核查。",
+        "url": "https://github.com/sipeed/TinyMaix/blob/0532eceb92097dc97fb39b1d01a41f6736eb51bb/src/tm_model.c#L105-L123"
+      },
+      {
+        "key": "D01",
+        "kind": "直",
+        "clue": "加载缓冲区、调度与卷积。",
+        "url": "https://github.com/sipeed/TinyMaix/blob/0532eceb92097dc97fb39b1d01a41f6736eb51bb/src/tm_model.c#L25-L45"
+      }
+    ]
+  },
+  {
+    "id": "43",
+    "name": "majianjia/nnom",
+    "group": "G13",
+    "groupName": "TinyML 与 MCU 模型部署",
+    "purpose": 2,
+    "role": "MCU 网络编译、内存块复用与卷积",
+    "mechanism": "模型分层编译后分配和复用内存块，沿层执行函数进入本地卷积。",
+    "risk": "比较串行图和有分支的图，跟踪最后一次使用与块复用时点，检查复用前后的数值和峰值。",
+    "cost": "模型转换、层间张量生命周期、静态区和 MCU",
+    "sha": "4d1d8fc05999e239ca2f3c482fc028362a52e3af",
+    "links": [
+      {
+        "key": "L08",
+        "kind": "片",
+        "clue": "定点卷积的参数与调用可定位，尚未核内核尾部与饱和。",
+        "url": "https://github.com/majianjia/nnom/blob/4d1d8fc05999e239ca2f3c482fc028362a52e3af/src/layers/nnom_conv2d.c#L257-L280"
+      },
+      {
+        "key": "L14",
+        "kind": "直",
+        "clue": "分配块、编译和执行层，卷积有本地实现。",
+        "url": "https://github.com/majianjia/nnom/blob/4d1d8fc05999e239ca2f3c482fc028362a52e3af/src/core/nnom.c#L408-L436"
+      },
+      {
+        "key": "D01",
+        "kind": "直",
+        "clue": "分配块、编译和执行层，卷积有本地实现。",
+        "url": "https://github.com/majianjia/nnom/blob/4d1d8fc05999e239ca2f3c482fc028362a52e3af/src/core/nnom.c#L408-L436"
+      }
+    ]
+  },
+  {
+    "id": "44",
+    "name": "emlearn/emlearn",
+    "group": "G13",
+    "groupName": "TinyML 与 MCU 模型部署",
+    "purpose": 2,
+    "role": "从训练模型导出到 C 端推断",
+    "mechanism": "Python 负责构造或导出表示，端侧 C 头文件执行前向、激活和分类。",
+    "risk": "用相同小网络核查 Python 与 C 每层输出，比较两种导出模式及边界样本，记录 ROM 和 RAM。",
+    "cost": "Python 导出、生成头文件与端侧编译",
+    "sha": "310a14ce4f3fea6ac36764d3b612703eb6ef2304",
+    "links": [
+      {
+        "key": "L04",
+        "kind": "片",
+        "clue": "softmax 和固定网络执行，不能推广为任意计算图。",
+        "url": "https://github.com/emlearn/emlearn/blob/310a14ce4f3fea6ac36764d3b612703eb6ef2304/emlearn/eml_net.h#L66-L85"
+      },
+      {
+        "key": "L08",
+        "kind": "外",
+        "clue": "固定点导出存在模式限制，端侧算术需另追。",
+        "url": "https://github.com/emlearn/emlearn/blob/310a14ce4f3fea6ac36764d3b612703eb6ef2304/emlearn/net.py#L54-L61"
+      },
+      {
+        "key": "L14",
+        "kind": "片",
+        "clue": "softmax 和固定网络执行，不能推广为任意计算图。",
+        "url": "https://github.com/emlearn/emlearn/blob/310a14ce4f3fea6ac36764d3b612703eb6ef2304/emlearn/eml_net.h#L66-L85"
+      },
+      {
+        "key": "D01",
+        "kind": "直",
+        "clue": "C 端逐层前向和激活缓冲区。",
+        "url": "https://github.com/emlearn/emlearn/blob/310a14ce4f3fea6ac36764d3b612703eb6ef2304/emlearn/eml_net.h#L174-L210"
+      }
+    ]
+  },
+  {
+    "id": "45",
+    "name": "ARM-software/CMSIS-NN",
+    "group": "G14",
+    "groupName": "量化算子",
+    "purpose": 2,
+    "role": "Cortex-M 有符号 INT8 卷积与再量化",
+    "mechanism": "按目标指令集选择乘加路径，逐通道应用乘数和移位、输出零点和激活截断。",
+    "risk": "设计正负半步舍入、奇数输出、边界填充和饱和输入，在标量与目标芯片逐元素对照并记录工作区。",
+    "cost": "交叉编译、指令集、定点参考和工作区",
+    "sha": "8101bfde2fe575a45ace782150fa98930239de0b",
+    "links": [
+      {
+        "key": "L08",
+        "kind": "直",
+        "clue": "卷积内核选择及逐通道再量化、输出截断。",
+        "url": "https://github.com/ARM-software/CMSIS-NN/blob/8101bfde2fe575a45ace782150fa98930239de0b/Source/ConvolutionFunctions/arm_convolve_s8.c#L252-L275"
+      },
+      {
+        "key": "D01",
+        "kind": "直",
+        "clue": "卷积内核选择及逐通道再量化、输出截断。",
+        "url": "https://github.com/ARM-software/CMSIS-NN/blob/8101bfde2fe575a45ace782150fa98930239de0b/Source/ConvolutionFunctions/arm_convolve_s8.c#L252-L275"
+      }
+    ]
+  },
+  {
+    "id": "46",
+    "name": "espressif/esp-nn",
+    "group": "G14",
+    "groupName": "量化算子",
+    "purpose": 2,
+    "role": "ESP 系列 INT8 卷积的 ANSI C 与优化对照",
+    "mechanism": "标量路径累加乘积与偏置，再量化并按激活范围截断。",
+    "risk": "构造奇数通道、负移位、非零零点和边界填充，逐元素对照独立整数参考，测有无优化时工作区差异。",
+    "cost": "ESP-IDF、目标芯片、标量参考和汇编边界",
+    "sha": "01a078669fa1d11576e79046a7fd14e7aba1f8dd",
+    "links": [
+      {
+        "key": "L08",
+        "kind": "直",
+        "clue": "有可读的整数卷积、缩放和钳位。",
+        "url": "https://github.com/espressif/esp-nn/blob/01a078669fa1d11576e79046a7fd14e7aba1f8dd/src/convolution/esp_nn_conv_ansi.c#L56-L97"
+      },
+      {
+        "key": "D01",
+        "kind": "直",
+        "clue": "有可读的整数卷积、缩放和钳位。",
+        "url": "https://github.com/espressif/esp-nn/blob/01a078669fa1d11576e79046a7fd14e7aba1f8dd/src/convolution/esp_nn_conv_ansi.c#L56-L97"
+      }
+    ]
+  },
+  {
+    "id": "47",
+    "name": "DanielMartensson/CControl",
+    "group": "G15",
+    "groupName": "控制与数值计算",
+    "purpose": 2,
+    "role": "约束预测控制与密度聚类",
+    "mechanism": "控制路径从矩阵构造到二次规划和状态估计。DBSCAN 是独立聚类算法，两种职责分别验。",
+    "risk": "用有解析解的约束控制问题测试可行与不可行情形；聚类另测边界点、噪声点和恰好达到最小点数的集合。",
+    "cost": "线性代数、二次规划、采样模型或独立聚类集",
+    "sha": "2c74f9bc52706928a334243f16142b1cdeaa80a8",
+    "links": [
+      {
+        "key": "X04",
+        "kind": "直",
+        "clue": "聚类扩展与邻域选择，需明确相似度方向和阈值。",
+        "url": "https://github.com/DanielMartensson/CControl/blob/2c74f9bc52706928a334243f16142b1cdeaa80a8/src/CControl/Sources/MachineLearning/dbscan.c#L17-L47"
+      },
+      {
+        "key": "X09",
+        "kind": "直",
+        "clue": "优化器在最大迭代后可返回非最优状态。调用方复制控制量后才返回状态，外层必须先查状态再决定是否执行。",
+        "url": "https://github.com/DanielMartensson/CControl/blob/2c74f9bc52706928a334243f16142b1cdeaa80a8/src/CControl/Sources/ControlEngineering/mpc.c#L1008-L1020"
+      },
+      {
+        "key": "D03",
+        "kind": "片",
+        "clue": "控制优化与状态更新依赖求解器，尚未验带延迟或故障的闭环。",
+        "url": "https://github.com/DanielMartensson/CControl/blob/2c74f9bc52706928a334243f16142b1cdeaa80a8/src/CControl/Sources/ControlEngineering/mpc.c#L872-L899"
+      }
+    ]
+  },
+  {
+    "id": "48",
+    "name": "nenadmarkus/pico",
+    "group": "G16",
+    "groupName": "视觉检测与 OCR",
+    "purpose": 4,
+    "role": "滑窗级联检测、级联训练与人脸框评测",
+    "mechanism": "多尺度扫描后合并相邻预测。验证程序按最高 IoU 匹配真值，区分忽略框、首次命中和重复检测，再累积精确率、召回率和 AP。",
+    "risk": "构造同一真值两次命中、跨忽略框和无目标三张图，手算分母与匹配。改变步长后记录漏检和耗时。",
+    "cost": "级联格式、坐标约定、标注与评测分母",
+    "sha": "6ed0feb156a66965b0383fa0e1f5cf2573239567",
+    "links": [
+      {
+        "key": "X03",
+        "kind": "直",
+        "clue": "检测与评测可分别定位。此处为人脸单类评测，不能推出多类性能。",
+        "url": "https://github.com/nenadmarkus/pico/blob/6ed0feb156a66965b0383fa0e1f5cf2573239567/core/picornt.c#L580-L591"
+      }
+    ]
+  },
+  {
+    "id": "49",
+    "name": "symisc/sod",
+    "group": "G16",
+    "groupName": "视觉检测与 OCR",
+    "purpose": 4,
+    "role": "单文件视觉库中的 CNN 检测与字符生成",
+    "mechanism": "前向卷积、区域框解码和抑制都在同一 C 文件，示例另作模型初始化及图像准备。还有按输出分布取字符的 RNN 分支。",
+    "risk": "用相同输入分别关开抑制，核遮挡与多类重叠。损坏权重后释放并用完整模型重试。",
+    "cost": "大单文件中分离网络层与后处理、外部模型",
+    "sha": "443d764e71ab5ecd25308fbfba0775c2f1b85d99",
+    "links": [
+      {
+        "key": "L07",
+        "kind": "片",
+        "clue": "字符采样有长度控制，只作采样邻接证据。",
+        "url": "https://github.com/symisc/sod/blob/443d764e71ab5ecd25308fbfba0775c2f1b85d99/sod.c#L9131-L9152"
+      },
+      {
+        "key": "X03",
+        "kind": "直",
+        "clue": "卷积到区域框和按类别排序抑制可定位。",
+        "url": "https://github.com/symisc/sod/blob/443d764e71ab5ecd25308fbfba0775c2f1b85d99/sod.c#L4882-L4895"
+      }
+    ]
+  },
+  {
+    "id": "50",
+    "name": "AlexeyAB/yolo2_light",
+    "group": "G16",
+    "groupName": "视觉检测与 OCR",
+    "purpose": 4,
+    "role": "YOLOv2 CPU 浮点与 INT8 检测对照",
+    "mechanism": "入口分别走 CPU、量化或其他后端。量化路径有数值限幅、输入展开和量化卷积，检测框再执行 NMS。",
+    "risk": "先锁定相同预处理、NMS 和置信阈值后逐层比，再单改 NMS 做第二个对照。核负值、饱和与尾块。",
+    "cost": "旧工具链、权重和校准集、分离量化误差与 NMS",
+    "sha": "6bb99873873f0fde08e8ecde754d5cb0e0ff97b8",
+    "links": [
+      {
+        "key": "L08",
+        "kind": "直",
+        "clue": "输入与权重向整数映射并限幅，舍入约定待和标量参考逐项对齐。",
+        "url": "https://github.com/AlexeyAB/yolo2_light/blob/6bb99873873f0fde08e8ecde754d5cb0e0ff97b8/src/yolov2_forward_network_quantized.c#L9-L10"
+      },
+      {
+        "key": "X03",
+        "kind": "直",
+        "clue": "CPU 卷积、区域层、IoU 与输出抑制。",
+        "url": "https://github.com/AlexeyAB/yolo2_light/blob/6bb99873873f0fde08e8ecde754d5cb0e0ff97b8/src/yolov2_forward_network.c#L30-L39"
+      }
+    ]
+  },
+  {
+    "id": "51",
+    "name": "lxw112190/lw.PPOCR.C",
+    "group": "G16",
+    "groupName": "视觉检测与 OCR",
+    "purpose": 4,
+    "role": "文本检测、透视裁剪与 CTC 识别",
+    "mechanism": "模型初始化、检测四边形、裁剪、按配置做方向分类、识别后按字典解码。CTC 贪心分支处理空白与相邻重复。",
+    "risk": "测试倾斜、反向、空图、重复字符中间有或无空白、字典错位。分别量检测、裁剪、识别和整行准确性。",
+    "cost": "检测与识别双模型、字符集、布局和多线程工作区",
+    "sha": "04271b2912e8820b7e834134f39832c2bb59d654",
+    "links": [
+      {
+        "key": "L16",
+        "kind": "片",
+        "clue": "创建失败进入释放分支，分配点和重入未测。",
+        "url": "https://github.com/lxw112190/lw.PPOCR.C/blob/04271b2912e8820b7e834134f39832c2bb59d654/src/ppocr/ocr.c#L319-L324"
+      },
+      {
+        "key": "X03",
+        "kind": "直",
+        "clue": "文本定位、掩码与四边形裁剪，不由此确认字符内容。",
+        "url": "https://github.com/lxw112190/lw.PPOCR.C/blob/04271b2912e8820b7e834134f39832c2bb59d654/src/ppocr/ocr.c#L1204-L1211"
+      }
+    ]
+  },
+  {
+    "id": "52",
+    "name": "spelabs-ai/tstt",
+    "group": "G17",
+    "groupName": "语音识别与设备反馈",
+    "purpose": 4,
+    "role": "CPU 语音识别、分段及本地 WebSocket 服务",
+    "mechanism": "CTC 分支逐帧取最大类、折叠重复并去空白，长音频按能量切分。另有条件编译的 Whisper 路径。服务公布繁忙标志。",
+    "risk": "同一句话在跨词处切分并加静音，核总编辑数。保持一条会话时发第二条并断开第一条，核繁忙标志与后续服务。",
+    "cost": "声学模型、分段、CPU 分派与并发请求",
+    "sha": "25a4f6602c93e3d04a7bf45077aecb45f444cc42",
+    "links": [
+      {
+        "key": "V09",
+        "kind": "片",
+        "clue": "健康页和 busy 字段可定位，需区分进程存活、可接入和可正常完成。",
+        "url": "https://github.com/spelabs-ai/tstt/blob/25a4f6602c93e3d04a7bf45077aecb45f444cc42/cli/serve.c#L778-L782"
+      },
+      {
+        "key": "V12",
+        "kind": "直",
+        "clue": "请求分发与真实连接测试代码，仅覆盖本地服务契约。",
+        "url": "https://github.com/spelabs-ai/tstt/blob/25a4f6602c93e3d04a7bf45077aecb45f444cc42/cli/serve.c#L786-L801"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "单精度矩阵乘的分块、尾部与参考对照。",
+        "url": "https://github.com/spelabs-ai/tstt/blob/25a4f6602c93e3d04a7bf45077aecb45f444cc42/src/kernels.c#L66-L87"
+      },
+      {
+        "key": "L16",
+        "kind": "片",
+        "clue": "非有限输入与错误返回有显式处理，内存故障和重用需另测。",
+        "url": "https://github.com/spelabs-ai/tstt/blob/25a4f6602c93e3d04a7bf45077aecb45f444cc42/src/model.c#L1510-L1516"
+      },
+      {
+        "key": "X02",
+        "kind": "直",
+        "clue": "识别主路径及长音频切段，CTC 与其他模型的解码条件要分开。",
+        "url": "https://github.com/spelabs-ai/tstt/blob/25a4f6602c93e3d04a7bf45077aecb45f444cc42/src/model.c#L1165-L1173"
+      }
+    ]
+  },
+  {
+    "id": "53",
+    "name": "antirez/qwen-asr",
+    "group": "G17",
+    "groupName": "语音识别与设备反馈",
+    "purpose": 4,
+    "role": "Qwen 语音特征、编码与自回归解码",
+    "mechanism": "Mel 滤波、编码器双向注意力、解码器预填充与逐词生成分开。支持文件与流式入口。",
+    "risk": "对同段音频修改切块宽度，保留标点、数字、中英混排和空参考单独核。对照首个不同词及时间位置。",
+    "cost": "大权重、音频前端、流式历史与计量口径",
+    "sha": "924694251d9e0f18e5d86bbd06aa3ab5f870002d",
+    "links": [
+      {
+        "key": "V08",
+        "kind": "片",
+        "clue": "记录音频时长、编码耗时等字段，端到端服务等待时间另核。",
+        "url": "https://github.com/antirez/qwen-asr/blob/924694251d9e0f18e5d86bbd06aa3ab5f870002d/qwen_asr.c#L863-L870"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "编码器双向与解码器因果注意力分离。K/V 写入和位置编码有明确代码。",
+        "url": "https://github.com/antirez/qwen-asr/blob/924694251d9e0f18e5d86bbd06aa3ab5f870002d/qwen_asr_encoder.c#L327-L331"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "编码器双向与解码器因果注意力分离。K/V 写入和位置编码有明确代码。",
+        "url": "https://github.com/antirez/qwen-asr/blob/924694251d9e0f18e5d86bbd06aa3ab5f870002d/qwen_asr_encoder.c#L327-L331"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "贪心选词与结束判断，未由此推定有其他采样策略。",
+        "url": "https://github.com/antirez/qwen-asr/blob/924694251d9e0f18e5d86bbd06aa3ab5f870002d/qwen_asr_decoder.c#L478"
+      },
+      {
+        "key": "X02",
+        "kind": "直",
+        "clue": "从声学前端到文本的入口和两类流式调用。",
+        "url": "https://github.com/antirez/qwen-asr/blob/924694251d9e0f18e5d86bbd06aa3ab5f870002d/qwen_asr_audio.c#L254-L262"
+      }
+    ]
+  },
+  {
+    "id": "54",
+    "name": "antirez/voxtral.c",
+    "group": "G17",
+    "groupName": "语音识别与设备反馈",
+    "purpose": 4,
+    "role": "持续语音输入与双侧增量缓存",
+    "mechanism": "输入分片推进 Mel、编码器和解码器。结束调用补尾。编码器有独立 K/V，解码器支持缓存增长及丢弃旧段。",
+    "risk": "固定音频，比较整段、极小分片和末尾短片。二次结束、结束后继续输入及缓存滑动时逐词对照。",
+    "cost": "实时缓冲区、跨块上下文、缓存精度与内存",
+    "sha": "134d366c24d20c64b614a3dcc8bda2a6922d077d",
+    "links": [
+      {
+        "key": "V04",
+        "kind": "测",
+        "clue": "显式回归检查只覆盖短语命中。需补对插入、漏词和顺序的失败用例。",
+        "url": "https://github.com/antirez/voxtral.c/blob/134d366c24d20c64b614a3dcc8bda2a6922d077d/runtest.sh#L65-L79"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "两处缓存与解码位置旋转，滑窗后的位置对齐待证。",
+        "url": "https://github.com/antirez/voxtral.c/blob/134d366c24d20c64b614a3dcc8bda2a6922d077d/voxtral_encoder.c#L320-L326"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "两处缓存与解码位置旋转，滑窗后的位置对齐待证。",
+        "url": "https://github.com/antirez/voxtral.c/blob/134d366c24d20c64b614a3dcc8bda2a6922d077d/voxtral_encoder.c#L320-L326"
+      },
+      {
+        "key": "X02",
+        "kind": "直",
+        "clue": "流式喂入、编解码调用及尾部刷新。",
+        "url": "https://github.com/antirez/voxtral.c/blob/134d366c24d20c64b614a3dcc8bda2a6922d077d/voxtral_encoder.c#L135-L142"
+      }
+    ]
+  },
+  {
+    "id": "55",
+    "name": "andrisgauracs/whistle-esp32",
+    "group": "G17",
+    "groupName": "语音识别与设备反馈",
+    "purpose": 4,
+    "role": "端上语音识别、规则槽位解析与 LED 执行",
+    "mechanism": "先过语音门控，再提取特征、编码与解码。规则从文本提取颜色、时长、闪烁与周期。打印动作后才调用灯控制函数。",
+    "risk": "说“不要亮红灯”、给两个相反颜色、超出时长，分别看识别、解析和输出。断开灯线，用独立光敏器件或电平采集对照动作。",
+    "cost": "麦克风、噪声、板载内存、信号测量与语种",
+    "sha": "383e0088d7140a89a9111aa985671190a9048aa3",
+    "links": [
+      {
+        "key": "X02",
+        "kind": "直",
+        "clue": "门控、声学特征、解码及文本恢复。",
+        "url": "https://github.com/andrisgauracs/whistle-esp32/blob/383e0088d7140a89a9111aa985671190a9048aa3/engine/src/nd_whistle.c#L533-L541"
+      },
+      {
+        "key": "X11",
+        "kind": "直",
+        "clue": "受限词表和数字规则的槽位处理。否定与冲突输入仍须验证。",
+        "url": "https://github.com/andrisgauracs/whistle-esp32/blob/383e0088d7140a89a9111aa985671190a9048aa3/engine/src/nd_ledcmd.c#L168-L203"
+      },
+      {
+        "key": "D01",
+        "kind": "片",
+        "clue": "有设备分配、编码和释放，未取得实机内存峰值。",
+        "url": "https://github.com/andrisgauracs/whistle-esp32/blob/383e0088d7140a89a9111aa985671190a9048aa3/esp32/whistle_demo/main/main.c#L78"
+      },
+      {
+        "key": "D02",
+        "kind": "直",
+        "clue": "命令对应驱动调用，缺独立执行后测量。 后台灯任务以 RMT 发送，ACT 文本还早于下发。",
+        "url": "https://github.com/andrisgauracs/whistle-esp32/blob/383e0088d7140a89a9111aa985671190a9048aa3/esp32/whistle_demo/main/main.c#L143-L172"
+      }
+    ]
+  },
+  {
+    "id": "56",
+    "name": "xiph/rnnoise",
+    "group": "G18",
+    "groupName": "降噪与生成",
+    "purpose": 4,
+    "role": "逐帧降噪、频带增益与语音活动估计",
+    "mechanism": "分析当前帧，卷积层与三个 GRU 状态预测增益及语音活动概率，处理延迟频谱后合成。",
+    "risk": "对干净语音、静音、噪声和混合音分开测，先对齐帧延迟，再比较失真、噪声残留和状态重置。",
+    "cost": "频谱、基音、跨帧记忆、干净与带噪配对音频",
+    "sha": "70f1d256acd4b34a572f999a05c87bf00b67730d",
+    "links": []
+  },
+  {
+    "id": "57",
+    "name": "mudler/voxtral-tts.c",
+    "group": "G18",
+    "groupName": "降噪与生成",
+    "purpose": 4,
+    "role": "文本转语音、声学码与波形解码",
+    "mechanism": "准备文字与音色序列，逐帧生成语义码和声学码。声学模块计算条件与无条件速度，编解码器合成音频。",
+    "risk": "分别制造立即结束、到上限、超长输入与解码分配失败。对照返回码、样本指针与长度。正常输出再做独立转写和听感评估。",
+    "cost": "文本模型、音色与声学权重、帧级链路、试听样本",
+    "sha": "be031f4cf04ef75a01377eedcccf33c1ffd41580",
+    "links": [
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "解码器逐帧旋转位置、写入 K/V 并读取历史。",
+        "url": "https://github.com/mudler/voxtral-tts.c/blob/be031f4cf04ef75a01377eedcccf33c1ffd41580/voxtral_tts_llm.c#L171-L178"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "解码器逐帧旋转位置、写入 K/V 并读取历史。",
+        "url": "https://github.com/mudler/voxtral-tts.c/blob/be031f4cf04ef75a01377eedcccf33c1ffd41580/voxtral_tts_llm.c#L171-L178"
+      },
+      {
+        "key": "L16",
+        "kind": "片",
+        "clue": "编解码器失败可写空指针及零长度。该调用点之后仍返回 0，须核外层接口的失败约定与重入。",
+        "url": "https://github.com/mudler/voxtral-tts.c/blob/be031f4cf04ef75a01377eedcccf33c1ffd41580/voxtral_tts_codec.c#L490-L510"
+      },
+      {
+        "key": "X12",
+        "kind": "直",
+        "clue": "语音码生成、停止和波形输出路径。",
+        "url": "https://github.com/mudler/voxtral-tts.c/blob/be031f4cf04ef75a01377eedcccf33c1ffd41580/voxtral_tts.c#L170-L179"
+      }
+    ]
+  },
+  {
+    "id": "58",
+    "name": "antirez/iris.c",
+    "group": "G18",
+    "groupName": "降噪与生成",
+    "purpose": 4,
+    "role": "FLUX 图像生成中的条件速度预测和欧拉积分",
+    "mechanism": "所查蒸馏路径按时间表预测速度并更新潜变量，最后由 VAE 解码。非蒸馏入口另走引导分支。",
+    "risk": "固定初始噪声和时间表，逐步比较速度、潜变量和 VAE 输出。仅改变一步的方向或时间，再单独评价提示词一致性。",
+    "cost": "模型及显存或内存、时间调度、VAE 与语义评测",
+    "sha": "df6391ea43acad5d5bb89556f75988c8f74de5bf",
+    "links": [
+      {
+        "key": "V04",
+        "kind": "测",
+        "clue": "与已存图像比较，需检验参考图独立性和局部大误差。",
+        "url": "https://github.com/antirez/iris.c/blob/df6391ea43acad5d5bb89556f75988c8f74de5bf/run_test.py#L219-L227"
+      },
+      {
+        "key": "X08",
+        "kind": "直",
+        "clue": "条件速度和欧拉更新可追踪。其他模型或采样方式不据此通过。",
+        "url": "https://github.com/antirez/iris.c/blob/df6391ea43acad5d5bb89556f75988c8f74de5bf/iris.c#L1223-L1237"
+      }
+    ]
+  },
+  {
+    "id": "59",
+    "name": "tmikolov/word2vec",
+    "group": "G19",
+    "groupName": "词向量训练",
+    "purpose": 3,
+    "role": "词向量的局部上下文训练、类比和精确近邻",
+    "mechanism": "分词和构建词表后训练 CBOW 或 Skip-gram，可选层次 softmax 或负采样。查询工具归一化输入词向量之和，排除查询词后遍历词表。",
+    "risk": "用单线程微型语料固定负例，手算一次更新。近邻另测向量和为零、全部负相似度、并列和词表外输入。",
+    "cost": "语料、负例、线程随机性与词表覆盖率",
+    "sha": "20c129af10659f7c50e86e3be406df663beff438",
+    "links": [
+      {
+        "key": "R03",
+        "kind": "片",
+        "clue": "可构成词向量查询，没有独立文档分块表示的证据。",
+        "url": "https://github.com/tmikolov/word2vec/blob/20c129af10659f7c50e86e3be406df663beff438/word2vec.c#L435-L452"
+      },
+      {
+        "key": "R05",
+        "kind": "直",
+        "clue": "归一化后按点积降序维护邻居，严格大于和初值 −1 需要边界对照。",
+        "url": "https://github.com/tmikolov/word2vec/blob/20c129af10659f7c50e86e3be406df663beff438/distance.c#L60-L65"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "输入和输出权重更新、误差回传可查，精确续训尚未证实。",
+        "url": "https://github.com/tmikolov/word2vec/blob/20c129af10659f7c50e86e3be406df663beff438/word2vec.c#L465-L493"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "输入和输出权重更新、误差回传可查，精确续训尚未证实。",
+        "url": "https://github.com/tmikolov/word2vec/blob/20c129af10659f7c50e86e3be406df663beff438/word2vec.c#L465-L493"
+      }
+    ]
+  },
+  {
+    "id": "60",
+    "name": "stanfordnlp/GloVe",
+    "group": "G19",
+    "groupName": "词向量训练",
+    "purpose": 3,
+    "role": "全局共现词向量与优化器状态恢复",
+    "mechanism": "滑动窗口累积共现，可按距离加权和对称记录。两个向量及偏置拟合对数共现，以加权残差更新梯度平方历史。",
+    "risk": "先手算短句的共现表与一次参数更新。恢复时故意只载参数，和同时恢复平方梯度的结果逐步对照。",
+    "cost": "共现文件、外存整理、并发、恢复时的随机状态",
+    "sha": "52f7dbc512be3f72e9c11e7cbb19dfdfa4651e9c",
+    "links": [
+      {
+        "key": "R03",
+        "kind": "片",
+        "clue": "导出词向量并作类比，只提供语义表示基础。",
+        "url": "https://github.com/stanfordnlp/GloVe/blob/52f7dbc512be3f72e9c11e7cbb19dfdfa4651e9c/src/glove.c#L242-L252"
+      },
+      {
+        "key": "R05",
+        "kind": "外",
+        "clue": "Python 归一化后以点积降序取近邻，排除输入词，类比另作向量组合。训练与搜索用不同语言。",
+        "url": "https://github.com/stanfordnlp/GloVe/blob/52f7dbc512be3f72e9c11e7cbb19dfdfa4651e9c/eval/python/word_analogy.py#L50-L62"
+      },
+      {
+        "key": "V06",
+        "kind": "测",
+        "clue": "以文件比较检查随机种子，完整版本、数据与环境记录仍待补。",
+        "url": "https://github.com/stanfordnlp/GloVe/blob/52f7dbc512be3f72e9c11e7cbb19dfdfa4651e9c/randomization.test.sh#L50-L60"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "权重、词与上下文两侧偏导及数值异常分支。",
+        "url": "https://github.com/stanfordnlp/GloVe/blob/52f7dbc512be3f72e9c11e7cbb19dfdfa4651e9c/src/cooccur.c#L327-L346"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "自适应平方梯度更新、保存和续训对照，脚本限定条件不可省。",
+        "url": "https://github.com/stanfordnlp/GloVe/blob/52f7dbc512be3f72e9c11e7cbb19dfdfa4651e9c/src/glove.c#L114-L141"
+      }
+    ]
+  },
+  {
+    "id": "61",
+    "name": "vixhal-baraiya/microgpt-c",
+    "group": "G20",
+    "groupName": "GPT 训练",
+    "purpose": 3,
+    "role": "字符级 GPT 从训练到采样",
+    "mechanism": "建立字符表，按文档追加边界，预测右移字符。逐位置前向后反向，裁剪梯度并按 Adam 更新，推理使用单独的快速路径。",
+    "risk": "超出块长的短词、重复字符和只含边界的序列逐项算损失。比较训练与推理 logits，清缓存后重复输入。",
+    "cost": "字符编码、手写梯度、固定维度及 SIMD",
+    "sha": "38485b7c87b03f08e6c945dcd0f58eb7c9054528",
+    "links": [
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "字符到编号和序列边界，非通用字节分词。",
+        "url": "https://github.com/vixhal-baraiya/microgpt-c/blob/38485b7c87b03f08e6c945dcd0f58eb7c9054528/src/microgpt.c#L125-L152"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "均方根归一化与减去最大值的 softmax。掩码及极端值另测。",
+        "url": "https://github.com/vixhal-baraiya/microgpt-c/blob/38485b7c87b03f08e6c945dcd0f58eb7c9054528/src/microgpt.c#L371-L380"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "均方根归一化与减去最大值的 softmax。掩码及极端值另测。",
+        "url": "https://github.com/vixhal-baraiya/microgpt-c/blob/38485b7c87b03f08e6c945dcd0f58eb7c9054528/src/microgpt.c#L371-L380"
+      },
+      {
+        "key": "L06",
+        "kind": "直",
+        "clue": "逐位置保存 K/V 并在样本边界重置。",
+        "url": "https://github.com/vixhal-baraiya/microgpt-c/blob/38485b7c87b03f08e6c945dcd0f58eb7c9054528/src/microgpt.c#L459-L469"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "从输出采样，遇边界符停止。",
+        "url": "https://github.com/vixhal-baraiya/microgpt-c/blob/38485b7c87b03f08e6c945dcd0f58eb7c9054528/src/microgpt.c#L560-L575"
+      },
+      {
+        "key": "N02",
+        "kind": "直",
+        "clue": "下一个字符作为目标，取有效长度均值。",
+        "url": "https://github.com/vixhal-baraiya/microgpt-c/blob/38485b7c87b03f08e6c945dcd0f58eb7c9054528/src/microgpt.c#L1330-L1350"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "按保存的中间量反传并计算梯度范数。",
+        "url": "https://github.com/vixhal-baraiya/microgpt-c/blob/38485b7c87b03f08e6c945dcd0f58eb7c9054528/src/microgpt.c#L1186-L1205"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "分参数维护动量和二阶状态，未见这里保证可恢复训练。",
+        "url": "https://github.com/vixhal-baraiya/microgpt-c/blob/38485b7c87b03f08e6c945dcd0f58eb7c9054528/src/microgpt.c#L1291-L1301"
+      }
+    ]
+  },
+  {
+    "id": "62",
+    "name": "karpathy/llm.c",
+    "group": "G20",
+    "groupName": "GPT 训练",
+    "purpose": 3,
+    "role": "GPT-2 CPU 训练、共享参数梯度及跨实现对照",
+    "mechanism": "C 前向计算每词损失，反向从输出投影和嵌入两处累加共享权重梯度，更新参数。验证程序读取外部张量和多步损失。",
+    "risk": "在后续隔离夹具中只改一个预期梯度，核汇总、退出码和 CI 判定。再对同一微型输入逐步比较损失、共享梯度与优化器状态。",
+    "cost": "外部权重、预制参考张量、词表填充与 CPU 内存",
+    "sha": "f1e2ace651495b74ae22d45d1723443fd00ecd3a",
+    "links": [
+      {
+        "key": "V04",
+        "kind": "测",
+        "clue": "断言汇总与退出状态可能不一致，需读取实际判定值。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/test_gpt2.c#L174-L194"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "模型头、版本与维度读取，损坏长度需另测。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.c#L707-L728"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "层归一化、残差与填充词表归一化。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.c#L78-L98"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "层归一化、残差与填充词表归一化。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.c#L78-L98"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "多头因果可见范围，架构采用位置嵌入，不能把 RoPE 当作本模型的硬性要求。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.c#L271-L306"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "按概率采样，长序列策略另查。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.c#L1062-L1076"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "CPU 矩阵乘含分块与并行路径。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.c#L184-L215"
+      },
+      {
+        "key": "N02",
+        "kind": "直",
+        "clue": "目标右移，均值分母为 B×T。不能直接用作遮蔽问答样本。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/llmc/dataloader.h#L215-L220"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "两处写同一词嵌入梯度，夹具逐参数比对。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.c#L934-L937"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "CPU 训练和更新可定位。完整中断恢复另看其他后端。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.c#L1007-L1036"
+      },
+      {
+        "key": "N12",
+        "kind": "外",
+        "clue": "多 GPU 集合通信及状态读写在 .cu 内，不能计入 CPU 纯 C。",
+        "url": "https://github.com/karpathy/llm.c/blob/f1e2ace651495b74ae22d45d1723443fd00ecd3a/train_gpt2.cu#L958-L963"
+      }
+    ]
+  },
+  {
+    "id": "63",
+    "name": "JustVugg/nanoeuler",
+    "group": "G20",
+    "groupName": "GPT 训练",
+    "purpose": 3,
+    "role": "CPU 多词预测预训练、手写反传、CUDA 指令微调",
+    "mechanism": "C 入口有 BPE、旋转位置、分组注意力、多预测头和 AdamW。CPU 生成只取首个预测头。微调数据按指令前缀和有效目标构造另有 CUDA 路径。",
+    "risk": "构造 K=1 与 K>1 的短序列手算目标及平均方式。分别查截断后全遮蔽与仅剩一词，记录每个预测头的有效数。",
+    "cost": "多预测头、BPE 文件、梯度检查、CUDA 路径剥离",
+    "sha": "4cd90a51476266343c17331c52c1dd24b1b2e4a0",
+    "links": [
+      {
+        "key": "V04",
+        "kind": "测",
+        "clue": "抽样检查的输出文字与命令返回值要独立核对。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L436-L446"
+      },
+      {
+        "key": "L01",
+        "kind": "直",
+        "clue": "合并编码、还原及提示词编码。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L373-L390"
+      },
+      {
+        "key": "L03",
+        "kind": "直",
+        "clue": "归一化、旋转位置、注意力与残差。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L157-L191"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "每个预测头单独归一化，减最大值。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L243-L251"
+      },
+      {
+        "key": "L05",
+        "kind": "直",
+        "clue": "归一化、旋转位置、注意力与残差。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L157-L191"
+      },
+      {
+        "key": "L07",
+        "kind": "直",
+        "clue": "温度采样与滑动上下文，取头 0。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L450-L467"
+      },
+      {
+        "key": "N02",
+        "kind": "直",
+        "clue": "按位置构造多个未来词标签。分母需参考每头损失汇合方式。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L300-L303"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "手写反向与有限差分自检。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L307-L329"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "自适应更新，续训状态另核。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/nanoeuler.c#L355-L365"
+      },
+      {
+        "key": "N09",
+        "kind": "外",
+        "clue": "提示区标签置为负数并统计监督词，在 CUDA 训练入口。",
+        "url": "https://github.com/JustVugg/nanoeuler/blob/4cd90a51476266343c17331c52c1dd24b1b2e4a0/cuda/nanoeuler_cuda.cu#L896-L905"
+      }
+    ]
+  },
+  {
+    "id": "64",
+    "name": "codeplea/genann",
+    "group": "G21",
+    "groupName": "基础神经网络",
+    "purpose": 3,
+    "role": "可配置全连接网络与逐样本训练",
+    "mechanism": "单次分配组织权重、输出和误差。先计算各层误差，再按学习率更新偏置与权重。",
+    "risk": "比较线性、tanh 和自定义函数的数值导数。输入零隐藏层与非法维度，对照偏置及释放路径。",
+    "cost": "少量矩阵、激活导数、连续内存布局",
+    "sha": "8dcd1db031c53176cffcbe4a7530ce040bb59b1d",
+    "links": [
+      {
+        "key": "L16",
+        "kind": "片",
+        "clue": "维度与内存申请失败有检查，仍要测读回和再调用。",
+        "url": "https://github.com/codeplea/genann/blob/8dcd1db031c53176cffcbe4a7530ce040bb59b1d/genann.c#L104-L126"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "隐藏层误差与一次参数更新，优化器续训非该段职责。",
+        "url": "https://github.com/codeplea/genann/blob/8dcd1db031c53176cffcbe4a7530ce040bb59b1d/genann.c#L213-L229"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "隐藏层误差与一次参数更新，优化器续训非该段职责。",
+        "url": "https://github.com/codeplea/genann/blob/8dcd1db031c53176cffcbe4a7530ce040bb59b1d/genann.c#L213-L229"
+      }
+    ]
+  },
+  {
+    "id": "65",
+    "name": "glouw/tinn",
+    "group": "G21",
+    "groupName": "基础神经网络",
+    "purpose": 3,
+    "role": "单隐藏层网络、权重更新与文本存取",
+    "mechanism": "前向使用每层一个共享偏置。所查反传仅修改两层连接权重，偏置在初始化和存取代码出现。",
+    "risk": "使用两输入、两隐藏单元的小网，分别检查权重和偏置的变化。重载后比较同一输入，再单独准备留出集。",
+    "cost": "矩阵下标、共享偏置、样本分离",
+    "sha": "815225a8f11c7aff2f3d008cb19980f40dc60de6",
+    "links": [
+      {
+        "key": "V03",
+        "kind": "测",
+        "clue": "示例明确复用训练样本，不能作为泛化证明。",
+        "url": "https://github.com/glouw/tinn/blob/815225a8f11c7aff2f3d008cb19980f40dc60de6/test.c#L180-L191"
+      },
+      {
+        "key": "L02",
+        "kind": "直",
+        "clue": "有文本模型存取，缺截断、非法尺寸和读取失败实测。",
+        "url": "https://github.com/glouw/tinn/blob/815225a8f11c7aff2f3d008cb19980f40dc60de6/Tinn.c#L131-L157"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "从输出误差到两层权重调整，偏置更新需按实现目标单列。",
+        "url": "https://github.com/glouw/tinn/blob/815225a8f11c7aff2f3d008cb19980f40dc60de6/Tinn.c#L48-L66"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "从输出误差到两层权重调整，偏置更新需按实现目标单列。",
+        "url": "https://github.com/glouw/tinn/blob/815225a8f11c7aff2f3d008cb19980f40dc60de6/Tinn.c#L48-L66"
+      }
+    ]
+  },
+  {
+    "id": "66",
+    "name": "100/Cranium",
+    "group": "G21",
+    "groupName": "基础神经网络",
+    "purpose": 3,
+    "role": "多头文件的全连接网络、矩阵运算和批量梯度下降",
+    "mechanism": "入口头文件组合矩阵、激活、网络和优化器。以转置乘法和逐元素运算回传，再累积并加入正则和动量。",
+    "risk": "输入 [1000,1000] 与 [0,0]，预期两者同为均匀分布。比较单样本和重复批次，检验平均、动量与正则化。",
+    "cost": "多头文件间分配、梯度暂存、权重方向",
+    "sha": "87184ef6acdb7751e9c5c5ea1be3d46bc0d69ee6",
+    "links": [
+      {
+        "key": "L02",
+        "kind": "片",
+        "clue": "网络持久化入口，加载边界待核。",
+        "url": "https://github.com/100/Cranium/blob/87184ef6acdb7751e9c5c5ea1be3d46bc0d69ee6/src/network.h#L231-L252"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "按行求和再归一化，未见这里先减行最大值。直接定位不表示该数值路径正确。",
+        "url": "https://github.com/100/Cranium/blob/87184ef6acdb7751e9c5c5ea1be3d46bc0d69ee6/src/function.h#L119-L131"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "矩阵乘及写入预分配结果，对分块并行不作推断。",
+        "url": "https://github.com/100/Cranium/blob/87184ef6acdb7751e9c5c5ea1be3d46bc0d69ee6/src/matrix.h#L294-L307"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "误差传播和批量累积。",
+        "url": "https://github.com/100/Cranium/blob/87184ef6acdb7751e9c5c5ea1be3d46bc0d69ee6/src/network.h#L103-L118"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "学习率、正则、动量及参数更新。",
+        "url": "https://github.com/100/Cranium/blob/87184ef6acdb7751e9c5c5ea1be3d46bc0d69ee6/src/optimizer.h#L201-L233"
+      }
+    ]
+  },
+  {
+    "id": "67",
+    "name": "tsoding/nn.h",
+    "group": "G21",
+    "groupName": "基础神经网络",
+    "purpose": 3,
+    "role": "单头文件网络、解析梯度与数值差分",
+    "mechanism": "按样本计算平方误差和，按样本数取均值。有反传、单侧差分、参数更新和尾批处理。",
+    "risk": "取 1→1→1 sigmoid 网络，算同一标量损失对两个权重的梯度。以独立中央差分比较默认与传统分支，逐层报比例。",
+    "cost": "张量布局、临时内存区、逐层链式法则与宏",
+    "sha": "ae88a4e5b47ae6c5ed6587e77e67a5f88edc1be6",
+    "links": [
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "朴素矩阵乘与层前向。",
+        "url": "https://github.com/tsoding/nn.h/blob/ae88a4e5b47ae6c5ed6587e77e67a5f88edc1be6/nn.h#L201-L215"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "平方损失、每层误差和逐权重差分。默认缩放存在静态疑点。",
+        "url": "https://github.com/tsoding/nn.h/blob/ae88a4e5b47ae6c5ed6587e77e67a5f88edc1be6/nn.h#L353-L373"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "参数更新和尾批处理。",
+        "url": "https://github.com/tsoding/nn.h/blob/ae88a4e5b47ae6c5ed6587e77e67a5f88edc1be6/nn.h#L475-L487"
+      }
+    ]
+  },
+  {
+    "id": "68",
+    "name": "itskonrad/tinymnist",
+    "group": "G21",
+    "groupName": "基础神经网络",
+    "purpose": 3,
+    "role": "单文件手写数字分类、反向传播与动量",
+    "mechanism": "读取 IDX，随机打乱后划分训练与留出。ReLU 隐层、稳定 softmax 和逐样本动量更新。",
+    "risk": "固定种子并封存独立测试集。核图像与标签数不一致时的行为，手算一次梯度和两步动量。",
+    "cost": "IDX 字节序、样本配对、隐藏层和动量状态",
+    "sha": "c08a232a99e6e564dc66d4e15b64bf7f077ff2f1",
+    "links": [
+      {
+        "key": "V03",
+        "kind": "片",
+        "clue": "先整体洗牌再分段，后续对训练段洗牌。未提供样本族隔离或一次性封存记录。",
+        "url": "https://github.com/itskonrad/tinymnist/blob/c08a232a99e6e564dc66d4e15b64bf7f077ff2f1/main.c#L194-L210"
+      },
+      {
+        "key": "L04",
+        "kind": "直",
+        "clue": "softmax 先减去行最大值。",
+        "url": "https://github.com/itskonrad/tinymnist/blob/c08a232a99e6e564dc66d4e15b64bf7f077ff2f1/main.c#L32-L42"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "两层误差、偏置及带动量更新。",
+        "url": "https://github.com/itskonrad/tinymnist/blob/c08a232a99e6e564dc66d4e15b64bf7f077ff2f1/main.c#L78-L98"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "两层误差、偏置及带动量更新。",
+        "url": "https://github.com/itskonrad/tinymnist/blob/c08a232a99e6e564dc66d4e15b64bf7f077ff2f1/main.c#L78-L98"
+      },
+      {
+        "key": "N08",
+        "kind": "片",
+        "clue": "先整体洗牌再分段，后续对训练段洗牌。未提供样本族隔离或一次性封存记录。",
+        "url": "https://github.com/itskonrad/tinymnist/blob/c08a232a99e6e564dc66d4e15b64bf7f077ff2f1/main.c#L194-L210"
+      }
+    ]
+  },
+  {
+    "id": "69",
+    "name": "libfann/fann",
+    "group": "G22",
+    "groupName": "网络库与自动微分",
+    "purpose": 3,
+    "role": "可配置神经网络、更新算法、并行训练和逐连接梯度检验",
+    "mechanism": "前向、误差回传及多种权重更新可分开读。OpenMP 版本对多份网络汇集斜率。",
+    "risk": "固定小网络，手算连续两次更新。对比串行与不整除线程数的小批量，单独检查每层连接和偏置。",
+    "cost": "配置组合、精度、逐连接索引、并行归约",
+    "sha": "9156eec11a11b56ca5e877e136767d6fb77f3e33",
+    "links": [
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "显式反向及正负扰动参考。",
+        "url": "https://github.com/libfann/fann/blob/9156eec11a11b56ca5e877e136767d6fb77f3e33/src/fann.c#L501-L511"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "多种更新算法和每轮入口，不能假定序列化全部优化器状态。",
+        "url": "https://github.com/libfann/fann/blob/9156eec11a11b56ca5e877e136767d6fb77f3e33/src/fann_train.c#L342-L362"
+      },
+      {
+        "key": "N12",
+        "kind": "片",
+        "clue": "同进程多线程累积并归约斜率。跨进程数据并行与有效词加权仍未证明。",
+        "url": "https://github.com/libfann/fann/blob/9156eec11a11b56ca5e877e136767d6fb77f3e33/src/parallel_fann.c#L11-L23"
+      }
+    ]
+  },
+  {
+    "id": "70",
+    "name": "attractivechaos/kann",
+    "group": "G22",
+    "groupName": "网络库与自动微分",
+    "purpose": 3,
+    "role": "计算图编译、自动微分、循环展开与 RMSprop",
+    "mechanism": "计算图确定依赖和维度，反向标记可达节点并按逆序调用算子。循环展开和梯度检查为独立入口。",
+    "risk": "以 x 在两条支路复用的小图验证梯度和符号。故意让对照导数反号，分开统计失败与跳过，再测空批及变批。",
+    "cost": "图的所有权、拓扑、循环展开、梯度复用与数值差分",
+    "sha": "e260712e414e1fae5f57a2da6178b7a8af6bf0af",
+    "links": [
+      {
+        "key": "V04",
+        "kind": "测",
+        "clue": "需独立检查有符号误差和跳过数量，不能仅解析 passed。",
+        "url": "https://github.com/attractivechaos/kann/blob/e260712e414e1fae5f57a2da6178b7a8af6bf0af/kautodiff.c#L2422-L2438"
+      },
+      {
+        "key": "L14",
+        "kind": "直",
+        "clue": "维度同步、图编译与执行。不是 ONNX 导入证明。",
+        "url": "https://github.com/attractivechaos/kann/blob/e260712e414e1fae5f57a2da6178b7a8af6bf0af/kautodiff.c#L401-L420"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "可选择库实现或者本地矩阵乘，含转置方向。",
+        "url": "https://github.com/attractivechaos/kann/blob/e260712e414e1fae5f57a2da6178b7a8af6bf0af/kautodiff.c#L943-L973"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "反向初始化、算子梯度和传播顺序。",
+        "url": "https://github.com/attractivechaos/kann/blob/e260712e414e1fae5f57a2da6178b7a8af6bf0af/kautodiff.c#L573-L587"
+      },
+      {
+        "key": "N04",
+        "kind": "直",
+        "clue": "RMSprop 状态与训练更新，完整续训另验。",
+        "url": "https://github.com/attractivechaos/kann/blob/e260712e414e1fae5f57a2da6178b7a8af6bf0af/kann.c#L802-L836"
+      },
+      {
+        "key": "N08",
+        "kind": "片",
+        "clue": "随机洗牌并按比例留出，未核同源样本泄漏。",
+        "url": "https://github.com/attractivechaos/kann/blob/e260712e414e1fae5f57a2da6178b7a8af6bf0af/kann.c#L854-L872"
+      }
+    ]
+  },
+  {
+    "id": "71",
+    "name": "MarioSieg/magnetron",
+    "group": "G22",
+    "groupName": "网络库与自动微分",
+    "purpose": 3,
+    "role": "动态自动微分、CPU 张量运算和梯度生命周期",
+    "mechanism": "拓扑遍历、输入版本校验、分支梯度合并与清理均可定位。CPU 后端有线程池、GEMM 打包与微内核。",
+    "risk": "用共享张量构造两分支并验梯度累加。反向前改写输入触发版本冲突，释放再运行，最后单独比较非整块 GEMM。",
+    "cost": "后端开关、引用计数、线程池与共享节点",
+    "sha": "2e7ee8db55d31e49754e8885c4e7b3416394bde1",
+    "links": [
+      {
+        "key": "L14",
+        "kind": "片",
+        "clue": "动态反向图与张量秩处理，静态图推断另核。",
+        "url": "https://github.com/MarioSieg/magnetron/blob/2e7ee8db55d31e49754e8885c4e7b3416394bde1/magnetron/core/mag_autodiff.c#L264-L277"
+      },
+      {
+        "key": "L15",
+        "kind": "直",
+        "clue": "CPU 调度与分块矩阵乘。",
+        "url": "https://github.com/MarioSieg/magnetron/blob/2e7ee8db55d31e49754e8885c4e7b3416394bde1/magnetron/cpu/mag_cpu.c#L76-L95"
+      },
+      {
+        "key": "L16",
+        "kind": "片",
+        "clue": "清理遍历结构并恢复记录状态，各错误点的引用计数需实测。",
+        "url": "https://github.com/MarioSieg/magnetron/blob/2e7ee8db55d31e49754e8885c4e7b3416394bde1/magnetron/core/mag_autodiff.c#L344-L361"
+      },
+      {
+        "key": "N03",
+        "kind": "直",
+        "clue": "版本冲突、算子导数及多路梯度相加。",
+        "url": "https://github.com/MarioSieg/magnetron/blob/2e7ee8db55d31e49754e8885c4e7b3416394bde1/magnetron/core/mag_autodiff.c#L235-L264"
+      }
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>tsoding/bpe · AI Learning · 纯 C 学 AI</title>
+<link rel="stylesheet" href="../reader.css"><link rel="stylesheet" href="../study.css">
+<script defer src="../study.js"></script>
+</head><body id="top">
+<a class="skip" href="#content">跳到正文</a>
+<header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b> / 纯 C 学 AI</a><span class="stamp">AGENT HARNESS　 /　 MCP　 /　 LLM</span></div>
+<nav class="wrap nav" aria-label="站点栏目"><a href="../index.html">总览</a><a href="../tasks.html">任务卡</a><a href="../notes.html">学习笔记</a><a href="../road.html">四种用途</a><a href="../skills.html">企业技能</a><a href="../checks.html">验证方法</a><a href="../repos.html" aria-current="page">源码索引</a><a href="../record.html">学习记录</a></nav></header>
+<main id="content" class="lesson"><div class="links"><a href="../repos.html">源码索引</a><span aria-hidden="true">/</span>分词与模型文件</div><div class="layout"><aside aria-label="章节目录"><h2>G06　分词与模型文件</h2><div class="group"><a href="../repos/17.html" aria-current="page">17　bpe</a><a href="../repos/18.html">18　toks</a><a href="../repos/19.html">19　gguf-tools</a></div><div class="leaf"><a href="../repos.html#p3">同用途项目 →</a></div></aside><article><div class="hero"><p class="eyebrow">仓 17　/　tsoding/bpe</p><h1>bpe</h1><p class="lead">BPE 词表训练和合并记录</p><div class="links"><a href="https://github.com/tsoding/bpe/tree/98d3c9e56cfb1fb6b06b99afa5268256a0fc7deb">查看固定提交 98d3c9e56c ↗</a><a href="../road.html#p3">AI 底层技术深入</a></div></div><h2>先读哪一段</h2><p>统计相邻符号对频次，选择最大项并处理并列，生成新符号和下一轮序列。</p><div class="prompt"><b>带着这个反例去读</b><p>对空串、单字节、重复字符、并列频率和中文 UTF-8 手算首三轮，核对非重叠替换、终止及保存后重读。</p></div><p class="hint">额外准备　手算语料、二进制对表、并列约定</p><h2>按问题追到代码</h2><p class="hint">点击技术名称可查验证方法。以下标签描述已读到的材料，不代表工程验收结果。</p><details><summary>局部线索　/　分词、消息模板与特殊符号</summary><div class="expand"><p>词对计数、选择、替换构成 BPE 训练部分，不代表模型模板兼容。</p><div class="links"><a href="https://github.com/tsoding/bpe/blob/98d3c9e56cfb1fb6b06b99afa5268256a0fc7deb/src/txt2bpe.c#L67-L81">固定版本源码 ↗</a><a href="../checks/L01.html">L01　分词、消息模板与特殊符号</a></div></div></details><nav class="pager" aria-label="连续阅读"><a href="../repos.html#p3">← 返回源码索引</a><a href="../checks.html">按验证方法查找 →</a></nav></article></div></main>
+<footer><div class="wrap" style="padding:0"><span>OsakaKasugaAyumu　/　<a href="https://github.com/OsakaKasugaAyumu/AI-Learning">GitHub 仓库</a>　·　<a href="https://osakakasugaayumu.github.io/Harness/">Harness 源码阅读指南</a>　·　<a href="../about.html">版本与来源</a></span><a href="#top">回到页首 ↑</a></div></footer>
+</body></html>

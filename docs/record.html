@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>学习记录 · AI Learning · 纯 C 学 AI</title>
+<link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="study.css">
+<script defer src="study.js"></script>
+</head><body id="top">
+<a class="skip" href="#content">跳到正文</a>
+<header><div class="wrap"><a class="brand" href="index.html"><b>AI Learning</b> / 纯 C 学 AI</a><span class="stamp">AGENT HARNESS　 /　 MCP　 /　 LLM</span></div>
+<nav class="wrap nav" aria-label="站点栏目"><a href="index.html">总览</a><a href="tasks.html">任务卡</a><a href="notes.html">学习笔记</a><a href="road.html">四种用途</a><a href="skills.html">企业技能</a><a href="checks.html">验证方法</a><a href="repos.html">源码索引</a><a href="record.html" aria-current="page">学习记录</a></nav></header>
+<main id="content"><div class="hero"><p class="eyebrow">个人学习记录　/　只在本页编辑</p><h1>写下这次能证明的事</h1><p class="lead">先记下预期，再记录结果。只填这次有依据的部分。导出网页用来阅读，保存可编辑文件供下次继续。</p></div><p class="note">内容不会上传，也不会自动保存在浏览器中。离开前请下载。请勿粘贴密钥、个人身份信息或未公开的业务数据。</p><noscript><p>本页需要 JavaScript 才能导出。也可以直接复制以下问题到本地作答。</p></noscript><form class="records" id="journal" method="dialog" autocomplete="off"><div class="links interactive"><button type="button" id="choose">继续编辑本地记录</button><input id="load" type="file" accept=".json,application/json" hidden><a href="notes/07-cost.html">今天学会的，换一道题还会吗？</a></div><label class="formlabel" for="task">对应练习</label><select name="task" id="task" data-note="练习"><option value="">自由笔记</option><option value="01">练习 01　判断该查、该问还是直接答</option><option value="02">练习 02　跟踪一次只读工具回合</option><option value="03">练习 03　分开测模型选择与提示效果</option><option value="04">练习 04　从接口独立写有界循环</option><option value="05">练习 05　让回归测试能抓住假成功</option><option value="06">练习 06　守住实际执行权限</option><option value="07">练习 07　分清未提交和回执丢失</option><option value="08">练习 08　中断后按新权限恢复</option><option value="09">练习 09　裁剪上下文并保住必要证据</option><option value="10">练习 10　建立可见且可追溯的小知识库</option><option value="11">练习 11　验证检索是否找全依据</option><option value="12">练习 12　让回答可回查到证据</option><option value="13">练习 13　独立实现 MCP 服务端</option><option value="14">练习 14　独立实现 MCP 客户端</option><option value="15">练习 15　将两端接回运行时</option><option value="16">练习 16　用主机替身验证反馈判断</option><option value="17">练习 17　核对真实动作与独立反馈</option><option value="18">练习 18　独立设计可恢复的 Agent Harness</option><option value="19">练习 19　验证检索、协议与设备能组合</option><option value="20">练习 20　把文本变成可核对的词元</option><option value="21">练习 21　安全定位权重与张量</option><option value="22">练习 22　先验标量算子与数值边界</option><option value="23">练习 23　复现因果注意力</option><option value="24">练习 24　从固定词元算全词表输出</option><option value="25">练习 25　把提示与生成分清</option><option value="26">练习 26　把 KV 缓存与重算对齐</option><option value="27">练习 27　独立交付简化推理引擎</option><option value="28">练习 28　把个人引擎换回应用</option><option value="29">练习 29　定位计算与访存瓶颈</option><option value="30">练习 30　用标量基线核 SIMD</option><option value="31">练习 31　独立实现分块与线程池</option><option value="32">练习 32　核定点和量化的代价</option></select>　<a class="quiet" id="go-task" href="tasks.html" hidden>查看任务卡</a><label class="formlabel" for="date">记录日期</label><input type="date" id="date" name="date" data-note="日期"><label class="formlabel" for="title">这份记录要回答什么问题？</label><input type="text" id="title" name="title" data-note="标题" placeholder="例如，为什么超时后不能直接重试？"><label class="formlabel" for="before">动手前的预期</label><textarea id="before" rows="3" name="before" data-note="动手前的预期" placeholder="什么算成功？哪些结果不允许发生？"></textarea><label class="formlabel" for="work">这次做了什么</label><textarea id="work" rows="3" name="work" data-note="这次做了什么" placeholder="写清输入、环境、版本和自己的改动。"></textarea><label class="formlabel" for="seen">实际观察</label><textarea id="seen" rows="3" name="seen" data-note="实际观察" placeholder="记录程序行为、独立结果、首个差异和复现条件。"></textarea><label class="formlabel" for="evidence">反例和证据</label><textarea id="evidence" rows="3" name="evidence" data-note="反例和证据" placeholder="试过的错误条件、回归结果、来源或作品位置。缺少什么也写下来。"></textarea><label class="formlabel" for="help">得到的帮助</label><textarea id="help" rows="3" name="help" data-note="得到的帮助" placeholder="记下最强提示、对应步骤和已经看过的材料。"></textarea><label class="formlabel" for="cost">新增投入</label><textarea id="cost" rows="3" name="cost" data-note="新增投入" placeholder="前置知识、阅读范围、新概念、环境、排错、本人有效时间。等待时间另列。"></textarea><label class="formlabel" for="review">独立复测</label><textarea id="review" rows="3" name="review" data-note="独立复测" placeholder="换题后哪些部分能独立完成？延迟复测是否仍成立？"></textarea><label class="formlabel" for="conclusion">结论与下一步</label><textarea id="conclusion" rows="3" name="conclusion" data-note="结论与下一步" placeholder="写清已证、未证和下一次只想改变的条件。"></textarea><div class="actions interactive"><button class="primary" id="save-html" type="button">导出阅读版 HTML</button>
+    <button id="save-json" type="button">保存可编辑 JSON</button><button id="show" type="button" aria-expanded="false" aria-controls="preview">预览排版</button></div>
+    <p class="hint" id="status" role="status"></p><iframe id="preview" title="阅读版预览" sandbox="" style="width:100%;height:34rem;border:1px solid var(--line)" hidden></iframe></form><template id="paper-style"><style>:root {
+  color-scheme:light;
+  --paper:#faf7ee; --ink:#202c2a; --muted:#53625c; --line:#cbcdc0;
+  --green:#075d53; --terra:#863b27; --tint:#f1f2e8;
+  --serif:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;
+  --ui:system-ui,"Microsoft YaHei",sans-serif;
+  --code:Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1.05rem/1.85 var(--serif)}
+html{scroll-padding-top:1.2rem}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+a{color:var(--green);text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{color:var(--terra)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+[hidden]{display:none!important}
+header{border-top:5px solid var(--green);border-bottom:1px solid var(--line)}
+.wrap,main,footer{max-width:65rem;margin:auto;padding-inline:clamp(1rem,4vw,3.2rem)}
+.wrap,.nav,.links,.pair,.pager,.tools,.tagrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:.36rem 1.2rem}
+.wrap,.pager{justify-content:space-between}
+.wrap{padding-block:.7rem;font:600 .88rem/1.6 var(--ui)}
+.brand,.nav a{text-decoration:none;color:var(--ink)}
+.brand b{color:var(--green);letter-spacing:.055em}
+.nav{justify-content:start;gap:.15rem 1.5rem;padding-block:.12rem 0}
+.nav a{padding:.14rem 0 .52rem;border-bottom:3px solid transparent;color:var(--muted)}
+.nav a:hover,.nav a[aria-current]{color:var(--green);border-color:currentColor}
+.eyebrow,.stamp,.num{font:650 .76rem/1.65 var(--ui);letter-spacing:.075em;color:var(--terra)}
+.hero{padding:clamp(1.4rem,4vw,2.8rem) 0 1.15rem;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.9rem,4.2vw,3.05rem);letter-spacing:-.025em;line-height:1.26;margin:.35rem 0 .7rem}
+h2{font-size:clamp(1.28rem,2.8vw,1.7rem);line-height:1.45;margin:.15rem 0 .55rem}
+h3{font-size:clamp(1.18rem,2.45vw,1.53rem);line-height:1.45;margin:.26rem 0 .4rem}
+.lead{font-size:1.12rem;max-width:49rem}
+section{padding:1.35rem 0 .25rem}
+section+section{border-top:1px solid var(--line);margin-top:1.28rem}
+.pair,.entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.25rem;align-items:stretch;margin:.75rem 0}
+.choice{background:var(--tint);border-top:3px solid var(--green);padding:.85rem 1rem .95rem;font-size:.98rem}
+.links,.pager,.hint,.meta,.flag,footer,.tools,summary,.next{font:.9rem/1.75 var(--ui)}
+.links,.pager,.tools,.meta{margin-top:.63rem}
+.links a,.pager a,summary,.next a{font-weight:600}
+.hint,.meta,footer{color:var(--muted)}
+.note,.prompt{font:.92rem/1.75 var(--ui);border-left:3px solid var(--green);padding-left:.8rem;margin:.8rem 0}
+.prompt{background:var(--tint);padding:.65rem .9rem;margin:1.05rem 0}
+.prompt p+p{margin-top:.5rem}
+dl{margin:.8rem 0}
+dl>div{display:grid;grid-template-columns:minmax(11rem,1fr) minmax(0,3.15fr);gap:.2rem 1rem;border-top:1px solid var(--line);padding:.58rem 0}
+dt{color:var(--green);font:650 .94rem/1.8 var(--ui)}
+dd{font-size:.99rem}
+code,.mono{font: .9em/1.6 var(--code);overflow-wrap:anywhere}
+p,dd,h1,h2,h3,.pager,.entries,aside,.meta{overflow-wrap:anywhere}
+footer{margin-top:1.9rem;padding-block:1rem 2.35rem;border-top:1px solid var(--line)}
+summary{color:var(--green);cursor:pointer}
+details{margin-top:.8rem}
+.tools{gap:.5rem}
+button,input{font:inherit;color:var(--green);border:1px solid var(--line);background:transparent;padding:.26rem .7rem;border-radius:.23rem;cursor:pointer}
+input{min-width:0;width:min(100%,28rem);border-color:#899991;cursor:text;background:#fffdf7;color:var(--ink)}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.entries{gap:0 1.65rem;list-style:none;padding:0}
+.entries li{border-top:1px solid var(--line);padding:.65rem 0 .85rem}
+.tagrow{gap:.2rem .7rem;align-items:center}
+.flag{font-size:.77rem;color:var(--terra);font-weight:600}
+.entries li a{font:600 .99rem/1.55 var(--code)}
+.entries p{font-size:.98rem}
+.road{display:flex;gap:.25rem 1rem;flex-wrap:wrap;padding-top:.65rem;font:.89rem/1.7 var(--ui)}
+.lesson{max-width:75rem}
+.layout{display:grid;grid-template-columns:minmax(11.5rem,15rem) minmax(0,1fr);gap:clamp(1.8rem,4vw,3.5rem);padding-top:1.45rem;align-items:start}
+aside{position:sticky;top:1rem;border-top:2px solid var(--green);padding:.7rem 0;max-height:calc(100vh - 2rem);overflow:auto;font:.87rem/1.65 var(--ui)}
+aside h2{color:var(--green);font:650 .9rem/1.65 var(--ui)}
+aside a{display:block;text-decoration:none;padding:.23rem .16rem}
+aside a[aria-current]{font-weight:650;background:#e4ebdc;border-left:3px solid var(--green);padding-left:.48rem}
+aside a:hover{text-decoration:underline}
+aside details{border-top:1px solid var(--line);padding-top:.5rem}
+article{min-width:0}
+article h1{font-size:clamp(1.45rem,3.3vw,2.18rem)}
+article h2{font-size:1.26rem;margin-top:1.12rem}
+article .lead{font-size:1.03rem}
+.pager{border-block:1px solid var(--line);padding:.7rem 0}
+.pins{list-style:none;padding:0;margin:.5rem 0 1rem}
+.pins li{border-top:1px solid var(--line);padding:.3rem 0;font:.86rem/1.65 var(--code)}
+.pins a{display:grid;grid-template-columns:4.25rem minmax(0,1fr);text-decoration:none;gap:.2rem}
+.pins span{color:var(--terra)}
+.pins code{font-size:1em}
+.dep{font:.88rem/1.9 var(--ui);margin-top:.35rem}
+.dep a{white-space:normal;margin-right:.65rem;overflow-wrap:anywhere}
+.source{overflow-x:auto;background:#fffdf6;border-block:1px solid var(--line);margin:.8rem 0;font:.89rem/1.63 var(--code);tab-size:4}
+.row{display:flex;min-width:100%;width:max-content;white-space:pre;scroll-margin-top:4rem}
+.row:target{background:#f9e6b6;box-shadow:inset 3px 0 var(--terra)}
+.row:hover:not(:target){background:#eff2e9}
+.ln{display:inline-block;width:4.1rem;text-align:right;color:#65736b;border-right:1px solid #deded2;padding-right:.76rem;margin-right:.82rem;user-select:none;text-decoration:none;position:sticky;left:0;background:#f4f3e9}
+.row:target .ln{background:#f3dda5;color:var(--terra)}
+.srcbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;padding:.5rem 0;background:var(--paper);font:600 .83rem/1.6 var(--ui);gap:.3rem .65rem;border-bottom:1px solid var(--line)}
+.srcbar a{overflow-wrap:anywhere}
+.srcbar button{padding:.05rem .4rem}
+.source.soft .row{width:100%;white-space:pre-wrap}
+.source.soft .line{min-width:0;overflow-wrap:anywhere;padding-right:.45rem}
+.ln{flex:none}
+.c,.cm,.c1,.cs,.ch{color:#5a7064;font-style:italic}
+.k,.kd,.kr,.kn,.kt,.kc,.o+.k{color:#075d53;font-weight:600}
+.s,.s1,.s2,.sc,.se,.cpf{color:#943c24}
+.cp,.m,.mi,.mh,.mf{color:#734981}
+.nf{color:#145586;font-weight:600}
+@media(max-width:52rem){
+.layout{display:block}aside{position:static;max-height:none;margin:0 0 1.35rem;border-bottom:1px solid var(--line)}
+aside .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .5rem}
+.source{font-size:.82rem}.ln{width:3rem;padding-right:.5rem;margin-right:.5rem}
+}
+@media(max-width:44rem){
+.pair,.entries,dl>div{grid-template-columns:minmax(0,1fr)}.nav{column-gap:.9rem}.stamp{display:none}
+.wrap{font-size:.83rem}.lead{font-size:1.02rem}.pager{gap:.45rem}.hero{padding-top:1.3rem}
+}
+@media print{aside,.tools,.srcbar,.pager,.nav{display:none}.layout{display:block}.row{white-space:pre-wrap;width:100%}.source{font-size:9pt}.line{overflow-wrap:anywhere}.choice{break-inside:avoid}}
+
+@media(max-width:44rem){
+ .source.soft .line>.w:first-child{font-size:.22em}
+ .source.soft .line{line-height:1.65}
+ .source.soft .row{padding:.08rem 0}
+}
+
+.primary{color:#fff;background:var(--green);padding:.42rem .9rem;text-decoration:none;border-radius:.15rem}
+.primary:hover{color:#fff;background:var(--terra)}
+.step dd,.focus{font:.94rem/2 var(--code)}
+.step dd a{display:inline-block;max-width:100%}
+.step dl>div{grid-template-columns:5.5rem minmax(0,1fr)}
+.step:target h2{color:var(--green)}
+.focus{font:.9rem/1.9 var(--ui);padding:.6rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.focus div a:not(:first-child){font-family:var(--code);white-space:nowrap}
+.walk{border-top:1px solid var(--line);padding:.65rem 0 0}
+.walk summary{font-weight:600;font-size:1rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.9rem/1.7 var(--code);color:#153a35;background:var(--tint);padding:.85rem}
+#run h3{margin-top:1rem;font-size:1.12rem}
+#run h3 a{font:600 .86rem/1.7 var(--ui)}
+@media(max-width:44rem){.step dl>div{grid-template-columns:minmax(0,1fr)}.step dd{font-size:.87rem}}
+
+@media(min-width:55rem){.pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:44.01rem) and (max-width:54.99rem){.pair>.choice:last-child{grid-column:1/-1}}
+.path{display:block;line-height:2.1}
+.path a{display:inline-block}
+.choice h3{font-size:1.21rem}
+.choice summary{font-size:.88rem}
+.choice details{border-top:1px solid var(--line);padding-top:.55rem}
+.choice details p{margin-top:.4rem}
+.num{font:600 .84rem var(--code);margin-right:.45rem}
+.step .hint{margin:.2rem 0;color:var(--ink)}
+
+
+/* Added components. The original reader.css governs type, colors and page width. */
+.skip{position:absolute;left:1em;top:-10em;padding:.3em .9em;background:var(--green);color:white;z-index:9}
+.skip:focus{top:.5em;color:white}
+article>p+p,.prose p+p,.case-text p+p{margin-top:.65rem}
+article>p.eyebrow+h1{margin-top:.25rem}
+h1,h2{text-wrap:balance}
+article h2{margin-top:1.38rem}
+article .prompt{margin:.9rem 0}
+article .prompt p{font:1rem/1.82 var(--serif)}
+article .hero{padding:0 0 .7rem}
+article .pager{margin-top:1.6rem}
+article .hint,details .meta{margin:.5rem 0}
+article dl>div{grid-template-columns:9rem minmax(0,1fr)}
+article dd p+p{margin-top:.38rem}
+ul.steps,ol.steps{margin:.46rem 0 .88rem;padding-left:1.45rem}
+.steps li{padding-left:.16rem;margin:.2rem 0}
+.leaf{padding:.36rem 0}
+.prompt b{font-weight:650}
+.choice h3{margin-bottom:.22rem}
+.choice .links{margin-top:.38rem}
+.headline{color:var(--ink)}
+fieldset{padding:0;border:0;min-width:0;margin:.8rem 0}
+legend{padding:0;color:var(--green);font:600 .94rem/1.7 var(--ui)}
+.picks{display:flex;gap:.56rem;flex-wrap:wrap;margin:.55rem 0}
+.picks button{font:.94rem/1.7 var(--ui);padding:.42rem .72rem;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.picks button:hover:not([aria-pressed=true]){background:var(--tint)}
+.result{border-left:3px solid var(--green);padding-left:.8rem;line-height:1.8}
+.result.retry{border-color:var(--terra)}
+.result b{font:650 .92rem/1.75 var(--ui);color:var(--green)}
+.result.retry b{color:var(--terra)}
+details>div.expand{padding-top:.48rem}
+summary{list-style-position:outside;margin-left:1.1em;overflow-wrap:anywhere}
+summary:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--terra);outline-offset:.24rem}
+details>summary::marker{color:var(--green)}
+aside summary{margin-left:1em}
+aside .hint{font:.83rem/1.65 var(--ui)}
+.nowrap{white-space:nowrap}
+a.quiet{font:.89rem/1.6 var(--ui)}
+a,li,dt,label,button{overflow-wrap:anywhere}
+ol li::marker{font:600 .88em/1 var(--ui);color:var(--green)}
+.dir{list-style:none;margin:0;padding:0}
+.dir li{border-top:1px solid var(--line);padding:.65rem 0 .8rem}
+.dir>li>a,.dir>li>div>a{font:600 1.01rem/1.7 var(--ui)}
+.dir li .num{display:inline-block;min-width:2.2rem}
+.dir li p{font-size:1rem;line-height:1.75;margin:.15rem 0}
+.dir li .meta{font:.86rem/1.65 var(--ui);margin:.12rem 0}
+.dir li .hint{font:.88rem/1.65 var(--ui)}
+.tagrow a{font:.92rem/1.72 var(--ui)}
+section .tagrow{margin:.5rem 0 1rem}
+.readings li{padding:.3rem 0}
+.readings li p{font-size:.95rem}
+pre{tab-size:4}
+pre code{font:inherit}
+.formlabel{display:block;color:var(--green);font:600 .95rem/1.6 var(--ui);margin:1.06rem 0 .32rem}
+input[type=date],select,textarea,input[type=text]{max-width:100%;font:1rem/1.75 var(--serif);background:#fffdf7;border:1px solid #899991;color:var(--ink);border-radius:.18rem;padding:.4rem .65rem}
+select{font:1rem/1.75 var(--ui);max-width:100%;min-width:0}
+textarea{display:block;resize:vertical;width:100%;min-height:5.3rem}
+input[type=text]{width:100%}
+input[type=search]{max-width:100%;font-size:1rem}
+button.primary:disabled{opacity:.65}
+button{max-width:100%}
+.records .actions{display:flex;flex-wrap:wrap;gap:.65rem;margin:1.08rem 0 .55rem;align-items:baseline;font:.92rem/1.6 var(--ui)}
+.error{color:var(--terra)}
+code{white-space:normal}
+pre code{white-space:pre-wrap}
+.group-title{padding-top:.4rem}
+.jump{font:.91rem/1.7 var(--ui);display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;margin:.5rem 0}
+.chapters{margin:.8rem 0}
+.chapters .current{margin:.7rem 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mobile-only{display:none}
+.lesson .mobile-only>summary{font-size:.93rem}
+aside .group a{overflow-wrap:anywhere}
+.headinglink{font-size:.83rem;font-family:var(--ui);font-weight:500}
+.instructions h3{font-size:1.13rem;margin-top:.9rem}
+.no-js .interactive,.js .fallback{display:none!important}
+.prose h2,.notebody h2{margin-top:1.32rem}
+.prose p,.notebody p{margin-top:.55rem}
+:target{scroll-margin-top:1.2rem}
+@media(max-width:52rem){
+  .js aside{display:none}
+  .js .mobile-only{display:block;margin-top:.55rem;padding:.25rem 0 .53rem;border-bottom:1px solid var(--line)}
+  .mobile-only aside{display:block;position:static;margin:.6rem 0 0;padding:.52rem 0;border-bottom:0}
+  .layout{padding-top:.9rem}
+  .mobile-only aside .group{display:block}
+}
+@media(max-width:44rem){
+ article dl>div{grid-template-columns:minmax(0,1fr)}
+ .pager{align-items:flex-start}
+ .nav{row-gap:0}
+ .picks{display:grid;grid-template-columns:minmax(0,1fr)}
+ .picks button{width:100%}
+ .dir li .num{min-width:1.47rem}
+ .wrap.nav{font-size:.84rem}
+ .meta{line-height:1.7}
+ .tools input[type=search]{width:100%}
+ .links,.road{row-gap:.52rem}
+}
+@media print{
+ .mobile-only,.picks,.actions,.interactive,.skip,.tools,.no-print,.nav,.links,.road,.jump,.controls{display:none!important}
+ .no-js .fallback,.js .fallback{display:block!important}
+ details{break-inside:auto}
+ details>*:not(summary){display:block!important}
+ summary{list-style:none;margin-left:0}
+ article dl>div,.prompt,pre{break-inside:avoid}
+ h1,h2,h3,dt,summary{break-after:avoid}
+ body{background:white;color:black}
+ a{text-decoration:none}
+}
+</style></template></main>
+<footer><div class="wrap" style="padding:0"><span>OsakaKasugaAyumu　/　<a href="https://github.com/OsakaKasugaAyumu/AI-Learning">GitHub 仓库</a>　·　<a href="https://osakakasugaayumu.github.io/Harness/">Harness 源码阅读指南</a>　·　<a href="about.html">版本与来源</a></span><a href="#top">回到页首 ↑</a></div></footer>
+</body></html>
