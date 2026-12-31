@@ -1,0 +1,684 @@
+{
+  "key": "13",
+  "slug": "vdb",
+  "name": "vdb",
+  "repo": "abdimoallim/vdb",
+  "sha": "dddfb115b06ff665b79b2b0da7afa3f92d2637d6",
+  "group": "1.2",
+  "priority": 1,
+  "mode": "完整限定链",
+  "purpose": "入门、核心",
+  "license": "Apache-2.0。限定单头文件和自建向量。",
+  "boundary": "GCC C11 编译 vdb.h 的精确搜索与释放，外接分配观测。独立排序和必需集合由实验端计算。",
+  "prior": "数组、向量距离",
+  "title": "算对了距离，为什么还会漏掉证据",
+  "summary": {
+    "导语": "三份手册里，两份分别给出设备适用型号和温度上限。即使距离顺序算得完全正确，只拿第一份也可能无法回答。先建立一个可以手算的检索基准。",
+    "链": "维度与度量 → 插入副本 → 逐条算距离 → 排序截取 → 读回与删除 → 保存和重载 → 两类释放",
+    "底层": "这是单头文件实现。先看四类对象，再按页内函数顺序读度量、容器、查询和持久化。把每一个实际比较的量写下来。",
+    "线索": "V01 V02 V03 V04 V05",
+    "难点": "相似度越大越好，距离通常越小越好。看统一排序方向的转换。并列、零向量、空集合和 k 超过库大小要事先约定。",
+    "所有权": "结果数组是单独分配的，复制结果结构不等于深拷贝所有指针。对照标识、元数据和库中向量，先确认借用期，再决定删除与释放的顺序。",
+    "例子": "历史小样本中，64 组向量顺序均正确，只有 24 组集齐了答题所需证据。排序基准和完整答案需要两个独立判定器。",
+    "独立": "先手算小向量的距离和前 k 项，再用独立 C 实现对照。删除后重查，保存再加载，注入截断和分配失败。另用必需证据清单判定检索能否支撑答案。",
+    "跳过": "向量生成放在第二篇。本篇先用给定向量，不引入近似索引、并发服务和模型训练。"
+  },
+  "profile": [
+    "C11 · 单线程 · 单头文件",
+    "vdb.h",
+    "15-42",
+    ""
+  ],
+  "scope": "头文件中向量插入、距离、查询、删除、持久化和清理的全部自有实现。",
+  "stat": [
+    2,
+    0,
+    0,
+    1,
+    17,
+    325,
+    1,
+    1,
+    39,
+    0,
+    1,
+    17,
+    294,
+    294,
+    4,
+    6,
+    0,
+    7
+  ],
+  "uncertain": "",
+  "amount": {
+    "全表": 1,
+    "选定文件": 1,
+    "独立接线文件": 0,
+    "未定": 0,
+    "业务净行": 294,
+    "主读": 247,
+    "按需对照": 0,
+    "上游测试": 0,
+    "补读接线": 47,
+    "选定业务净行": 247,
+    "首次路径主读与接线": 294,
+    "计划净行含对照与接线": 294,
+    "业务未取": 0
+  },
+  "cycles": [],
+  "files": [
+    {
+      "tests": [],
+      "note": [
+        "先确定度量方向、容器和结果的借用关系。插入、删除和重载均可能改变旧索引或指针的有效期。",
+        "用独立全排序核前 k 项，再删中间向量。核重开后的集合、非法输入清理和下一次查询。"
+      ],
+      "id": "001",
+      "path": "vdb.h",
+      "role": "单头文件中的精确向量检索",
+      "why": "先核度量方向和内存归属，再看前 k 项、保存、损坏输入及释放？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "精确向量检索全链",
+      "group": null,
+      "deps": {},
+      "loc": [
+        [
+          "V01",
+          100,
+          154,
+          "主读",
+          "通过距离统一余弦、欧氏距离和点积的排序方向，零模长有专门处理。",
+          "要另约定零向量、非有限值及模型版本的语义。",
+          45,
+          "R-01、R-02",
+          "",
+          [],
+          "vdb_cosine_similarity (121)、vdb_compute_distance (143)、VDB_METRIC_DOT_PRODUCT (150)"
+        ],
+        [
+          "V02",
+          157,
+          238,
+          "主读",
+          "创建定维容器并拷贝数据及标识。",
+          "容量与向量字节可用不代表两组表征同空间。",
+          47,
+          "G-04、R-01、R-02",
+          "",
+          [
+            "vdb_database",
+            "vdb_vector"
+          ],
+          "vdb_create (157)、vdb_add_vector (181)、memcpy (214)"
+        ],
+        [
+          "V03",
+          241,
+          319,
+          "主读",
+          "逐向量计算后全排序取前 k，k 超过库长会受限。",
+          "只给精确排序基线，不保证近似索引效果或证据充分。",
+          48,
+          "R-02",
+          "G-06、R-03、R-04、R-08",
+          [
+            "vdb_result",
+            "vdb_database",
+            "vdb_result_set"
+          ],
+          "vdb_result_compare (241)、vdb_search (251)、qsort (287)、vdb_result_set (251)"
+        ],
+        [
+          "V04",
+          386,
+          415,
+          "主读",
+          "结果容器与库分开回收。",
+          "尚需按对象和 ID 的所有权检查调用方存活期。",
+          20,
+          "G-04、R-02",
+          "",
+          [
+            "vdb_result_set",
+            "vdb_database"
+          ],
+          "vdb_free_result_set (386)、vdb_destroy (395)"
+        ],
+        [
+          "V05",
+          442,
+          558,
+          "主读",
+          "保存载入维度、向量及标识，读取失败分支清理已建容器。",
+          "原生字段格式、部分写和跨平台恢复另验，文件重载不是业务恢复。",
+          87,
+          "R-02",
+          "D-01、S-01、S-08",
+          [
+            "vdb_database"
+          ],
+          "vdb_save (442)、vdb_load (485)、fread (494)、vdb_add_vector (545)、vdb_destroy (519)"
+        ],
+        [
+          "B13-01",
+          45,
+          87,
+          "接线",
+          "确认向量、返回列表及标识的所有者",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          0,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "B13-02",
+          321,
+          384,
+          "接线",
+          "读取、删除和位置变化与旧引用的关系",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          33,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "B13-03",
+          422,
+          440,
+          "接线",
+          "重开后检查数量和维度",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          10,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "C13-V01-155",
+          155,
+          155,
+          "接线",
+          "补齐 vdb_compute_distance 的函数边界与收尾",
+          "仅补读同一实现的上下文，不新增运行证据。",
+          1,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "C13-V01-239",
+          239,
+          239,
+          "接线",
+          "补齐 vdb_add_vector 的函数边界与收尾",
+          "仅补读同一实现的上下文，不新增运行证据。",
+          1,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "C13-V01-416",
+          416,
+          420,
+          "接线",
+          "补齐 vdb_destroy 的函数边界与收尾",
+          "仅补读同一实现的上下文，不新增运行证据。",
+          2,
+          "",
+          "",
+          [],
+          ""
+        ]
+      ],
+      "lines": [
+        294,
+        247,
+        0,
+        0,
+        47
+      ],
+      "functions": [
+        [
+          "vdb_dot_product",
+          100,
+          109,
+          8,
+          8,
+          0
+        ],
+        [
+          "vdb_magnitude",
+          111,
+          119,
+          7,
+          7,
+          0
+        ],
+        [
+          "vdb_cosine_similarity",
+          121,
+          129,
+          9,
+          9,
+          0
+        ],
+        [
+          "vdb_euclidean_distance",
+          131,
+          141,
+          9,
+          9,
+          0
+        ],
+        [
+          "vdb_compute_distance",
+          143,
+          155,
+          13,
+          13,
+          0
+        ],
+        [
+          "vdb_create",
+          157,
+          179,
+          13,
+          13,
+          0
+        ],
+        [
+          "vdb_add_vector",
+          181,
+          239,
+          35,
+          35,
+          0
+        ],
+        [
+          "vdb_result_compare",
+          241,
+          249,
+          9,
+          9,
+          0
+        ],
+        [
+          "vdb_search",
+          251,
+          319,
+          39,
+          39,
+          0
+        ],
+        [
+          "vdb_get_vector",
+          321,
+          350,
+          16,
+          16,
+          0
+        ],
+        [
+          "vdb_remove_vector",
+          352,
+          384,
+          17,
+          17,
+          0
+        ],
+        [
+          "vdb_free_result_set",
+          386,
+          393,
+          8,
+          8,
+          0
+        ],
+        [
+          "vdb_destroy",
+          395,
+          420,
+          14,
+          14,
+          0
+        ],
+        [
+          "vdb_count",
+          422,
+          434,
+          5,
+          5,
+          0
+        ],
+        [
+          "vdb_dimensions",
+          436,
+          440,
+          5,
+          5,
+          0
+        ],
+        [
+          "vdb_save",
+          442,
+          483,
+          24,
+          24,
+          0
+        ],
+        [
+          "vdb_load",
+          485,
+          558,
+          63,
+          63,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "vdb_dot_product",
+          [
+            "a",
+            "b",
+            "dims"
+          ],
+          [
+            "sum"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_magnitude",
+          [
+            "v",
+            "dims"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_cosine_similarity",
+          [
+            "a",
+            "b",
+            "dims"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_euclidean_distance",
+          [
+            "a",
+            "b",
+            "dims"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_compute_distance",
+          [
+            "a",
+            "b",
+            "dims",
+            "metric"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_create",
+          [
+            "dimensions",
+            "metric"
+          ],
+          [
+            "NULL",
+            "db"
+          ],
+          [
+            "vectors",
+            "count",
+            "capacity",
+            "dimensions"
+          ],
+          [
+            "VDB_MALLOC"
+          ],
+          []
+        ],
+        [
+          "vdb_add_vector",
+          [
+            "db",
+            "data",
+            "id",
+            "metadata"
+          ],
+          [
+            "VDB_ERROR_NULL_POINTER",
+            "VDB_ERROR_OUT_OF_MEMORY",
+            "VDB_OK"
+          ],
+          [
+            "vectors",
+            "capacity",
+            "data",
+            "id"
+          ],
+          [
+            "VDB_REALLOC",
+            "VDB_MALLOC",
+            "VDB_FREE"
+          ],
+          []
+        ],
+        [
+          "vdb_result_compare",
+          [
+            "a",
+            "b"
+          ],
+          [
+            "-1",
+            "1",
+            "0"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_search",
+          [
+            "db",
+            "query",
+            "k"
+          ],
+          [
+            "NULL",
+            "result_set"
+          ],
+          [
+            "index",
+            "distance",
+            "id",
+            "metadata"
+          ],
+          [
+            "VDB_MALLOC",
+            "VDB_FREE"
+          ],
+          []
+        ],
+        [
+          "vdb_get_vector",
+          [
+            "db",
+            "index",
+            "out_data",
+            "out_id",
+            "out_metadata"
+          ],
+          [
+            "VDB_ERROR_NULL_POINTER",
+            "VDB_ERROR_INVALID_INDEX",
+            "VDB_OK"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_remove_vector",
+          [
+            "db",
+            "index"
+          ],
+          [
+            "VDB_ERROR_NULL_POINTER",
+            "VDB_ERROR_INVALID_INDEX",
+            "VDB_OK"
+          ],
+          [
+            "count"
+          ],
+          [
+            "VDB_FREE"
+          ],
+          []
+        ],
+        [
+          "vdb_free_result_set",
+          [
+            "result_set"
+          ],
+          [],
+          [],
+          [
+            "VDB_FREE"
+          ],
+          []
+        ],
+        [
+          "vdb_destroy",
+          [
+            "db"
+          ],
+          [],
+          [],
+          [
+            "VDB_FREE"
+          ],
+          []
+        ],
+        [
+          "vdb_count",
+          [
+            "db"
+          ],
+          [
+            "0"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_dimensions",
+          [
+            "db"
+          ],
+          [
+            "0"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_save",
+          [
+            "db",
+            "filename"
+          ],
+          [
+            "VDB_ERROR_NULL_POINTER",
+            "VDB_ERROR_OUT_OF_MEMORY",
+            "VDB_OK"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "vdb_load",
+          [
+            "filename"
+          ],
+          [
+            "NULL",
+            "db"
+          ],
+          [],
+          [
+            "vdb_create",
+            "VDB_MALLOC",
+            "VDB_FREE",
+            "vdb_destroy"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "vdb_vector",
+        "vdb_database",
+        "vdb_result",
+        "vdb_result_set",
+        "vdb_error",
+        "vdb_metric"
+      ],
+      "structs": 4,
+      "macro": [
+        "VDB_H",
+        "VDB_MALLOC",
+        "VDB_FREE",
+        "VDB_REALLOC",
+        "VDB_VERSION_MAJOR",
+        "VDB_VERSION_MINOR",
+        "VDB_VERSION_PATCH"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 27,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6141 @@
+{
+  "key": "72",
+  "slug": "graft",
+  "name": "Graft",
+  "repo": "AEndrix03/Graft",
+  "sha": "f9913b045ef927f5b9afad37f3e6544111f05736",
+  "group": "1.2",
+  "priority": 2,
+  "mode": "局部精读",
+  "purpose": "补充",
+  "license": "Apache-2.0，所测 MPack 子模块为 MIT。上游单测另用 YAML。外部评分模型另核。",
+  "boundary": "mg_retrieve_run_rrf → apply_rrf → mg_rerank_batch → mg_score_fuse → MPack 结果。真实执行三路合并、分数融合、重排和序列化。存储读、CE 打分、节点释放由测试端提供。",
+  "prior": "候选编号、倒数名次、窗口和丢失通道。",
+  "title": "缺了一路评分，还能相信排序吗",
+  "summary": {
+    "导语": "同一份资料同时出现在关键词和向量列表里，另两份材料只有一路信号。外部重排器这次又超时了。结果应该保留谁，依据是什么？",
+    "链": "收集候选 → 按身份去重 → 合并名次 → 选择重排窗口 → 合成有效分数 → 保序降级",
+    "底层": "从 score.h 的小函数开始，把不可用、零分和零权重分开。再回到候选集合，观察名次融合与窗口内打分的区别。",
+    "线索": "F09 F01 F02 F03 F06",
+    "难点": "分数尺度、位置和新增证据量是三件事。图边表达关联，不能据此推断已建立领域本体。外部打分器不可用时，要核对窗口外次序。",
+    "所有权": "区分候选对象、借用的来源信息与临时重排缓冲。检查重复候选、空响应和部分评分后释放的是哪一份容器。",
+    "例子": "给定外部分数可以检查名次融合和降级。历史补测中前两项仍可能缺失必需资料。单次改序不能证明真实语义更相关。",
+    "独立": "构造含重复标识、缺一路打分和并列名次的两份候选表，手算合并结果。再让外部评分缺失，核候选没有丢失或凭空增加，并独立评估证据是否齐全。",
+    "跳过": "图路径按需求触发。索引后端与重排模型不在本次纯 C 阅读核心内，不重复 vdb 的全量距离计算。"
+  },
+  "profile": [
+    "CMake · Linux · C11 · graft_core 检索分支",
+    "CMakeLists.txt",
+    "7-8,90-115",
+    ""
+  ],
+  "scope": "索引写入到候选查找、筛选、融合、重排、窗口退化与按需图线索，外部分数单列。",
+  "stat": [
+    110,
+    0,
+    0,
+    87,
+    743,
+    15767,
+    23,
+    212,
+    4679,
+    21,
+    17,
+    259,
+    5950,
+    19,
+    32,
+    41,
+    110,
+    51
+  ],
+  "uncertain": "",
+  "amount": {
+    "全表": 39,
+    "选定文件": 8,
+    "独立接线文件": 0,
+    "未定": 0,
+    "业务净行": 5950,
+    "主读": 213,
+    "按需对照": 332,
+    "上游测试": 85,
+    "补读接线": 0,
+    "选定业务净行": 545,
+    "首次路径主读与接线": 213,
+    "计划净行含对照与接线": 630,
+    "业务未取": 5405
+  },
+  "cycles": [],
+  "files": [
+    {
+      "tests": [],
+      "note": [],
+      "id": "001",
+      "path": "include/graft/types.h",
+      "role": "候选与命中类型",
+      "why": "候选如何携带来源、标识和分数？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_node_state_name",
+          35,
+          42,
+          8,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_node_state_name",
+          [
+            "s"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [
+        "mg_node_t",
+        "mg_edge_t",
+        "mg_node_score_t",
+        "mg_edge_kind_t",
+        "mg_node_state_t",
+        "mg_node_id_t",
+        "mg_hash_t",
+        "mg_keyword_id_t",
+        "mg_embedding_t"
+      ],
+      "structs": 3,
+      "macro": [
+        "GRAFT_TYPES_H",
+        "MG_EMBEDDING_DIM",
+        "MG_NODE_ID_BYTES",
+        "MG_HASH_BYTES"
+      ],
+      "prot": [
+        "mg_node_free",
+        "mg_uuidv7",
+        "mg_blake3"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [
+        "只用可用且具有有效权重的信号计算归一化分数。零分与缺值含义不同。",
+        "把同一路依次设为零、缺失、禁用，手算分母并检查无有效项的返回。"
+      ],
+      "id": "002",
+      "path": "include/graft/score.h",
+      "role": "合成分数",
+      "why": "缺少一路信号时如何重算分母？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {},
+      "loc": [
+        [
+          "F09",
+          17,
+          27,
+          "主读",
+          "头文件内实际实现按有效信号与正权重重新归一，无有效贡献返回缺值。",
+          "只验证排序函数，无外部评分模型质量结论。",
+          11,
+          "R-04",
+          "",
+          [],
+          "mg_score_fuse (17)、isnan (22)、w_sum (21)"
+        ]
+      ],
+      "lines": [
+        11,
+        11,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_score_fuse",
+          17,
+          27,
+          11,
+          11,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_score_fuse",
+          [
+            "s_vec",
+            "s_lex",
+            "s_ce",
+            "s_nli",
+            "w_vec",
+            "w_lex"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "GRAFT_SCORE_H"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "003",
+      "path": "include/graft/error.h",
+      "role": "检索错误表达",
+      "why": "调用方如何区分空命中和检索失败？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_err_t"
+      ],
+      "structs": 0,
+      "macro": [
+        "GRAFT_ERROR_H"
+      ],
+      "prot": [
+        "mg_strerror"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "004",
+      "path": "include/graft/config.h",
+      "role": "检索参数",
+      "why": "配置缺省值会影响哪些排序阶段？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          96,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_config_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "GRAFT_CONFIG_H"
+      ],
+      "prot": [
+        "mg_config_load",
+        "mg_config_free",
+        "mg_config_defaults"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "005",
+      "path": "include/graft/storage.h",
+      "role": "候选读取",
+      "why": "关键词与邻接结果各自从哪里取得？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_node_id_t",
+          12,
+          40,
+          8
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          44,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_storage_consolidate_report_t",
+        "mg_source_t",
+        "mg_source_link_t",
+        "mg_storage_t"
+      ],
+      "structs": 3,
+      "macro": [
+        "GRAFT_STORAGE_H",
+        "MG_STORAGE_COUNT_NODES",
+        "MG_STORAGE_COUNT_EDGES",
+        "MG_STORAGE_COUNT_KEYWORDS"
+      ],
+      "prot": [
+        "mg_storage_open",
+        "mg_storage_close",
+        "mg_storage_lock",
+        "mg_storage_unlock",
+        "mg_storage_backup_file",
+        "mg_storage_apply_schema",
+        "mg_storage_insert_node_with_edges",
+        "mg_storage_insert_node_with_sources",
+        "mg_storage_attach_sources",
+        "mg_storage_source_links",
+        "mg_source_links_free",
+        "mg_storage_refresh_source",
+        "mg_storage_get_node",
+        "mg_storage_delete_node",
+        "mg_storage_prune_expired",
+        "mg_storage_node_id_by_hash",
+        "mg_storage_superseded_by",
+        "mg_storage_touch_access",
+        "mg_storage_upsert_keyword",
+        "mg_storage_get_keyword_text",
+        "mg_storage_vector_topk",
+        "mg_storage_vector_topk_by_keyword",
+        "mg_storage_fts_search",
+        "mg_storage_neighbors",
+        "mg_storage_record_sample",
+        "mg_storage_distribution_percentiles",
+        "mg_storage_get_embedding",
+        "mg_storage_count",
+        "mg_storage_consolidate",
+        "mg_storage_node_keywords",
+        "mg_storage_merge_from",
+        "mg_storage_pull_remote_file",
+        "mg_storage_push_to_remote_file",
+        "mg_storage_mark_local_pushed"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "006",
+      "path": "include/graft/embed.h",
+      "role": "表征接口",
+      "why": "远端向量质量应在哪一层验证？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_embedding_t",
+          15,
+          19,
+          2
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          14,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_embed_ctx_t"
+      ],
+      "structs": 0,
+      "macro": [
+        "GRAFT_EMBED_H"
+      ],
+      "prot": [
+        "mg_embed_init",
+        "mg_embed_shutdown",
+        "mg_embed_text",
+        "mg_cosine"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "007",
+      "path": "include/graft/ops.h",
+      "role": "业务操作契约",
+      "why": "哪些操作修改索引，哪些只读？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_node_id_t",
+          12,
+          53,
+          1
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          22,
+          1
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          15,
+          2
+        ],
+        "005": [
+          "类型",
+          "mg_storage_t",
+          7,
+          11,
+          3
+        ],
+        "006": [
+          "类型",
+          "mg_embed_ctx_t",
+          9,
+          12,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_ctx_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "GRAFT_OPS_H"
+      ],
+      "prot": [
+        "mg_op_classify",
+        "mg_op_insert",
+        "mg_op_query",
+        "mg_op_retrieve",
+        "mg_op_explore",
+        "mg_op_get",
+        "mg_op_stats",
+        "mg_op_consolidate",
+        "mg_op_delete",
+        "mg_op_view",
+        "mg_op_remote_sync",
+        "mg_op_sources_list",
+        "mg_op_sources_refresh",
+        "mg_op_maintain_scan",
+        "mg_op_maintain_apply_safe",
+        "mg_op_maintain_resolve",
+        "mg_op_maintain_log",
+        "mg_op_maintain_status",
+        "mg_op_parse_sources",
+        "mg_op_sources_free",
+        "mg_op_write_node_sources",
+        "mg_dispatch"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "008",
+      "path": "include/graft/verify.h",
+      "role": "证据核对",
+      "why": "哪些结果来自外部打分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {
+        "001": [
+          "包含",
+          "include/graft/types.h",
+          1,
+          5,
+          1
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          25,
+          2
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          25,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_verify_signals_t",
+        "mg_hit_t",
+        "mg_verify_ctx_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "GRAFT_VERIFY_H"
+      ],
+      "prot": [
+        "mg_verify_init",
+        "mg_verify_shutdown",
+        "mg_verify_score",
+        "mg_text_trigram_jaccard"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "009",
+      "path": "src/retrieve/internal.h",
+      "role": "融合内部对象",
+      "why": "模块内哪些对象可以借用，何时失效？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_embedding_t",
+          15,
+          22,
+          4
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          20,
+          2
+        ],
+        "005": [
+          "类型",
+          "mg_storage_t",
+          7,
+          28,
+          1
+        ],
+        "007": [
+          "类型",
+          "mg_ctx_t",
+          10,
+          20,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "MG_RETRIEVE_INTERNAL_H"
+      ],
+      "prot": [
+        "mg_retrieve_hex_encode",
+        "mg_retrieve_hex_decode",
+        "mg_retrieve_run_rrf",
+        "mg_retrieve_node_keywords",
+        "mg_retrieve_node_str_dup"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "010",
+      "path": "include/graft/rerank.h",
+      "role": "窗口内重排",
+      "why": "新分数怎样影响窗口外的名次？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_node_id_t",
+          12,
+          17,
+          2
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          33,
+          2
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          33,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_rerank_input_t",
+        "mg_rerank_output_t",
+        "mg_rerank_ctx_t"
+      ],
+      "structs": 2,
+      "macro": [
+        "GRAFT_RERANK_H"
+      ],
+      "prot": [
+        "mg_rerank_init",
+        "mg_rerank_shutdown",
+        "mg_rerank_enabled",
+        "mg_rerank_batch"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "011",
+      "path": "include/graft/llama_backend.h",
+      "role": "外部模型接口",
+      "why": "排序器能对外部输出承诺什么？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          6,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "GRAFT_LLAMA_BACKEND_H"
+      ],
+      "prot": [
+        "mg_llama_backend_acquire",
+        "mg_llama_backend_release"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "012",
+      "path": "include/graft/llama_exec.h",
+      "role": "模型调用边界",
+      "why": "返回分数前发生错误时调用方如何降级？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_llama_exec_t",
+        "mg_llama_job_fn"
+      ],
+      "structs": 0,
+      "macro": [
+        "GRAFT_LLAMA_EXEC_H"
+      ],
+      "prot": [
+        "mg_llama_exec_start",
+        "mg_llama_exec_run",
+        "mg_llama_exec_stop"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "013",
+      "path": "include/graft/verify_internal.h",
+      "role": "内部核验对象",
+      "why": "一次验证中间结果能够复用多久？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          35,
+          1
+        ],
+        "008": [
+          "类型",
+          "mg_verify_ctx_t",
+          8,
+          40,
+          2
+        ],
+        "012": [
+          "类型",
+          "mg_llama_exec_t",
+          18,
+          24,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_ce_runtime_t",
+        "mg_verify_ctx",
+        "mg_ce_mutex_t"
+      ],
+      "structs": 2,
+      "macro": [
+        "GRAFT_VERIFY_INTERNAL_H"
+      ],
+      "prot": [
+        "mg_ce_try_enable",
+        "mg_ce_score_pair",
+        "mg_ce_score_nli",
+        "mg_ce_shutdown"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          10,
+          13
+        ]
+      ],
+      "branches": 1,
+      "context": [
+        "pthread.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "C 逻辑组织外部评分输入与结果。模型的判别能力属于另一项证据。",
+        "换成已知分数和超时替身，核错误路径没有留下上一批分数。"
+      ],
+      "id": "014",
+      "path": "src/verify/crossencoder.c",
+      "role": "外部交叉编码器接口",
+      "why": "模型结果缺失时如何退回可用信号？",
+      "mode": "按需对照",
+      "selected": true,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          230,
+          1
+        ],
+        "008": [
+          "类型",
+          "mg_verify_ctx_t",
+          8,
+          178,
+          1
+        ],
+        "011": [
+          "包含",
+          "include/graft/llama_backend.h",
+          1,
+          2,
+          1
+        ],
+        "013": [
+          "接口实现",
+          "mg_ce_try_enable",
+          40,
+          226,
+          6
+        ]
+      },
+      "loc": [
+        [
+          "F04",
+          311,
+          396,
+          "按需对照",
+          "定位实际模型执行接口，说明 C 排序器与其他后端的分界。",
+          "不作为学习交叉编码器内部实现的纯 C 证据。",
+          73,
+          "",
+          "R-07",
+          [
+            "struct mg_ce_job",
+            "mg_verify_ctx_t"
+          ],
+          "mg_ce_run_job (311)、llama_encode (314)、llama_decode (316)、mg_ce_score_pair (396)"
+        ]
+      ],
+      "lines": [
+        352,
+        0,
+        73,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_ce_mutex_init",
+          31,
+          33,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_ce_mutex_destroy",
+          34,
+          36,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_ce_mutex_lock",
+          37,
+          39,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_ce_mutex_unlock",
+          40,
+          42,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_ce_strdup",
+          45,
+          54,
+          10,
+          0,
+          0
+        ],
+        [
+          "mg_ce_contains_ci",
+          56,
+          70,
+          15,
+          0,
+          0
+        ],
+        [
+          "mg_ce_positive_label_index",
+          72,
+          86,
+          15,
+          0,
+          0
+        ],
+        [
+          "mg_ce_has_accelerator",
+          88,
+          100,
+          13,
+          0,
+          0
+        ],
+        [
+          "mg_ce_replace_pair_template",
+          102,
+          148,
+          43,
+          0,
+          0
+        ],
+        [
+          "mg_ce_build_fallback_prompt",
+          150,
+          176,
+          25,
+          0,
+          0
+        ],
+        [
+          "mg_ce_build_prompt",
+          178,
+          189,
+          12,
+          0,
+          0
+        ],
+        [
+          "mg_ce_sigmoid",
+          191,
+          200,
+          10,
+          0,
+          0
+        ],
+        [
+          "mg_ce_softmax_pick",
+          202,
+          213,
+          12,
+          0,
+          0
+        ],
+        [
+          "mg_ce_normalize_score",
+          215,
+          224,
+          10,
+          0,
+          0
+        ],
+        [
+          "mg_ce_run_job",
+          311,
+          317,
+          7,
+          7,
+          0
+        ],
+        [
+          "mg_ce_score_with_template",
+          319,
+          394,
+          65,
+          65,
+          0
+        ],
+        [
+          "mg_ce_score_pair",
+          396,
+          398,
+          3,
+          1,
+          0
+        ],
+        [
+          "mg_ce_score_nli",
+          400,
+          410,
+          8,
+          0,
+          0
+        ],
+        [
+          "mg_ce_shutdown",
+          412,
+          437,
+          26,
+          0,
+          0
+        ],
+        [
+          "mg_ce_try_enable",
+          226,
+          301,
+          66,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_ce_run_job",
+          [
+            "arg"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "mg_ce_score_with_template",
+          [
+            "ctx",
+            "query",
+            "candidate",
+            "template_override",
+            "out"
+          ],
+          [
+            "-1",
+            "rc"
+          ],
+          [
+            "ctx",
+            "batch",
+            "encoder"
+          ],
+          [
+            "free",
+            "calloc",
+            "mg_ce_mutex_lock",
+            "llama_memory_clear"
+          ],
+          []
+        ],
+        [
+          "mg_ce_score_pair",
+          [
+            "ctx",
+            "query",
+            "candidate",
+            "out"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [
+        "mg_ce_job"
+      ],
+      "structs": 1,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          13,
+          30
+        ]
+      ],
+      "branches": 1,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "015",
+      "path": "include/graft/source.h",
+      "role": "来源身份",
+      "why": "同一条材料重复进入后凭什么识别？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_source_spec_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "GRAFT_SOURCE_H",
+        "MG_SOURCE_FP_HEX"
+      ],
+      "prot": [
+        "mg_source_parse",
+        "mg_source_spec_free",
+        "mg_source_kind_valid",
+        "mg_source_resolve_project",
+        "mg_source_normalize_remote",
+        "mg_source_hash_file"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "016",
+      "path": "include/graft/workers.h",
+      "role": "并行工作单元",
+      "why": "部分任务失败时何时收齐可用结果？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "检索数据与接口",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_workers_t"
+      ],
+      "structs": 0,
+      "macro": [
+        "GRAFT_WORKERS_H",
+        "MG_WORKERS_DRAIN_TIMEOUT_MS"
+      ],
+      "prot": [
+        "mg_workers_new",
+        "mg_workers_free",
+        "mg_workers_enter",
+        "mg_workers_leave",
+        "mg_workers_active",
+        "mg_workers_drain"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "017",
+      "path": "src/rerank/internal.h",
+      "role": "重排内部对象",
+      "why": "模块内哪些对象可以借用，何时失效？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          16,
+          2
+        ],
+        "010": [
+          "包含",
+          "include/graft/rerank.h",
+          1,
+          4,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "mg_rerank_ctx"
+      ],
+      "structs": 1,
+      "macro": [
+        "MG_RERANK_INTERNAL_H"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [
+        "把候选送入重排器，保留原身份和可用性。窗口之外的候选不应无故丢失。",
+        "只改变一个窗口内分数，核前后身份集合、窗口外顺序和缺分结果。"
+      ],
+      "id": "018",
+      "path": "src/rerank/rerank.c",
+      "role": "窗口内重排",
+      "why": "新分数怎样影响窗口外的名次？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "002": [
+          "业务对照",
+          "F09→F03 先看缺失信号的合成约定",
+          17,
+          74,
+          3
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          23,
+          1
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          23,
+          1
+        ],
+        "008": [
+          "包含",
+          "include/graft/verify.h",
+          1,
+          15,
+          1
+        ],
+        "010": [
+          "接口实现",
+          "mg_rerank_init",
+          33,
+          23,
+          8
+        ],
+        "013": [
+          "类型",
+          "mg_verify_ctx",
+          34,
+          24,
+          2
+        ],
+        "014": [
+          "直接调用",
+          "mg_ce_score_pair",
+          396,
+          99,
+          2
+        ],
+        "017": [
+          "包含",
+          "src/rerank/internal.h",
+          1,
+          11,
+          1
+        ]
+      },
+      "loc": [
+        [
+          "F03",
+          74,
+          117,
+          "主读",
+          "组织候选调用外部打分与可用信号。",
+          "给定分数的组合有据，实际模型质量及推理后端分别验。",
+          38,
+          "R-07",
+          "",
+          [
+            "mg_rerank_ctx_t",
+            "mg_rerank_input_t",
+            "mg_rerank_output_t"
+          ],
+          "mg_rerank_batch (74)、mg_ce_score_pair (84)、mg_ce_score_nli (107)"
+        ]
+      ],
+      "lines": [
+        82,
+        38,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_rerank_init",
+          23,
+          62,
+          29,
+          0,
+          0
+        ],
+        [
+          "mg_rerank_shutdown",
+          64,
+          68,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_rerank_enabled",
+          70,
+          72,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_rerank_batch",
+          74,
+          125,
+          46,
+          38,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_rerank_batch",
+          [
+            "r",
+            "query_text",
+            "cands",
+            "n",
+            "out"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_OK"
+          ],
+          [
+            "s_ce",
+            "s_nli",
+            "fused"
+          ],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "019",
+      "path": "src/storage/internal.h",
+      "role": "存储内部对象",
+      "why": "模块内哪些对象可以借用，何时失效？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "005": [
+          "类型",
+          "mg_storage_t",
+          7,
+          10,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "MG_STORAGE_INTERNAL_H"
+      ],
+      "prot": [
+        "mg_storage_sqlite"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "sqlite3.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "020",
+      "path": "src/common/util.c",
+      "role": "通用数据处理",
+      "why": "哪些转换会影响来源与分值？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "接口实现",
+          "mg_node_free",
+          70,
+          18,
+          8
+        ]
+      },
+      "loc": [],
+      "lines": [
+        74,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_node_free",
+          18,
+          28,
+          11,
+          0,
+          0
+        ],
+        [
+          "mg_blake3",
+          30,
+          40,
+          11,
+          0,
+          0
+        ],
+        [
+          "fill_random",
+          42,
+          72,
+          18,
+          0,
+          0
+        ],
+        [
+          "unix_ms",
+          74,
+          87,
+          5,
+          0,
+          0
+        ],
+        [
+          "mg_uuidv7",
+          89,
+          119,
+          29,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_node_free",
+          [
+            "n"
+          ],
+          [],
+          [
+            "title",
+            "body",
+            "author"
+          ],
+          [
+            "free"
+          ],
+          []
+        ],
+        [
+          "mg_blake3",
+          [
+            "data",
+            "len",
+            "out"
+          ],
+          [],
+          [],
+          [
+            "blake3_hasher_init"
+          ],
+          []
+        ],
+        [
+          "fill_random",
+          [
+            "buf",
+            "len"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [],
+          [
+            "close"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          9,
+          12
+        ],
+        [
+          43,
+          54
+        ],
+        [
+          75,
+          82
+        ]
+      ],
+      "branches": 3,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "021",
+      "path": "src/embed/embed.c",
+      "role": "表征接口",
+      "why": "远端向量质量应在哪一层验证？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_embedding_t",
+          15,
+          97,
+          2
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          97,
+          1
+        ],
+        "006": [
+          "接口实现",
+          "mg_embed_init",
+          14,
+          120,
+          6
+        ],
+        "011": [
+          "包含",
+          "include/graft/llama_backend.h",
+          1,
+          3,
+          1
+        ],
+        "012": [
+          "类型",
+          "mg_llama_exec_t",
+          18,
+          61,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        237,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_mutex_init",
+          45,
+          47,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_mutex_destroy",
+          48,
+          50,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_mutex_lock",
+          51,
+          53,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_mutex_unlock",
+          54,
+          56,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_embed_ctx_free_partial",
+          74,
+          95,
+          22,
+          0,
+          0
+        ],
+        [
+          "mg_normalize",
+          97,
+          118,
+          17,
+          0,
+          0
+        ],
+        [
+          "mg_embed_init",
+          120,
+          236,
+          98,
+          0,
+          0
+        ],
+        [
+          "mg_embed_shutdown",
+          238,
+          245,
+          7,
+          0,
+          0
+        ],
+        [
+          "embed_run_job",
+          255,
+          261,
+          7,
+          0,
+          0
+        ],
+        [
+          "embed_instance_text",
+          263,
+          328,
+          56,
+          0,
+          0
+        ],
+        [
+          "mg_embed_text",
+          332,
+          339,
+          8,
+          0,
+          0
+        ],
+        [
+          "mg_cosine",
+          341,
+          353,
+          10,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_mutex_init",
+          [
+            "lock"
+          ],
+          [],
+          [],
+          [
+            "pthread_mutex_init"
+          ],
+          []
+        ],
+        [
+          "mg_mutex_destroy",
+          [
+            "lock"
+          ],
+          [],
+          [],
+          [
+            "pthread_mutex_destroy"
+          ],
+          []
+        ],
+        [
+          "mg_mutex_lock",
+          [
+            "lock"
+          ],
+          [],
+          [],
+          [
+            "pthread_mutex_lock"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "mg_embed_instance",
+        "mg_embed_ctx",
+        "embed_job",
+        "mg_mutex_t"
+      ],
+      "structs": 3,
+      "macro": [
+        "MG_MUTEX_INITIALIZER"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          14,
+          16
+        ],
+        [
+          23,
+          42
+        ]
+      ],
+      "branches": 2,
+      "context": [
+        "stdio.h",
+        "stdlib.h",
+        "pthread.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "022",
+      "path": "src/config/config.c",
+      "role": "检索参数",
+      "why": "配置缺省值会影响哪些排序阶段？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          27,
+          1
+        ],
+        "004": [
+          "接口实现",
+          "mg_config_defaults",
+          100,
+          37,
+          5
+        ]
+      },
+      "loc": [],
+      "lines": [
+        377,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_config_strdup",
+          10,
+          25,
+          14,
+          0,
+          0
+        ],
+        [
+          "mg_config_set_string",
+          27,
+          35,
+          9,
+          0,
+          0
+        ],
+        [
+          "mg_config_defaults",
+          37,
+          110,
+          73,
+          0,
+          0
+        ],
+        [
+          "mg_config_free",
+          112,
+          128,
+          16,
+          0,
+          0
+        ],
+        [
+          "mg_parse_bool",
+          130,
+          143,
+          14,
+          0,
+          0
+        ],
+        [
+          "mg_parse_int",
+          145,
+          159,
+          14,
+          0,
+          0
+        ],
+        [
+          "mg_parse_float",
+          161,
+          175,
+          14,
+          0,
+          0
+        ],
+        [
+          "mg_config_apply",
+          177,
+          320,
+          141,
+          0,
+          0
+        ],
+        [
+          "mg_config_load",
+          322,
+          412,
+          82,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_config_strdup",
+          [
+            "s"
+          ],
+          [
+            "NULL",
+            "out"
+          ],
+          [],
+          [
+            "malloc"
+          ],
+          []
+        ],
+        [
+          "mg_config_set_string",
+          [
+            "dst",
+            "value"
+          ],
+          [
+            "MG_ERR_OOM",
+            "MG_OK"
+          ],
+          [],
+          [
+            "mg_config_strdup",
+            "free"
+          ],
+          []
+        ],
+        [
+          "mg_config_defaults",
+          [
+            "cfg"
+          ],
+          [],
+          [
+            "socket_path",
+            "db_path",
+            "embed_model_path",
+            "embed_threads"
+          ],
+          [
+            "mg_config_strdup"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "023",
+      "path": "src/verify/verify.c",
+      "role": "证据核对",
+      "why": "哪些结果来自外部打分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "002": [
+          "直接调用",
+          "mg_score_fuse",
+          17,
+          249,
+          2
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          27,
+          1
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          27,
+          1
+        ],
+        "008": [
+          "接口实现",
+          "mg_verify_init",
+          25,
+          61,
+          6
+        ],
+        "013": [
+          "包含",
+          "include/graft/verify_internal.h",
+          1,
+          1,
+          1
+        ],
+        "014": [
+          "直接调用",
+          "mg_ce_try_enable",
+          226,
+          83,
+          4
+        ],
+        "022": [
+          "直接调用",
+          "mg_config_free",
+          112,
+          54,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        236,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_verify_strdup",
+          11,
+          25,
+          14,
+          0,
+          0
+        ],
+        [
+          "mg_verify_copy_config",
+          27,
+          59,
+          30,
+          0,
+          0
+        ],
+        [
+          "mg_verify_init",
+          61,
+          91,
+          26,
+          0,
+          0
+        ],
+        [
+          "mg_verify_shutdown",
+          93,
+          100,
+          8,
+          0,
+          0
+        ],
+        [
+          "mg_cmp_u32",
+          102,
+          106,
+          5,
+          0,
+          0
+        ],
+        [
+          "mg_tri_code",
+          108,
+          110,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_make_trigrams",
+          112,
+          160,
+          43,
+          0,
+          0
+        ],
+        [
+          "mg_text_trigram_jaccard",
+          162,
+          205,
+          40,
+          0,
+          0
+        ],
+        [
+          "mg_verify_score",
+          207,
+          288,
+          67,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_verify_strdup",
+          [
+            "s"
+          ],
+          [
+            "NULL",
+            "out"
+          ],
+          [],
+          [
+            "malloc"
+          ],
+          []
+        ],
+        [
+          "mg_verify_copy_config",
+          [
+            "src",
+            "dst"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_ERR_OOM",
+            "MG_OK"
+          ],
+          [
+            "socket_path",
+            "db_path",
+            "embed_model_path",
+            "cross_encoder_model_path"
+          ],
+          [
+            "mg_verify_strdup",
+            "mg_config_free"
+          ],
+          []
+        ],
+        [
+          "mg_verify_init",
+          [
+            "cfg",
+            "out"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_ERR_OOM",
+            "err"
+          ],
+          [
+            "ce_runtime_enabled"
+          ],
+          [
+            "calloc",
+            "mg_verify_copy_config",
+            "free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "024",
+      "path": "src/storage/schema.c",
+      "role": "存储布局",
+      "why": "候选标识如何与来源关系一起保存？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        166,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_storage_schema_sql",
+          3,
+          69,
+          67,
+          0,
+          0
+        ],
+        [
+          "mg_storage_migration_v2_sql",
+          77,
+          110,
+          30,
+          0,
+          0
+        ],
+        [
+          "mg_storage_migration_v3_sql",
+          112,
+          118,
+          7,
+          0,
+          0
+        ],
+        [
+          "mg_storage_schema_v4_sql",
+          128,
+          148,
+          21,
+          0,
+          0
+        ],
+        [
+          "mg_storage_schema_v5_sql",
+          159,
+          199,
+          41,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_storage_schema_sql",
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "mg_storage_migration_v2_sql",
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "mg_storage_migration_v3_sql",
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [
+        "从词项和相邻关系分别取得候选，注意数据库侧结果的持有期。",
+        "用同一资料的两个片段检索，保留片段身份，禁止仅按标题合并。"
+      ],
+      "id": "025",
+      "path": "src/storage/storage.c",
+      "role": "候选读取",
+      "why": "关键词与邻接结果各自从哪里取得？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_embedding_t",
+          15,
+          730,
+          12
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          105,
+          1
+        ],
+        "005": [
+          "接口实现",
+          "mg_storage_open",
+          44,
+          183,
+          42
+        ],
+        "019": [
+          "接口实现",
+          "mg_storage_sqlite",
+          10,
+          271,
+          2
+        ],
+        "020": [
+          "直接调用",
+          "mg_node_free",
+          18,
+          873,
+          1
+        ],
+        "024": [
+          "直接调用",
+          "mg_storage_migration_v2_sql",
+          77,
+          382,
+          5
+        ]
+      },
+      "loc": [
+        [
+          "F06",
+          1115,
+          1171,
+          "主读",
+          "筛选标题或正文词项检索通路。",
+          "不证明中文分词、同义改写与访问控制。",
+          53,
+          "D-05、R-04",
+          "",
+          [
+            "mg_storage_t",
+            "mg_node_score_t",
+            "mg_node_id_t"
+          ],
+          "storage_fts_search_unlocked (1115)、build_scoped_fts_query (1130)"
+        ]
+      ],
+      "lines": [
+        1763,
+        53,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "storage_mutex_init",
+          54,
+          66,
+          13,
+          0,
+          0
+        ],
+        [
+          "storage_mutex_destroy",
+          67,
+          69,
+          3,
+          0,
+          0
+        ],
+        [
+          "storage_mutex_lock",
+          70,
+          72,
+          3,
+          0,
+          0
+        ],
+        [
+          "storage_mutex_unlock",
+          73,
+          75,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_strdup",
+          86,
+          99,
+          14,
+          0,
+          0
+        ],
+        [
+          "now_ms",
+          101,
+          103,
+          3,
+          0,
+          0
+        ],
+        [
+          "exec_sql",
+          105,
+          113,
+          9,
+          0,
+          0
+        ],
+        [
+          "step_done",
+          115,
+          124,
+          10,
+          0,
+          0
+        ],
+        [
+          "prepare",
+          126,
+          128,
+          3,
+          0,
+          0
+        ],
+        [
+          "cosine_score",
+          130,
+          144,
+          15,
+          0,
+          0
+        ],
+        [
+          "push_topk",
+          146,
+          168,
+          23,
+          0,
+          0
+        ],
+        [
+          "create_vec_table",
+          170,
+          181,
+          12,
+          0,
+          0
+        ],
+        [
+          "mg_storage_close",
+          258,
+          269,
+          12,
+          0,
+          0
+        ],
+        [
+          "mg_storage_open",
+          183,
+          256,
+          57,
+          0,
+          0
+        ],
+        [
+          "mg_storage_sqlite",
+          271,
+          273,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_lock",
+          275,
+          279,
+          5,
+          0,
+          0
+        ],
+        [
+          "mg_storage_unlock",
+          281,
+          285,
+          5,
+          0,
+          0
+        ],
+        [
+          "apply_db_key",
+          287,
+          298,
+          12,
+          0,
+          0
+        ],
+        [
+          "mg_storage_backup_file",
+          305,
+          336,
+          29,
+          0,
+          0
+        ],
+        [
+          "has_table_column",
+          341,
+          362,
+          22,
+          0,
+          0
+        ],
+        [
+          "has_legacy_summary_column",
+          364,
+          366,
+          3,
+          0,
+          0
+        ],
+        [
+          "storage_prune_expired_unlocked",
+          416,
+          474,
+          53,
+          0,
+          0
+        ],
+        [
+          "link_sources",
+          478,
+          551,
+          70,
+          0,
+          0
+        ],
+        [
+          "storage_attach_sources_unlocked",
+          553,
+          581,
+          29,
+          0,
+          0
+        ],
+        [
+          "column_dup",
+          583,
+          586,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_source_links_free",
+          588,
+          602,
+          15,
+          0,
+          0
+        ],
+        [
+          "storage_source_links_unlocked",
+          604,
+          670,
+          67,
+          0,
+          0
+        ],
+        [
+          "storage_refresh_source_unlocked",
+          672,
+          725,
+          54,
+          0,
+          0
+        ],
+        [
+          "storage_get_node_unlocked",
+          846,
+          880,
+          35,
+          0,
+          0
+        ],
+        [
+          "storage_node_id_by_hash_unlocked",
+          882,
+          900,
+          19,
+          0,
+          0
+        ],
+        [
+          "storage_superseded_by_unlocked",
+          904,
+          923,
+          20,
+          0,
+          0
+        ],
+        [
+          "storage_touch_access_unlocked",
+          925,
+          940,
+          16,
+          0,
+          0
+        ],
+        [
+          "storage_upsert_keyword_unlocked",
+          942,
+          974,
+          33,
+          0,
+          0
+        ],
+        [
+          "storage_get_keyword_text_unlocked",
+          976,
+          995,
+          20,
+          0,
+          0
+        ],
+        [
+          "topk_scan",
+          997,
+          1039,
+          38,
+          0,
+          0
+        ],
+        [
+          "storage_vector_topk_unlocked",
+          1041,
+          1043,
+          3,
+          0,
+          0
+        ],
+        [
+          "storage_vector_topk_by_keyword_unlocked",
+          1045,
+          1050,
+          6,
+          0,
+          0
+        ],
+        [
+          "build_scoped_fts_query",
+          1068,
+          1113,
+          42,
+          0,
+          0
+        ],
+        [
+          "storage_fts_search_unlocked",
+          1115,
+          1169,
+          52,
+          52,
+          0
+        ],
+        [
+          "storage_neighbors_unlocked",
+          1171,
+          1237,
+          67,
+          1,
+          0
+        ],
+        [
+          "storage_record_sample_unlocked",
+          1239,
+          1255,
+          17,
+          0,
+          0
+        ],
+        [
+          "storage_distribution_percentiles_unlocked",
+          1257,
+          1294,
+          38,
+          0,
+          0
+        ],
+        [
+          "storage_get_embedding_unlocked",
+          1296,
+          1320,
+          25,
+          0,
+          0
+        ],
+        [
+          "storage_count_unlocked",
+          1322,
+          1344,
+          21,
+          0,
+          0
+        ],
+        [
+          "scalar_i64",
+          1346,
+          1364,
+          19,
+          0,
+          0
+        ],
+        [
+          "exec_count_changes",
+          1366,
+          1378,
+          13,
+          0,
+          0
+        ],
+        [
+          "storage_delete_node_unlocked",
+          1481,
+          1520,
+          30,
+          0,
+          0
+        ],
+        [
+          "attached_has_table",
+          1525,
+          1538,
+          14,
+          0,
+          0
+        ],
+        [
+          "sync_provenance",
+          1547,
+          1590,
+          41,
+          0,
+          0
+        ],
+        [
+          "storage_merge_from_unlocked",
+          1592,
+          1757,
+          111,
+          0,
+          0
+        ],
+        [
+          "storage_pull_remote_file_unlocked",
+          1759,
+          1844,
+          73,
+          0,
+          0
+        ],
+        [
+          "storage_mark_local_pushed_unlocked",
+          1846,
+          1852,
+          7,
+          0,
+          0
+        ],
+        [
+          "storage_push_to_remote_file_unlocked",
+          1854,
+          1959,
+          77,
+          0,
+          0
+        ],
+        [
+          "storage_node_keywords_unlocked",
+          1961,
+          1990,
+          27,
+          0,
+          0
+        ],
+        [
+          "mg_storage_prune_expired",
+          2009,
+          2011,
+          3,
+          0,
+          0
+        ],
+        [
+          "storage_apply_schema_unlocked",
+          368,
+          414,
+          45,
+          0,
+          0
+        ],
+        [
+          "storage_insert_node_with_edges_unlocked",
+          727,
+          844,
+          105,
+          0,
+          0
+        ],
+        [
+          "mg_storage_apply_schema",
+          2005,
+          2007,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_insert_node_with_edges",
+          2013,
+          2023,
+          11,
+          0,
+          0
+        ],
+        [
+          "mg_storage_insert_node_with_sources",
+          2025,
+          2037,
+          13,
+          0,
+          0
+        ],
+        [
+          "mg_storage_attach_sources",
+          2039,
+          2042,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_storage_source_links",
+          2044,
+          2048,
+          5,
+          0,
+          0
+        ],
+        [
+          "mg_storage_refresh_source",
+          2050,
+          2056,
+          7,
+          0,
+          0
+        ],
+        [
+          "mg_storage_get_node",
+          2058,
+          2060,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_node_id_by_hash",
+          2062,
+          2064,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_superseded_by",
+          2066,
+          2068,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_touch_access",
+          2070,
+          2072,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_upsert_keyword",
+          2074,
+          2076,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_get_keyword_text",
+          2078,
+          2080,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_vector_topk",
+          2082,
+          2084,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_vector_topk_by_keyword",
+          2086,
+          2088,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_fts_search",
+          2090,
+          2092,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_neighbors",
+          2094,
+          2096,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_record_sample",
+          2098,
+          2100,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_distribution_percentiles",
+          2102,
+          2104,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_get_embedding",
+          2106,
+          2108,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_count",
+          2110,
+          2112,
+          3,
+          0,
+          0
+        ],
+        [
+          "storage_consolidate_unlocked",
+          1380,
+          1479,
+          83,
+          0,
+          0
+        ],
+        [
+          "mg_storage_consolidate",
+          2114,
+          2116,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_delete_node",
+          2118,
+          2120,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_merge_from",
+          2122,
+          2125,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_storage_pull_remote_file",
+          2127,
+          2130,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_storage_mark_local_pushed",
+          2132,
+          2134,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_storage_push_to_remote_file",
+          2136,
+          2139,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_storage_node_keywords",
+          2141,
+          2146,
+          6,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "storage_fts_search_unlocked",
+          [
+            "s",
+            "query_text",
+            "k",
+            "match_title",
+            "match_body",
+            "out"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_OK",
+            "MG_ERR_STORAGE"
+          ],
+          [
+            "rowid",
+            "expires_at",
+            "score"
+          ],
+          [
+            "free"
+          ],
+          []
+        ],
+        [
+          "storage_neighbors_unlocked",
+          [
+            "s",
+            "src",
+            "kind_filter",
+            "kw_filter",
+            "n_kw",
+            "out"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_ERR_STORAGE"
+          ],
+          [
+            "id",
+            "src",
+            "kind",
+            "expires_at"
+          ],
+          [],
+          []
+        ]
+      ],
+      "symbols": [
+        "mg_storage",
+        "mg_storage_mutex_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "STORAGE_LOCKED"
+      ],
+      "prot": [
+        "sqlite3_vec_init",
+        "mg_storage_schema_sql",
+        "mg_storage_migration_v2_sql",
+        "mg_storage_migration_v3_sql",
+        "mg_storage_schema_v4_sql",
+        "mg_storage_schema_v5_sql"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          17,
+          19
+        ],
+        [
+          37,
+          52
+        ]
+      ],
+      "branches": 2,
+      "context": [
+        "sqlite3.h",
+        "stdio.h",
+        "stdlib.h",
+        "pthread.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "先合并重复标识再融合名次。窗口重排可以改变局部次序，但不证明语义更好。",
+        "手算两张含重复项的次序表，在外部打分失败时核身份、排序和降级结果。"
+      ],
+      "id": "026",
+      "path": "src/retrieve/retrieve.c",
+      "role": "候选汇合和名次融合",
+      "why": "相同候选来自多路时去重与融合先做哪一步？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "直接调用",
+          "mg_node_state_name",
+          35,
+          289,
+          8
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          84,
+          2
+        ],
+        "004": [
+          "包含",
+          "include/graft/config.h",
+          1,
+          20,
+          1
+        ],
+        "005": [
+          "类型",
+          "mg_storage_t",
+          7,
+          84,
+          2
+        ],
+        "006": [
+          "包含",
+          "include/graft/embed.h",
+          1,
+          19,
+          1
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_retrieve",
+          25,
+          341,
+          2
+        ],
+        "008": [
+          "包含",
+          "include/graft/verify.h",
+          1,
+          24,
+          1
+        ],
+        "009": [
+          "接口实现",
+          "mg_retrieve_hex_encode",
+          10,
+          51,
+          6
+        ],
+        "010": [
+          "类型",
+          "mg_rerank_ctx_t",
+          14,
+          182,
+          4
+        ],
+        "018": [
+          "业务对照",
+          "F03→F02 重排窗口要消费可用的外部评分",
+          74,
+          179,
+          3
+        ],
+        "020": [
+          "直接调用",
+          "mg_node_free",
+          18,
+          228,
+          2
+        ],
+        "021": [
+          "直接调用",
+          "mg_embed_text",
+          332,
+          356,
+          1
+        ],
+        "023": [
+          "直接调用",
+          "mg_text_trigram_jaccard",
+          162,
+          210,
+          1
+        ],
+        "025": [
+          "业务对照",
+          "F06→F01 候选身份与词项边界先于名次融合",
+          1115,
+          98,
+          8
+        ]
+      },
+      "loc": [
+        [
+          "F01",
+          98,
+          177,
+          "主读",
+          "合并相同标识，融合向量与两路词项名次，再按融合结果排序。",
+          "输入榜单可靠性和语义相关性未由融合实验验证。",
+          63,
+          "R-04",
+          "",
+          [
+            "mg_cand_t",
+            "mg_node_id_t",
+            "mg_node_score_t",
+            "mg_embedding_t"
+          ],
+          "find_or_add_cand (98)、apply_rrf (109)、mg_retrieve_run_rrf (129)、mg_storage_fts_search (160)、qsort (175)"
+        ],
+        [
+          "F02",
+          179,
+          248,
+          "主读",
+          "选择窗口重排，窗口外保留原名次。",
+          "候选漏召回时重排无从补救。",
+          48,
+          "R-07",
+          "R-08、R-12",
+          [
+            "mg_rerank_ctx_t",
+            "mg_rerank_input_t",
+            "mg_rerank_output_t"
+          ],
+          "mg_rerank_enabled (182)、rerank_top_k (179)、mg_rerank_batch (231)、qsort (243)"
+        ]
+      ],
+      "lines": [
+        232,
+        111,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "hex_nibble",
+          44,
+          49,
+          6,
+          0,
+          0
+        ],
+        [
+          "mg_retrieve_hex_encode",
+          51,
+          59,
+          9,
+          0,
+          0
+        ],
+        [
+          "mg_retrieve_hex_decode",
+          61,
+          72,
+          12,
+          0,
+          0
+        ],
+        [
+          "mg_retrieve_node_str_dup",
+          76,
+          80,
+          3,
+          0,
+          0
+        ],
+        [
+          "mg_retrieve_node_keywords",
+          84,
+          94,
+          8,
+          0,
+          0
+        ],
+        [
+          "find_or_add_cand",
+          98,
+          107,
+          10,
+          10,
+          0
+        ],
+        [
+          "apply_rrf",
+          109,
+          117,
+          9,
+          9,
+          0
+        ],
+        [
+          "cmp_cand_rrf_desc",
+          119,
+          125,
+          7,
+          7,
+          0
+        ],
+        [
+          "mg_retrieve_run_rrf",
+          129,
+          337,
+          150,
+          85,
+          0
+        ],
+        [
+          "mg_op_retrieve",
+          341,
+          362,
+          18,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "find_or_add_cand",
+          [
+            "cands",
+            "n",
+            "id"
+          ],
+          [
+            "i",
+            "-1"
+          ],
+          [
+            "rrf"
+          ],
+          [],
+          []
+        ],
+        [
+          "apply_rrf",
+          [
+            "cands",
+            "n",
+            "list",
+            "list_n",
+            "k_const",
+            "weight"
+          ],
+          [],
+          [
+            "rrf"
+          ],
+          [],
+          []
+        ],
+        [
+          "cmp_cand_rrf_desc",
+          [
+            "a",
+            "b"
+          ],
+          [
+            "-1",
+            "1",
+            "0"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "mg_retrieve_run_rrf",
+          [
+            "ctx",
+            "text",
+            "q",
+            "top_k",
+            "w"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_OK"
+          ],
+          [
+            "id",
+            "candidate_text",
+            "s_vec",
+            "s_lex"
+          ],
+          [
+            "malloc",
+            "mg_node_free",
+            "free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "mg_cand_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "MG_RETRIEVE_PER_LIST_K",
+        "MG_RETRIEVE_MAX_CAND",
+        "MG_RETRIEVE_MAX_TOP_K",
+        "MG_RETRIEVE_MAX_KW_PER",
+        "MG_RETRIEVE_MAX_DISTINCT_KW"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "从表征相似度构造关系边，同时考虑与已有邻居的重复。",
+        "给出两条高度相似的邻边和一条新证据边，比较选择条件，保留语义待验。"
+      ],
+      "id": "027",
+      "path": "src/insert/edges.c",
+      "role": "相似边与冗余",
+      "why": "相关性和新增信息如何影响选边？",
+      "mode": "按需对照",
+      "selected": true,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_node_id_t",
+          12,
+          9,
+          6
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          18,
+          1
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          47,
+          2
+        ],
+        "005": [
+          "类型",
+          "mg_storage_t",
+          7,
+          46,
+          2
+        ],
+        "006": [
+          "包含",
+          "include/graft/embed.h",
+          1,
+          2,
+          1
+        ],
+        "021": [
+          "直接调用",
+          "mg_cosine",
+          341,
+          37,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_vector_topk_by_keyword",
+          2086,
+          82,
+          5
+        ]
+      },
+      "loc": [
+        [
+          "F07",
+          34,
+          196,
+          "按需对照",
+          "建关键词与相似边，选边时权衡相关性和冗余。",
+          "相似边不代表带事实来源和方向的领域关系。",
+          143,
+          "",
+          "K-01、K-02",
+          [
+            "semantic_candidate_t",
+            "mg_embedding_t",
+            "mg_node_id_t"
+          ],
+          "max_redundancy (34)、mg_insert_build_edges_from_embedding (45)、MG_EDGE_KEYWORD (97)、MG_EDGE_SEMANTIC (192)、append_edge (101)"
+        ]
+      ],
+      "lines": [
+        184,
+        0,
+        143,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "ids_equal",
+          14,
+          16,
+          3,
+          0,
+          0
+        ],
+        [
+          "append_edge",
+          18,
+          32,
+          14,
+          0,
+          0
+        ],
+        [
+          "max_redundancy",
+          34,
+          43,
+          10,
+          10,
+          0
+        ],
+        [
+          "mg_insert_build_edges_from_embedding",
+          45,
+          222,
+          157,
+          133,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "max_redundancy",
+          [
+            "selected",
+            "n_selected",
+            "emb"
+          ],
+          [
+            "max"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "mg_insert_build_edges_from_embedding",
+          [
+            "s",
+            "cfg",
+            "src",
+            "q",
+            "kw_ids",
+            "n_kw"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_ERR_OOM",
+            "err"
+          ],
+          [
+            "kind",
+            "keyword_id",
+            "weight",
+            "score"
+          ],
+          [
+            "calloc",
+            "free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "semantic_candidate_t"
+      ],
+      "structs": 1,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "从种子向邻居展开时维护路径和深度。图中连通不代表事实支持。",
+        "构造带回路的小图，检查边界深度与终止，单独核路径上每条关系。"
+      ],
+      "id": "028",
+      "path": "src/explore/explore.c",
+      "role": "图路径扩展",
+      "why": "深度、重复访问和路径条件如何停止扩展？",
+      "mode": "按需对照",
+      "selected": true,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "直接调用",
+          "mg_node_state_name",
+          35,
+          505,
+          10
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          136,
+          2
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          232,
+          2
+        ],
+        "005": [
+          "类型",
+          "mg_storage_t",
+          7,
+          136,
+          2
+        ],
+        "006": [
+          "包含",
+          "include/graft/embed.h",
+          1,
+          34,
+          1
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_explore",
+          26,
+          227,
+          3
+        ],
+        "020": [
+          "直接调用",
+          "mg_node_free",
+          18,
+          514,
+          1
+        ],
+        "021": [
+          "直接调用",
+          "mg_embed_text",
+          332,
+          280,
+          5
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_get_embedding",
+          2106,
+          153,
+          7
+        ],
+        "027": [
+          "业务对照",
+          "F07→F08 理解相似边的来历，再研究可选路径",
+          34,
+          227,
+          1
+        ]
+      },
+      "loc": [
+        [
+          "F08",
+          227,
+          371,
+          "按需对照",
+          "从种子扩展近邻，显式限制深度并检查当前路径是否成环。",
+          "仅作为路径检索原理对照，未证图谱问答、本体或多跳事实支持。",
+          116,
+          "",
+          "K-02、R-03",
+          [
+            "mg_ctx_t",
+            "mg_storage_t",
+            "mg_config_t"
+          ],
+          "mg_op_explore (227)、explore_depth_penalty (305)、mg_storage_neighbors (350)、in_path (364)"
+        ]
+      ],
+      "lines": [
+        368,
+        0,
+        116,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "hex_encode",
+          94,
+          101,
+          8,
+          0,
+          0
+        ],
+        [
+          "read_optional_int",
+          103,
+          107,
+          5,
+          0,
+          0
+        ],
+        [
+          "clamp_float",
+          109,
+          114,
+          6,
+          0,
+          0
+        ],
+        [
+          "explore_semantic_score",
+          116,
+          119,
+          4,
+          0,
+          0
+        ],
+        [
+          "explore_edge_score",
+          121,
+          123,
+          3,
+          0,
+          0
+        ],
+        [
+          "explore_redundancy_score",
+          125,
+          127,
+          3,
+          0,
+          0
+        ],
+        [
+          "explore_depth_penalty",
+          129,
+          132,
+          4,
+          0,
+          0
+        ],
+        [
+          "cache_lookup",
+          136,
+          162,
+          26,
+          0,
+          0
+        ],
+        [
+          "visited_upsert",
+          166,
+          182,
+          17,
+          0,
+          0
+        ],
+        [
+          "cmp_visited_desc",
+          184,
+          190,
+          7,
+          0,
+          0
+        ],
+        [
+          "edge_add_unique",
+          192,
+          204,
+          13,
+          0,
+          0
+        ],
+        [
+          "seed_matches_kw_filter",
+          207,
+          223,
+          17,
+          0,
+          0
+        ],
+        [
+          "mg_op_explore",
+          227,
+          547,
+          255,
+          116,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_op_explore",
+          [
+            "ctx",
+            "args",
+            "result"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "e",
+            "MG_ERR_OOM"
+          ],
+          [
+            "e",
+            "n",
+            "cap",
+            "path_len"
+          ],
+          [
+            "mpack_node_cstr_alloc",
+            "free",
+            "calloc"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "mg_beam_t",
+        "mg_emb_entry_t",
+        "mg_emb_cache_t",
+        "mg_visited_t",
+        "mg_trav_edge_t"
+      ],
+      "structs": 5,
+      "macro": [
+        "MG_EXPLORE_MAX_DEPTH",
+        "MG_EXPLORE_MAX_BEAM",
+        "MG_EXPLORE_MAX_KW_FILTER",
+        "MG_EXPLORE_MAX_SEEDS",
+        "MG_EXPLORE_MAX_NEIGHBORS",
+        "MG_EXPLORE_MAX_VISITED",
+        "MG_EXPLORE_MAX_EDGES",
+        "MG_EXPLORE_MAX_CANDIDATES",
+        "MG_EXPLORE_EMBED_CACHE",
+        "MG_EXPLORE_PATH_CAP",
+        "MG_EXPLORE_DEFAULT_TARGET",
+        "MG_EXPLORE_LOG_EPS"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "029",
+      "path": "src/common/source.c",
+      "role": "来源身份",
+      "why": "同一条材料重复进入后凭什么识别？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "015": [
+          "接口实现",
+          "mg_source_normalize_remote",
+          57,
+          239,
+          9
+        ]
+      },
+      "loc": [],
+      "lines": [
+        386,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "set_err",
+          25,
+          29,
+          5,
+          0,
+          0
+        ],
+        [
+          "dup_str",
+          31,
+          38,
+          8,
+          0,
+          0
+        ],
+        [
+          "to_slashes",
+          40,
+          46,
+          7,
+          0,
+          0
+        ],
+        [
+          "is_absolute",
+          48,
+          55,
+          3,
+          0,
+          0
+        ],
+        [
+          "path_abs",
+          60,
+          79,
+          12,
+          0,
+          0
+        ],
+        [
+          "path_kind",
+          82,
+          88,
+          7,
+          0,
+          0
+        ],
+        [
+          "parent_dir",
+          91,
+          100,
+          10,
+          0,
+          0
+        ],
+        [
+          "join_path",
+          102,
+          106,
+          5,
+          0,
+          0
+        ],
+        [
+          "prefix_eq",
+          108,
+          118,
+          3,
+          0,
+          0
+        ],
+        [
+          "rel_offset",
+          121,
+          127,
+          7,
+          0,
+          0
+        ],
+        [
+          "find_git_root",
+          130,
+          143,
+          14,
+          0,
+          0
+        ],
+        [
+          "trim",
+          145,
+          151,
+          7,
+          0,
+          0
+        ],
+        [
+          "read_first_line",
+          154,
+          168,
+          15,
+          0,
+          0
+        ],
+        [
+          "git_config_path",
+          172,
+          200,
+          29,
+          0,
+          0
+        ],
+        [
+          "read_git_origin",
+          203,
+          237,
+          34,
+          0,
+          0
+        ],
+        [
+          "mg_source_normalize_remote",
+          239,
+          301,
+          59,
+          0,
+          0
+        ],
+        [
+          "project_id",
+          303,
+          312,
+          10,
+          0,
+          0
+        ],
+        [
+          "mg_source_resolve_project",
+          314,
+          324,
+          11,
+          0,
+          0
+        ],
+        [
+          "mg_source_hash_file",
+          326,
+          353,
+          28,
+          0,
+          0
+        ],
+        [
+          "mg_source_kind_valid",
+          355,
+          358,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_source_spec_free",
+          360,
+          366,
+          7,
+          0,
+          0
+        ],
+        [
+          "parse_file",
+          368,
+          424,
+          56,
+          0,
+          0
+        ],
+        [
+          "mg_source_parse",
+          426,
+          471,
+          45,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "set_err",
+          [
+            "err",
+            "cap",
+            "fmt",
+            "arg"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "dup_str",
+          [
+            "s"
+          ],
+          [
+            "out"
+          ],
+          [],
+          [
+            "malloc"
+          ],
+          []
+        ],
+        [
+          "to_slashes",
+          [
+            "p"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "mg_getcwd",
+        "MG_SRC_PATH_MAX"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          14,
+          17
+        ],
+        [
+          49,
+          52
+        ],
+        [
+          62,
+          68
+        ],
+        [
+          109,
+          115
+        ]
+      ],
+      "branches": 4,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "030",
+      "path": "src/storage/sources_op.c",
+      "role": "来源管理",
+      "why": "撤销来源后如何检查残留命中？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_node_id_t",
+          12,
+          164,
+          3
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          81,
+          2
+        ],
+        "005": [
+          "类型",
+          "mg_source_t",
+          29,
+          58,
+          3
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_sources_free",
+          49,
+          67,
+          7
+        ],
+        "009": [
+          "包含",
+          "src/retrieve/internal.h",
+          1,
+          25,
+          1
+        ],
+        "015": [
+          "类型",
+          "mg_source_spec_t",
+          32,
+          107,
+          3
+        ],
+        "020": [
+          "直接调用",
+          "mg_node_free",
+          18,
+          201,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_source_links",
+          2044,
+          168,
+          6
+        ],
+        "026": [
+          "直接调用",
+          "mg_retrieve_node_str_dup",
+          76,
+          44,
+          5
+        ],
+        "029": [
+          "直接调用",
+          "mg_source_kind_valid",
+          355,
+          88,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        269,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "now_unix_ms",
+          34,
+          36,
+          3,
+          0,
+          0
+        ],
+        [
+          "opt_str",
+          39,
+          46,
+          8,
+          0,
+          0
+        ],
+        [
+          "fingerprint_valid",
+          48,
+          56,
+          9,
+          0,
+          0
+        ],
+        [
+          "free_source",
+          58,
+          65,
+          8,
+          0,
+          0
+        ],
+        [
+          "mg_op_sources_free",
+          67,
+          72,
+          6,
+          0,
+          0
+        ],
+        [
+          "dup_cstr",
+          74,
+          79,
+          6,
+          0,
+          0
+        ],
+        [
+          "parse_source_map",
+          81,
+          104,
+          24,
+          0,
+          0
+        ],
+        [
+          "parse_source_string",
+          106,
+          120,
+          15,
+          0,
+          0
+        ],
+        [
+          "mg_op_parse_sources",
+          122,
+          157,
+          36,
+          0,
+          0
+        ],
+        [
+          "write_opt_cstr",
+          159,
+          162,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_op_write_node_sources",
+          164,
+          184,
+          21,
+          0,
+          0
+        ],
+        [
+          "opt_node_id",
+          187,
+          196,
+          10,
+          0,
+          0
+        ],
+        [
+          "node_exists",
+          198,
+          203,
+          6,
+          0,
+          0
+        ],
+        [
+          "same_source",
+          205,
+          208,
+          4,
+          0,
+          0
+        ],
+        [
+          "mg_op_sources_list",
+          210,
+          278,
+          67,
+          0,
+          0
+        ],
+        [
+          "mg_op_sources_refresh",
+          280,
+          324,
+          42,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "now_unix_ms",
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "opt_str",
+          [
+            "map",
+            "key",
+            "out"
+          ],
+          [
+            "0",
+            "-1"
+          ],
+          [],
+          [
+            "mg_retrieve_node_str_dup"
+          ],
+          []
+        ],
+        [
+          "fingerprint_valid",
+          [
+            "fp"
+          ],
+          [
+            "0",
+            "1"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "MG_OP_MAX_SOURCES"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "031",
+      "path": "src/common/error.c",
+      "role": "检索错误表达",
+      "why": "调用方如何区分空命中和检索失败？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "003": [
+          "接口实现",
+          "mg_strerror",
+          18,
+          3,
+          3
+        ]
+      },
+      "loc": [],
+      "lines": [
+        16,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_strerror",
+          3,
+          18,
+          16,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_strerror",
+          [
+            "e"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "032",
+      "path": "src/retrieve/delete.c",
+      "role": "移除资料",
+      "why": "移除后的可见性如何验证？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_node_id_t",
+          12,
+          37,
+          3
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          28,
+          2
+        ],
+        "005": [
+          "包含",
+          "include/graft/storage.h",
+          1,
+          22,
+          1
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_delete",
+          30,
+          28,
+          2
+        ],
+        "009": [
+          "包含",
+          "src/retrieve/internal.h",
+          1,
+          21,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_delete_node",
+          2118,
+          41,
+          1
+        ],
+        "026": [
+          "直接调用",
+          "mg_retrieve_hex_decode",
+          61,
+          38,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        22,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_op_delete",
+          28,
+          55,
+          22,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_op_delete",
+          [
+            "ctx",
+            "args",
+            "result"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "e",
+            "MG_OK"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "033",
+      "path": "src/retrieve/get.c",
+      "role": "按标识取回",
+      "why": "标识不存在和内容为空如何区分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_node_id_t",
+          12,
+          38,
+          5
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          29,
+          2
+        ],
+        "005": [
+          "包含",
+          "include/graft/storage.h",
+          1,
+          20,
+          1
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_get",
+          27,
+          29,
+          2
+        ],
+        "009": [
+          "包含",
+          "src/retrieve/internal.h",
+          1,
+          19,
+          1
+        ],
+        "020": [
+          "直接调用",
+          "mg_node_free",
+          18,
+          105,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_get_node",
+          2058,
+          43,
+          3
+        ],
+        "026": [
+          "直接调用",
+          "mg_retrieve_hex_decode",
+          61,
+          39,
+          3
+        ],
+        "030": [
+          "直接调用",
+          "mg_op_write_node_sources",
+          164,
+          101,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        57,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_op_get",
+          29,
+          107,
+          57,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_op_get",
+          [
+            "ctx",
+            "args",
+            "result"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "e",
+            "MG_OK"
+          ],
+          [],
+          [
+            "free",
+            "mg_node_free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "MG_GET_MAX_KW"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "034",
+      "path": "src/insert/classify.c",
+      "role": "写入分类",
+      "why": "分类输出影响哪些存储字段？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "mg_keyword_id_t",
+          14,
+          8,
+          4
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          13,
+          1
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_classify",
+          22,
+          90,
+          3
+        ],
+        "021": [
+          "直接调用",
+          "mg_embed_text",
+          332,
+          102,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_vector_topk",
+          2082,
+          110,
+          3
+        ]
+      },
+      "loc": [],
+      "lines": [
+        146,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "copy_title",
+          13,
+          37,
+          21,
+          0,
+          0
+        ],
+        [
+          "find_keyword",
+          39,
+          46,
+          8,
+          0,
+          0
+        ],
+        [
+          "add_keyword_count",
+          48,
+          70,
+          21,
+          0,
+          0
+        ],
+        [
+          "cmp_keyword_count_desc",
+          72,
+          88,
+          17,
+          0,
+          0
+        ],
+        [
+          "mg_op_classify",
+          90,
+          183,
+          79,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "copy_title",
+          [
+            "args",
+            "out"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_ERR_OOM",
+            "MG_OK"
+          ],
+          [],
+          [
+            "malloc"
+          ],
+          []
+        ],
+        [
+          "find_keyword",
+          [
+            "items",
+            "count",
+            "id"
+          ],
+          [
+            "-1"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "add_keyword_count",
+          [
+            "items",
+            "count",
+            "cap",
+            "id"
+          ],
+          [
+            "MG_OK",
+            "MG_ERR_OOM"
+          ],
+          [
+            "count",
+            "id",
+            "text"
+          ],
+          [
+            "realloc"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "keyword_count_t"
+      ],
+      "structs": 1,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "035",
+      "path": "src/retrieve/view.c",
+      "role": "检索结果呈现",
+      "why": "最终显示的顺序怎样回溯到候选？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "宏",
+          "MG_EMBEDDING_DIM",
+          8,
+          51,
+          3
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          97,
+          2
+        ],
+        "005": [
+          "包含",
+          "include/graft/storage.h",
+          1,
+          30,
+          1
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_view",
+          31,
+          273,
+          3
+        ],
+        "009": [
+          "包含",
+          "src/retrieve/internal.h",
+          1,
+          33,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_lock",
+          275,
+          280,
+          2
+        ],
+        "026": [
+          "直接调用",
+          "mg_retrieve_hex_encode",
+          51,
+          198,
+          3
+        ]
+      },
+      "loc": [],
+      "lines": [
+        201,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "build_proj_matrix",
+          51,
+          62,
+          11,
+          0,
+          0
+        ],
+        [
+          "project",
+          64,
+          72,
+          9,
+          0,
+          0
+        ],
+        [
+          "state_to_string",
+          74,
+          82,
+          9,
+          0,
+          0
+        ],
+        [
+          "edge_kind_to_string",
+          84,
+          92,
+          9,
+          0,
+          0
+        ],
+        [
+          "view_dump",
+          97,
+          271,
+          154,
+          0,
+          0
+        ],
+        [
+          "mg_op_view",
+          273,
+          284,
+          9,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "build_proj_matrix",
+          [
+            "R"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "project",
+          [
+            "R",
+            "embedding",
+            "xyz"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "state_to_string",
+          [
+            "s"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [
+        "mg_storage"
+      ],
+      "structs": 1,
+      "macro": [],
+      "prot": [
+        "mg_retrieve_hex_encode"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "sqlite3.h",
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "036",
+      "path": "src/common/workers.c",
+      "role": "并行工作单元",
+      "why": "部分任务失败时何时收齐可用结果？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "016": [
+          "接口实现",
+          "mg_workers_new",
+          29,
+          25,
+          8
+        ]
+      },
+      "loc": [],
+      "lines": [
+        84,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "mg_workers_new",
+          25,
+          31,
+          7,
+          0,
+          0
+        ],
+        [
+          "mg_workers_free",
+          33,
+          39,
+          7,
+          0,
+          0
+        ],
+        [
+          "mg_workers_enter",
+          41,
+          57,
+          17,
+          0,
+          0
+        ],
+        [
+          "mg_workers_leave",
+          59,
+          69,
+          11,
+          0,
+          0
+        ],
+        [
+          "mg_workers_active",
+          71,
+          76,
+          6,
+          0,
+          0
+        ],
+        [
+          "wake_sock",
+          85,
+          93,
+          4,
+          0,
+          0
+        ],
+        [
+          "add_ms",
+          95,
+          102,
+          8,
+          0,
+          0
+        ],
+        [
+          "mg_workers_drain",
+          104,
+          130,
+          24,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "mg_workers_new",
+          [],
+          [
+            "NULL",
+            "g"
+          ],
+          [],
+          [
+            "calloc",
+            "pthread_mutex_init",
+            "pthread_cond_init"
+          ],
+          []
+        ],
+        [
+          "mg_workers_free",
+          [
+            "g"
+          ],
+          [],
+          [],
+          [
+            "pthread_cond_destroy",
+            "pthread_mutex_destroy",
+            "free"
+          ],
+          []
+        ],
+        [
+          "mg_workers_enter",
+          [
+            "g",
+            "fd"
+          ],
+          [
+            "rc"
+          ],
+          [
+            "fds",
+            "cap",
+            "n"
+          ],
+          [
+            "pthread_mutex_lock",
+            "realloc",
+            "pthread_mutex_unlock"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "mg_workers"
+      ],
+      "structs": 1,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          9,
+          12
+        ],
+        [
+          87,
+          90
+        ]
+      ],
+      "branches": 2,
+      "context": [
+        "pthread.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "037",
+      "path": "src/retrieve/query.c",
+      "role": "查询入口",
+      "why": "请求约束是否传给所有召回通路？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "直接调用",
+          "mg_node_state_name",
+          35,
+          118,
+          9
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          178,
+          2
+        ],
+        "004": [
+          "包含",
+          "include/graft/config.h",
+          1,
+          38,
+          1
+        ],
+        "005": [
+          "包含",
+          "include/graft/storage.h",
+          1,
+          35,
+          1
+        ],
+        "006": [
+          "包含",
+          "include/graft/embed.h",
+          1,
+          36,
+          1
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_query",
+          24,
+          178,
+          2
+        ],
+        "008": [
+          "类型",
+          "mg_hit_t",
+          10,
+          49,
+          4
+        ],
+        "009": [
+          "包含",
+          "src/retrieve/internal.h",
+          1,
+          34,
+          1
+        ],
+        "020": [
+          "直接调用",
+          "mg_node_free",
+          18,
+          266,
+          7
+        ],
+        "021": [
+          "直接调用",
+          "mg_embed_text",
+          332,
+          208,
+          1
+        ],
+        "023": [
+          "直接调用",
+          "mg_text_trigram_jaccard",
+          162,
+          275,
+          2
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_vector_topk",
+          2082,
+          213,
+          4
+        ],
+        "026": [
+          "直接调用",
+          "mg_retrieve_hex_encode",
+          51,
+          114,
+          4
+        ]
+      },
+      "loc": [],
+      "lines": [
+        239,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "hit_label",
+          49,
+          55,
+          7,
+          0,
+          0
+        ],
+        [
+          "write_signals_map",
+          57,
+          67,
+          11,
+          0,
+          0
+        ],
+        [
+          "explain_free",
+          84,
+          87,
+          4,
+          0,
+          0
+        ],
+        [
+          "explain_add",
+          89,
+          103,
+          15,
+          0,
+          0
+        ],
+        [
+          "write_candidates",
+          107,
+          126,
+          20,
+          0,
+          0
+        ],
+        [
+          "write_miss",
+          128,
+          159,
+          23,
+          0,
+          0
+        ],
+        [
+          "query_verification_rank",
+          161,
+          176,
+          14,
+          0,
+          0
+        ],
+        [
+          "mg_op_query",
+          178,
+          360,
+          145,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "hit_label",
+          [
+            "h"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "write_signals_map",
+          [
+            "w",
+            "sig"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "explain_free",
+          [
+            "x"
+          ],
+          [],
+          [
+            "n"
+          ],
+          [
+            "free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "query_candidate_t",
+        "query_explain_t"
+      ],
+      "structs": 2,
+      "macro": [
+        "MG_QUERY_VEC_SANITY_FLOOR",
+        "MG_QUERY_SAMPLE_KIND"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "038",
+      "path": "src/insert/insert.c",
+      "role": "资料写入",
+      "why": "部分写入失败时怎样识别不完整记录？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "候选、存储与重排",
+      "group": null,
+      "deps": {
+        "001": [
+          "直接调用",
+          "mg_node_state_name",
+          35,
+          246,
+          12
+        ],
+        "003": [
+          "类型",
+          "mg_err_t",
+          4,
+          9,
+          1
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          11,
+          1
+        ],
+        "005": [
+          "类型",
+          "mg_storage_t",
+          7,
+          10,
+          2
+        ],
+        "007": [
+          "接口实现",
+          "mg_op_insert",
+          23,
+          324,
+          3
+        ],
+        "020": [
+          "直接调用",
+          "mg_blake3",
+          30,
+          173,
+          4
+        ],
+        "021": [
+          "直接调用",
+          "mg_embed_text",
+          332,
+          455,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "mg_storage_vector_topk",
+          2082,
+          205,
+          10
+        ],
+        "027": [
+          "直接调用",
+          "mg_insert_build_edges_from_embedding",
+          45,
+          475,
+          1
+        ],
+        "030": [
+          "直接调用",
+          "mg_op_parse_sources",
+          122,
+          404,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        440,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "copy_msgpack_string",
+          22,
+          47,
+          22,
+          0,
+          0
+        ],
+        [
+          "cmp_cstr_ptr",
+          49,
+          53,
+          5,
+          0,
+          0
+        ],
+        [
+          "mg_insert_keyword_valid",
+          59,
+          61,
+          3,
+          0,
+          0
+        ],
+        [
+          "parse_keywords",
+          63,
+          116,
+          48,
+          0,
+          0
+        ],
+        [
+          "free_keywords",
+          118,
+          126,
+          9,
+          0,
+          0
+        ],
+        [
+          "build_content_hash",
+          131,
+          176,
+          40,
+          0,
+          0
+        ],
+        [
+          "now_unix_ms",
+          178,
+          180,
+          3,
+          0,
+          0
+        ],
+        [
+          "write_id_hex",
+          182,
+          189,
+          8,
+          0,
+          0
+        ],
+        [
+          "find_similar",
+          198,
+          212,
+          15,
+          0,
+          0
+        ],
+        [
+          "write_insert_result",
+          214,
+          284,
+          67,
+          0,
+          0
+        ],
+        [
+          "settle_duplicate",
+          291,
+          322,
+          32,
+          0,
+          0
+        ],
+        [
+          "mg_op_insert",
+          324,
+          535,
+          188,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "copy_msgpack_string",
+          [
+            "map",
+            "key",
+            "out"
+          ],
+          [
+            "MG_ERR_INVALID_ARG",
+            "MG_ERR_OOM",
+            "MG_OK"
+          ],
+          [],
+          [
+            "malloc",
+            "free"
+          ],
+          []
+        ],
+        [
+          "cmp_cstr_ptr",
+          [
+            "a",
+            "b"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "mg_insert_keyword_valid",
+          [
+            "kw",
+            "len"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "MG_INSERT_SIMILAR_CAP"
+      ],
+      "prot": [
+        "mg_insert_build_edges_from_embedding"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "测试按不同信号可用性设置输入，断言是对设计意图的说明。",
+        "独立手算一个缺分样本，再比对断言是否遗漏全缺失分支。"
+      ],
+      "id": "039",
+      "path": "tests/test_rerank.c",
+      "role": "融合测试定义",
+      "why": "去掉交叉编码器后哪些判定仍应成立？",
+      "mode": "测试对照",
+      "selected": true,
+      "kind": "对照",
+      "section": "8.2 已查的上游测试定义，非生产链",
+      "group": null,
+      "deps": {
+        "002": [
+          "业务对照",
+          "F09→F05 测试输入刻意移除部分信号",
+          17,
+          36,
+          1
+        ],
+        "004": [
+          "类型",
+          "mg_config_t",
+          7,
+          37,
+          2
+        ],
+        "010": [
+          "类型",
+          "mg_rerank_ctx_t",
+          14,
+          44,
+          4
+        ],
+        "018": [
+          "直接调用",
+          "mg_rerank_init",
+          23,
+          45,
+          15
+        ],
+        "022": [
+          "直接调用",
+          "mg_config_defaults",
+          37,
+          38,
+          10
+        ]
+      },
+      "loc": [
+        [
+          "F05",
+          36,
+          155,
+          "测试对照",
+          "上游列出信号缺失、不可用分数和禁用场景。",
+          "仅测试定义。历史 S01 另查限定运行。",
+          85,
+          "R-07",
+          "",
+          [
+            "mg_config_t",
+            "mg_rerank_ctx_t",
+            "mg_rerank_input_t"
+          ],
+          "test_fuse_all_signals (36)、test_fuse_no_ce (75)、test_fuse_all_nan (103)、test_disabled_init (155)"
+        ]
+      ],
+      "lines": [
+        0,
+        0,
+        0,
+        85,
+        0
+      ],
+      "functions": [
+        [
+          "expect",
+          23,
+          28,
+          6,
+          0,
+          0
+        ],
+        [
+          "approx",
+          30,
+          34,
+          5,
+          0,
+          0
+        ],
+        [
+          "test_fuse_all_signals",
+          36,
+          73,
+          24,
+          24,
+          0
+        ],
+        [
+          "test_fuse_no_ce",
+          75,
+          101,
+          20,
+          20,
+          0
+        ],
+        [
+          "test_fuse_all_nan",
+          103,
+          123,
+          17,
+          17,
+          0
+        ],
+        [
+          "test_fuse_with_nli_weight_no_ce",
+          125,
+          153,
+          23,
+          23,
+          0
+        ],
+        [
+          "test_disabled_init",
+          155,
+          166,
+          10,
+          1,
+          0
+        ],
+        [
+          "main",
+          168,
+          180,
+          13,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "test_fuse_all_signals",
+          [],
+          [],
+          [
+            "rerank_enabled",
+            "rerank_w_vec",
+            "rerank_w_lex",
+            "rerank_w_ce"
+          ],
+          [
+            "mg_rerank_init",
+            "mg_config_free"
+          ],
+          []
+        ],
+        [
+          "test_fuse_no_ce",
+          [],
+          [],
+          [
+            "rerank_enabled",
+            "rerank_w_vec",
+            "rerank_w_lex",
+            "rerank_w_ce"
+          ],
+          [
+            "mg_rerank_init",
+            "mg_config_free"
+          ],
+          []
+        ],
+        [
+          "test_fuse_all_nan",
+          [],
+          [],
+          [
+            "rerank_enabled",
+            "id",
+            "candidate_text",
+            "s_vec"
+          ],
+          [
+            "mg_rerank_init",
+            "mg_config_free"
+          ],
+          []
+        ],
+        [
+          "test_fuse_with_nli_weight_no_ce",
+          [],
+          [],
+          [
+            "rerank_enabled",
+            "rerank_w_vec",
+            "rerank_w_lex",
+            "rerank_w_ce"
+          ],
+          [
+            "mg_rerank_init",
+            "mg_config_free"
+          ],
+          []
+        ],
+        [
+          "test_disabled_init",
+          [],
+          [],
+          [
+            "rerank_enabled"
+          ],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    }
+  ]
+}

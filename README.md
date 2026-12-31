@@ -1,5 +1,21 @@
 # AI Learning · 纯 C 学 AI
 
+## [第一篇 · Agent Harness 与 AI 应用工程 →](https://osakakasugaayumu.github.io/AI-Learning/part-1/)
+
+**[九份源码阅读指南](https://osakakasugaayumu.github.io/AI-Learning/part-1/#guides)　·　[阶梯学习路线](https://osakakasugaayumu.github.io/AI-Learning/part-1/route.html)　·　[纯 C 综合工程与验收](https://osakakasugaayumu.github.io/AI-Learning/part-1/engineering.html)　·　[112 项能力索引](https://osakakasugaayumu.github.io/AI-Learning/part-1/abilities.html)**
+
+先从一条只读查询开始。模型提出调用，宿主判断权限，工具返回结果。如果一笔工单没有回执，怎样核实它是否真的提交？试试[五种对账判断](https://osakakasugaayumu.github.io/AI-Learning/part-1/engineering.html#decision)。
+
+| 问题 | 从底向上读源码 |
+| --- | --- |
+| 一轮行动怎样结束，工具结果如何回填 | [hax](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax.html) · [openvelaAgent](https://osakakasugaayumu.github.io/AI-Learning/part-1/openvela-agent.html) · [TClaw](https://osakakasugaayumu.github.io/AI-Learning/part-1/tclaw.html) |
+| 知识如何更新、检索、重排与引用，MCP 怎样互通 | [vdb](https://osakakasugaayumu.github.io/AI-Learning/part-1/vdb.html) · [sqlite-memory](https://osakakasugaayumu.github.io/AI-Learning/part-1/sqlite-memory.html) · [Graft](https://osakakasugaayumu.github.io/AI-Learning/part-1/graft.html) · [janas](https://osakakasugaayumu.github.io/AI-Learning/part-1/janas.html) |
+| 请求如何进出服务，设备动作如何查证 | [ds4](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html) · [esp-openclaw-node](https://osakakasugaayumu.github.io/AI-Learning/part-1/esp-openclaw-node.html) |
+
+每份指南默认显示全部业务核心文件与指定测试对照。点击「只看 8.2 选定文件」后仍保留原编号与前置引用。可在[第一篇入口](https://osakakasugaayumu.github.io/AI-Learning/part-1/)保存单份离线 HTML。外部源码需要联网。工程页提供设计与验收条件，实际结果和个人掌握另行验证。
+
+## 学习手册与原有练习
+
 [打开学习手册](https://osakakasugaayumu.github.io/AI-Learning/)　·　[从第一张任务卡开始](https://osakakasugaayumu.github.io/AI-Learning/tasks/01.html)　·　[写一份本地记录](https://osakakasugaayumu.github.io/AI-Learning/record.html)
 
 用户问“现在温度多少”，桌上有两台温度计，模型建议直接查 A。程序该怎么做？
@@ -16,7 +32,7 @@
 | 分清应用核心、设备方向、模型底层和视听专项 | [四种学习用途](https://osakakasugaayumu.github.io/AI-Learning/road.html) |
 | 对照工程任务与企业要求 | [15 类工作问题](https://osakakasugaayumu.github.io/AI-Learning/skills.html) |
 | 找出可能推翻结论的反例，查论文、规范和实现 | [95 项验证方法](https://osakakasugaayumu.github.io/AI-Learning/checks.html) |
-| 沿着一个具体问题选读源码 | [22 个技术组、71 个候选仓库](https://osakakasugaayumu.github.io/AI-Learning/repos.html) |
+| 沿着一个具体问题选读源码 | [历史索引 · 首批 22 个技术组、71 个候选仓库](https://osakakasugaayumu.github.io/AI-Learning/repos.html) |
 
 练习编号方便定位。先看每题列出的直接前置。可以独立练习[设计 Agent Harness](https://osakakasugaayumu.github.io/AI-Learning/tasks/18.html)和[实现简化推理引擎](https://osakakasugaayumu.github.io/AI-Learning/tasks/27.html)，最后[把引擎接回应用](https://osakakasugaayumu.github.io/AI-Learning/tasks/28.html)。
 
@@ -41,6 +57,7 @@ python tools/check.py
 
 第二条命令会重新生成页面，检查任务先修关系、源码版本与定位格式、样式文件、公开文件范围、站内路径与锚点、首页可达性。外部网址只做格式检查。
 
+- 第一篇发布用的选读数据在 `content/part-1/`。用 `tools/part1.py` 生成 13 个独立页面，原版 `reader.css`、补充样式与本地交互随页内嵌。整站生成命令会更新第一篇。核对脚本检查依赖、选段、阅读量、能力和验收关系。
 - `content/tasks.json` 保存每题的目标、前置和验收条件，`guides.json` 提供场景与自测，`practice.json` 提供概念说明、学习理由与三步练习。
 - 新增公开笔记时，可以参考 [第一篇笔记](content/notes/01-model-tool.json)。在 `content/notes/` 中按同样结构新建一份 UTF-8 JSON，文件名使用数字、小写字母和连字符。填入问题、正文、反例、关联练习和验证方法，重新生成即可更新目录和相邻页。
 - `theme/reader.css` 沿用 [Harness 源码阅读指南](https://osakakasugaayumu.github.io/Harness/) 的[原始样式](https://osakakasugaayumu.github.io/Harness/reader.css)。`study.css` 和 `study.js` 补充目录、选项、自测、搜索和记录导出。实际字形随设备已有字体变化。

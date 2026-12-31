@@ -1,0 +1,5439 @@
+{
+  "key": "07",
+  "slug": "tclaw",
+  "name": "TClaw",
+  "repo": "tuya/TClaw",
+  "sha": "88bd37378f1d106fcc1175e61b368222cc8fabda",
+  "group": "1.1",
+  "priority": 2,
+  "mode": "局部精读",
+  "purpose": "补充",
+  "license": "Apache-2.0。平台 SDK 与队列替身不并作自带授权。",
+  "boundary": "ai_mcp_server.c 解析与异步队列在主机运行。只认字符串编号的回调归属，底层任务和固件另核。",
+  "prior": "异步队列、关联号",
+  "title": "先发出的工具请求，为什么后回来",
+  "summary": {
+    "导语": "请求 A 先排队，B 先完成。若界面只显示最后一条结果，怎样证明每份回复都归给正确的请求？再让 A 超过期限才到达执行端。",
+    "链": "登记属性 → 参数校验与复制 → 入队 → 异步执行 → 按调用号回填 → 释放 → 历史摘要",
+    "底层": "把投递者、队列、执行线程和会话各画成一列。每跨一次线程边界，标一次对象所有权的变化。",
+    "线索": "T01 T02 T03 T04 T05 T07 T08",
+    "难点": "参数能够解析不保证与用户意图相同。对照省略字段、缺省电平和整数转换，检查执行处是否还需要重新确认有效期。",
+    "所有权": "追踪入队前建立的参数副本。分别找入队失败、回调完成与迟到三条路径的释放者。取消等待与撤销已经发出的动作要分开。",
+    "例子": "限定主机队列中，字符串编号可在逆序回调时配对。数字编号、迟到投递和默认参数存在边界，不能把一条成功路径推广给所有编号和设备。",
+    "独立": "给队列写一个可控的异步替身，让 B 先回、A 超时、旧回执随后到达。交付每个编号的执行、回填和释放表，再核新的回合未被旧结果污染。",
+    "跳过": "不再重读整套 Agent、聊天平台和 Lua。这里只补异步与参数语义，真实设备反馈交给设备节点。"
+  },
+  "profile": [
+    "TuyaOpen 覆盖层 · GNU11 · 队列与硬件回调接口",
+    "CMakeLists.txt",
+    "8-42,87-143",
+    "ENABLE_HARDWARE_MCP=1"
+  ],
+  "scope": "消息总线到工具入队、定时触发、逆序回填和硬件参数解释。保留会话与工具声明。",
+  "stat": [
+    138,
+    55,
+    0,
+    83,
+    567,
+    15597,
+    0,
+    0,
+    0,
+    19,
+    20,
+    206,
+    4916,
+    65,
+    18,
+    25,
+    99,
+    160
+  ],
+  "uncertain": "",
+  "amount": {
+    "全表": 39,
+    "选定文件": 5,
+    "独立接线文件": 0,
+    "未定": 0,
+    "业务净行": 4916,
+    "主读": 424,
+    "按需对照": 12,
+    "上游测试": 0,
+    "补读接线": 0,
+    "选定业务净行": 436,
+    "首次路径主读与接线": 424,
+    "计划净行含对照与接线": 436,
+    "业务未取": 4480
+  },
+  "cycles": [],
+  "files": [
+    {
+      "tests": [],
+      "note": [],
+      "id": "001",
+      "path": "overlay/ai_components/ai_mcp/include/ai_mcp_server.h",
+      "role": "异步调用队列",
+      "why": "参数副本和字符串调用号如何跨越排队、执行与释放？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "MCP_PROPERTY_VALUE_T",
+        "MCP_PROPERTY_T",
+        "MCP_PROPERTY_LIST_T",
+        "MCP_RETURN_VALUE_T",
+        "ai_mcp_tool_s",
+        "MCP_PROPERTY_DEF_T",
+        "MCP_PROPERTY_TYPE_E",
+        "MCP_RETURN_TYPE_E",
+        "MCP_TOOL_CALLBACK",
+        "MCP_TOOL_T",
+        "MCP_TOOL_EXEC_HOOK_CB"
+      ],
+      "structs": 7,
+      "macro": [
+        "__AI_MCP_SERVER_H__",
+        "MCP_MAX_PROPERTIES",
+        "MCP_MAX_PAYLOAD_SIZE",
+        "MCP_PROTOCOL_VERSION",
+        "MCP_ERROR_PARSE",
+        "MCP_ERROR_INVALID_REQ",
+        "MCP_ERROR_METHOD_NOT_FOUND",
+        "MCP_ERROR_INVALID_PARAMS",
+        "MCP_ERROR_INTERNAL",
+        "MCP_IMAGE_MIME_TYPE_JPEG",
+        "MCP_IMAGE_MIME_TYPE_PNG",
+        "MCP_PROP_END",
+        "MCP_PROP_INT",
+        "MCP_PROP_INT_DEF",
+        "MCP_PROP_INT_RANGE",
+        "MCP_PROP_INT_DEF_RANGE",
+        "MCP_PROP_BOOL",
+        "MCP_PROP_BOOL_DEF",
+        "MCP_PROP_STR",
+        "MCP_PROP_STR_DEF",
+        "AI_MCP_TOOL_ADD"
+      ],
+      "prot": [
+        "ai_mcp_property_create",
+        "ai_mcp_property_create_from_def",
+        "ai_mcp_property_destroy",
+        "ai_mcp_property_set_default_bool",
+        "ai_mcp_property_set_default_int",
+        "ai_mcp_property_set_default_str",
+        "ai_mcp_property_set_range",
+        "ai_mcp_property_dup",
+        "ai_mcp_property_list_create",
+        "ai_mcp_property_list_init",
+        "ai_mcp_property_list_destroy",
+        "ai_mcp_property_list_add",
+        "ai_mcp_property_list_find",
+        "ai_mcp_property_list_dup",
+        "ai_mcp_return_value_init",
+        "ai_mcp_return_value_set_bool",
+        "ai_mcp_return_value_set_int",
+        "ai_mcp_return_value_set_str",
+        "ai_mcp_return_value_set_json",
+        "ai_mcp_return_value_set_image",
+        "ai_mcp_return_value_cleanup",
+        "ai_mcp_tool_create",
+        "ai_mcp_tool_register",
+        "ai_mcp_tool_destroy",
+        "ai_mcp_tool_add_property",
+        "ai_mcp_server_init",
+        "ai_mcp_server_destroy",
+        "ai_mcp_server_add_tool",
+        "ai_mcp_server_find_tool",
+        "ai_mcp_server_parse_message",
+        "ai_mcp_base64_encode",
+        "ai_mcp_property_to_json",
+        "ai_mcp_property_list_to_json",
+        "ai_mcp_tool_to_json",
+        "ai_mcp_return_value_to_json",
+        "ai_mcp_server_set_tool_exec_hook"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          29,
+          31
+        ],
+        [
+          616,
+          618
+        ]
+      ],
+      "branches": 2,
+      "context": [
+        "cJSON.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "调用入队前复制参数，消费者按号交付并清理。队列提交失败也要有人回收。",
+        "逆序回调、队满和迟到各给一例，检查编号、参数快照和释放责任。"
+      ],
+      "id": "002",
+      "path": "overlay/ai_components/ai_mcp/src/ai_mcp_server.c",
+      "role": "异步调用队列",
+      "why": "参数副本和字符串调用号如何跨越排队、执行与释放？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "001": [
+          "接口实现",
+          "ai_mcp_property_create",
+          277,
+          90,
+          52
+        ]
+      },
+      "loc": [
+        [
+          "T01",
+          1076,
+          1139,
+          "主读",
+          "按定义解析参数并做范围检查。",
+          "数值转整型后检查与严格整数契约有别，须单测原输入语义。",
+          52,
+          "I-04、T-01",
+          "K-04",
+          [
+            "MCP_PROPERTY_LIST_T",
+            "MCP_PROPERTY_T"
+          ],
+          "__parse_property_value (1076)、MCP_PROPERTY_TYPE_INTEGER (1108)、valueint (1112)、has_range (1115)"
+        ],
+        [
+          "T02",
+          1142,
+          1256,
+          "主读",
+          "复制工具参数，检查缺项后将调用排入工作队列，失败时回收。",
+          "排队成功不等于已执行，也未保证取消后旧项作废。",
+          100,
+          "G-03、G-04、T-01、T-02、W-07",
+          "G-05、M-05、V-04",
+          [
+            "MCP_TOOL_T",
+            "MCP_PROPERTY_LIST_T",
+            "TOOL_CALL_MSG_T"
+          ],
+          "__handle_tools_call (1142)、MCP_PROPERTY_LIST_T (1148)、ai_mcp_property_list_dup (1190)、tal_workq_schedule (1236)、__reply_error (1256)"
+        ],
+        [
+          "T03",
+          921,
+          976,
+          "主读",
+          "工作项回调、按请求号回复和释放，能与入队的顺序不同。",
+          "工具回调、结果编码及上层业务确认是三件事。",
+          45,
+          "G-03、G-04、M-05、S-06、T-02、W-02、W-07",
+          "G-05、M-02、S-03、W-04、X-03",
+          [
+            "TOOL_CALL_MSG_T"
+          ],
+          "__tool_call (921)、tool_exec_hook (940)、__reply_result (963)、ai_mcp_property_list_destroy (973)"
+        ]
+      ],
+      "lines": [
+        980,
+        197,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "ai_mcp_property_create",
+          90,
+          115,
+          22,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_destroy",
+          159,
+          172,
+          13,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_set_default_bool",
+          174,
+          184,
+          9,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_set_default_int",
+          186,
+          196,
+          9,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_set_default_str",
+          198,
+          210,
+          11,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_set_range",
+          212,
+          225,
+          11,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_create_from_def",
+          117,
+          157,
+          35,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_dup",
+          227,
+          248,
+          18,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_to_json",
+          250,
+          293,
+          36,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_list_init",
+          305,
+          311,
+          6,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_list_create",
+          295,
+          303,
+          8,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_list_destroy",
+          313,
+          324,
+          10,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_list_add",
+          327,
+          338,
+          9,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_list_find",
+          340,
+          353,
+          11,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_list_dup",
+          355,
+          377,
+          19,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_property_list_to_json",
+          379,
+          398,
+          16,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_return_value_init",
+          402,
+          409,
+          7,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_return_value_set_bool",
+          411,
+          418,
+          7,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_return_value_set_int",
+          420,
+          427,
+          7,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_return_value_set_str",
+          429,
+          444,
+          12,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_return_value_set_json",
+          446,
+          459,
+          11,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_return_value_cleanup",
+          508,
+          530,
+          21,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_return_value_to_json",
+          532,
+          613,
+          71,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_tool_create",
+          617,
+          644,
+          24,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_tool_destroy",
+          679,
+          691,
+          11,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_tool_add_property",
+          693,
+          699,
+          6,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_tool_to_json",
+          701,
+          747,
+          36,
+          0,
+          0
+        ],
+        [
+          "__send_message_default",
+          751,
+          754,
+          4,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_server_set_tool_exec_hook",
+          756,
+          760,
+          5,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_server_destroy",
+          796,
+          816,
+          17,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_server_find_tool",
+          841,
+          854,
+          11,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_server_add_tool",
+          818,
+          839,
+          16,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_tool_register",
+          646,
+          677,
+          30,
+          0,
+          0
+        ],
+        [
+          "__reply_result",
+          858,
+          884,
+          22,
+          0,
+          0
+        ],
+        [
+          "__reply_error",
+          886,
+          919,
+          28,
+          0,
+          0
+        ],
+        [
+          "__tool_call",
+          921,
+          976,
+          45,
+          45,
+          0
+        ],
+        [
+          "__handle_initialize",
+          978,
+          1005,
+          22,
+          0,
+          0
+        ],
+        [
+          "__handle_tools_list",
+          1007,
+          1074,
+          53,
+          0,
+          0
+        ],
+        [
+          "__parse_property_value",
+          1076,
+          1140,
+          53,
+          52,
+          0
+        ],
+        [
+          "__handle_tools_call",
+          1142,
+          1257,
+          101,
+          100,
+          0
+        ],
+        [
+          "ai_mcp_server_parse_message",
+          1259,
+          1318,
+          46,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_server_init",
+          762,
+          794,
+          27,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_base64_encode",
+          1322,
+          1334,
+          10,
+          0,
+          0
+        ],
+        [
+          "ai_mcp_return_value_set_image",
+          461,
+          506,
+          34,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__tool_call",
+          [
+            "data"
+          ],
+          [],
+          [],
+          [
+            "ai_mcp_return_value_init",
+            "AI_MCP_FREE",
+            "ai_mcp_property_list_destroy"
+          ],
+          [
+            "callback",
+            "tool_exec_hook"
+          ]
+        ],
+        [
+          "__parse_property_value",
+          [
+            "prop_list",
+            "name",
+            "value"
+          ],
+          [
+            "OPRT_NOT_FOUND",
+            "OPRT_INVALID_PARM",
+            "OPRT_MALLOC_FAILED"
+          ],
+          [
+            "type",
+            "bool_val",
+            "has_default",
+            "int_val"
+          ],
+          [
+            "AI_MCP_FREE",
+            "mm_strdup"
+          ],
+          []
+        ],
+        [
+          "__handle_tools_call",
+          [
+            "sid",
+            "eid",
+            "params",
+            "id"
+          ],
+          [
+            "OPRT_OK"
+          ],
+          [
+            "id",
+            "sid",
+            "eid",
+            "arguments"
+          ],
+          [
+            "AI_MCP_MALLOC",
+            "ai_mcp_property_list_dup",
+            "mm_strdup",
+            "AI_MCP_FREE"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "MCP_SERVER_CTX_T",
+        "TOOL_CALL_MSG_T",
+        "MCP_SEND_MESSAGE_CB"
+      ],
+      "structs": 2,
+      "macro": [
+        "AI_MCP_MALLOC",
+        "AI_MCP_FREE"
+      ],
+      "prot": [],
+      "soft": [
+        "send_message",
+        "callback",
+        "tool_exec_hook"
+      ],
+      "ranges": [
+        [
+          33,
+          36
+        ]
+      ],
+      "branches": 1,
+      "context": [
+        "stdio.h",
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "003",
+      "path": "include/sys_bus.h",
+      "role": "系统事件",
+      "why": "哪个线程负责处理投递失败？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "sys_msg_t",
+        "sys_channel_send_fn"
+      ],
+      "structs": 1,
+      "macro": [
+        "__SYS_BUS_H__",
+        "SYS_CHAN_OFF",
+        "SYS_CHAN_TELEGRAM",
+        "SYS_CHAN_DISCORD",
+        "SYS_CHAN_FEISHU",
+        "SYS_CHAN_WEIXIN",
+        "SYS_CHAN_WS",
+        "SYS_CHAN_QQBOT",
+        "SYS_CHAN_ACP",
+        "SYS_CHAN_CRON",
+        "SYS_CHAN_HEARTBEAT",
+        "SYS_CHAN_SYSTEM"
+      ],
+      "prot": [
+        "sys_bus_init",
+        "sys_bus_register_sender",
+        "sys_bus_push_inbound",
+        "sys_bus_pop_inbound",
+        "sys_bus_push_outbound"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          22,
+          24
+        ],
+        [
+          82,
+          84
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "004",
+      "path": "include/app_im.h",
+      "role": "消息输入输出",
+      "why": "入站消息如何转给模型会话？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__APP_IM_H__"
+      ],
+      "prot": [
+        "app_im_init",
+        "app_im_bot_send_message",
+        "app_im_set_target",
+        "app_im_get_channel",
+        "app_im_get_chat_id"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          13,
+          15
+        ],
+        [
+          67,
+          69
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "005",
+      "path": "cron_service/cron_service.h",
+      "role": "到期投递",
+      "why": "作业时钟推进后旧消息是否仍可能执行？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "cron_job_t",
+        "cron_kind_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "__CRON_SERVICE_H__",
+        "CLAW_CRON_MAX_JOBS",
+        "CLAW_CRON_CHECK_INTERVAL_MS"
+      ],
+      "prot": [
+        "cron_service_init",
+        "cron_service_start",
+        "cron_service_stop",
+        "cron_add_job",
+        "cron_remove_job",
+        "cron_list_jobs"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          19,
+          21
+        ],
+        [
+          107,
+          109
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "006",
+      "path": "include/tuya_app_config.h",
+      "role": "应用配置",
+      "why": "哪些条件会开启工具或平台分支？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__TUYA_APP_CONFIG_H__",
+        "TUYA_PRODUCT_ID",
+        "TUYA_OPENSDK_UUID",
+        "TUYA_OPENSDK_AUTHKEY",
+        "IM_SECRET_CHANNEL_MODE",
+        "IM_SECRET_FS_APP_ID",
+        "IM_SECRET_FS_APP_SECRET",
+        "IM_SECRET_TG_TOKEN",
+        "IM_SECRET_DC_TOKEN",
+        "IM_SECRET_DC_CHANNEL_ID",
+        "IM_SECRET_QQ_APP_ID",
+        "IM_SECRET_QQ_CLIENT_SECRET",
+        "CLAW_WS_AUTH_TOKEN",
+        "OPENCLAW_GATEWAY_HOST",
+        "OPENCLAW_GATEWAY_PORT",
+        "OPENCLAW_GATEWAY_TOKEN",
+        "TCLAW_DEVICE_ID"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          13,
+          15
+        ],
+        [
+          17,
+          19
+        ],
+        [
+          91,
+          93
+        ]
+      ],
+      "branches": 3,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "007",
+      "path": "include/app_base_config.h",
+      "role": "系统配置",
+      "why": "资源上限从哪里传入应用？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {
+        "006": [
+          "宏",
+          "TUYA_PRODUCT_ID",
+          23,
+          187,
+          7
+        ]
+      },
+      "loc": [],
+      "lines": [
+        65,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "app_kv_get_string",
+          145,
+          169,
+          22,
+          0,
+          0
+        ],
+        [
+          "app_kv_set_string",
+          171,
+          175,
+          5,
+          0,
+          0
+        ],
+        [
+          "app_kv_del",
+          177,
+          181,
+          5,
+          0,
+          0
+        ],
+        [
+          "app_cfg_get_product_id",
+          185,
+          188,
+          4,
+          0,
+          0
+        ],
+        [
+          "app_cfg_get_ws_token",
+          190,
+          193,
+          4,
+          0,
+          0
+        ],
+        [
+          "app_cfg_get_gw_host",
+          195,
+          198,
+          4,
+          0,
+          0
+        ],
+        [
+          "app_cfg_get_gw_port",
+          200,
+          205,
+          6,
+          0,
+          0
+        ],
+        [
+          "app_cfg_get_gw_port_num",
+          207,
+          213,
+          7,
+          0,
+          0
+        ],
+        [
+          "app_cfg_get_gw_token",
+          215,
+          218,
+          4,
+          0,
+          0
+        ],
+        [
+          "app_cfg_get_device_id",
+          220,
+          223,
+          4,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "app_kv_get_string",
+          [
+            "kv_key",
+            "build_default",
+            "out",
+            "out_size"
+          ],
+          [
+            "OPRT_INVALID_PARM",
+            "OPRT_OK",
+            "OPRT_NOT_FOUND"
+          ],
+          [],
+          [
+            "tal_kv_free"
+          ],
+          []
+        ],
+        [
+          "app_kv_set_string",
+          [
+            "kv_key",
+            "value"
+          ],
+          [
+            "OPRT_INVALID_PARM"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "app_kv_del",
+          [
+            "kv_key"
+          ],
+          [
+            "OPRT_INVALID_PARM"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__APP_BASE_CONFIG_H__",
+        "CLAW_USE_SDCARD",
+        "CLAW_FS_ROOT_PATH",
+        "CLAW_FS_ROOT_PATH_EMPTY",
+        "CLAW_CONFIG_DIR",
+        "SOUL_FILE",
+        "USER_FILE",
+        "claw_fopen",
+        "claw_fclose",
+        "claw_fread",
+        "claw_fwrite",
+        "claw_fgets",
+        "claw_fsync",
+        "claw_feof",
+        "claw_fgetsize",
+        "claw_dir_open",
+        "claw_dir_close",
+        "claw_dir_read",
+        "claw_dir_name",
+        "claw_dir_is_directory",
+        "claw_dir_is_regular",
+        "claw_fs_mkdir",
+        "claw_fs_remove",
+        "claw_fs_is_exist",
+        "claw_fs_mode",
+        "claw_fs_rename",
+        "claw_malloc",
+        "claw_free",
+        "APP_KV_PRODUCT_ID",
+        "APP_KV_UUID",
+        "APP_KV_AUTHKEY",
+        "APP_KV_WS_TOKEN",
+        "APP_KV_GW_HOST",
+        "APP_KV_GW_PORT",
+        "APP_KV_GW_TOKEN",
+        "APP_KV_DEVICE_ID"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          27,
+          29
+        ],
+        [
+          39,
+          41
+        ],
+        [
+          49,
+          53
+        ],
+        [
+          70,
+          91
+        ],
+        [
+          117,
+          120
+        ],
+        [
+          225,
+          227
+        ]
+      ],
+      "branches": 6,
+      "context": [
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "008",
+      "path": "tools/tool_files.h",
+      "role": "文件工具契约",
+      "why": "文件访问范围和结果归属由谁决定？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {
+        "001": [
+          "包含",
+          "overlay/ai_components/ai_mcp/include/ai_mcp_server.h",
+          1,
+          15,
+          1
+        ],
+        "007": [
+          "包含",
+          "include/app_base_config.h",
+          1,
+          14,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__TOOL_FILES_H__"
+      ],
+      "prot": [
+        "tool_files_fs_init",
+        "tool_files_register"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          17,
+          19
+        ],
+        [
+          45,
+          47
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "009",
+      "path": "memory/memory_manager.h",
+      "role": "记忆更新",
+      "why": "写入成功是否意味着下轮一定读取到？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "007": [
+          "包含",
+          "include/app_base_config.h",
+          1,
+          17,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__MEMORY_MANAGER_H__",
+        "CLAW_MEMORY_DIR",
+        "CLAW_MEMORY_FILE"
+      ],
+      "prot": [
+        "memory_manager_init",
+        "memory_read_long_term",
+        "memory_write_long_term",
+        "memory_append_today",
+        "memory_read_recent"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          20,
+          22
+        ],
+        [
+          79,
+          81
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "010",
+      "path": "overlay/ai_components/ai_agent/include/ai_agent.h",
+      "role": "Agent 组件适配",
+      "why": "应用回调和 SDK 事件如何区分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__AI_AGENT_H__"
+      ],
+      "prot": [
+        "ai_agent_init",
+        "ai_agent_deinit",
+        "ai_agent_send_text",
+        "ai_agent_send_file",
+        "ai_agent_send_image",
+        "ai_agent_cloud_alert",
+        "ai_agent_role_switch"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          19,
+          21
+        ],
+        [
+          84,
+          86
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "011",
+      "path": "skills/skill_loader.h",
+      "role": "技能声明",
+      "why": "可发现的说明和实际可用动作怎样对应？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "007": [
+          "包含",
+          "include/app_base_config.h",
+          1,
+          21,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "CLAW_SKILLS_DIR",
+        "CLAW_SKILLS_PREFIX"
+      ],
+      "prot": [
+        "skill_loader_init",
+        "skill_loader_build_summary"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "012",
+      "path": "agent/context_builder.h",
+      "role": "上下文拼装",
+      "why": "历史、系统约束与当前输入如何分配空间？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__CONTEXT_BUILDER_H__"
+      ],
+      "prot": [
+        "context_build_system_prompt"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          14,
+          16
+        ],
+        [
+          34,
+          36
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "013",
+      "path": "heartbeat/heartbeat.h",
+      "role": "周期性消息",
+      "why": "定时事件怎样与当前会话隔离？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__HEARTBEAT_H__",
+        "CLAW_HEARTBEAT_INTERVAL_MS"
+      ],
+      "prot": [
+        "heartbeat_init",
+        "heartbeat_start",
+        "heartbeat_stop",
+        "heartbeat_trigger"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          18,
+          20
+        ],
+        [
+          58,
+          60
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "014",
+      "path": "include/tclaw_chat.h",
+      "role": "会话入口",
+      "why": "新的输入何时成为一个独立回合？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__TCLAW_CHAT_H__"
+      ],
+      "prot": [
+        "tclaw_chat_init"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          14,
+          16
+        ],
+        [
+          31,
+          33
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "015",
+      "path": "memory/session_manager.h",
+      "role": "会话历史",
+      "why": "完成顺序不同的工具如何归入原轮？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "007": [
+          "包含",
+          "include/app_base_config.h",
+          1,
+          17,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "session_list_cb_t"
+      ],
+      "structs": 0,
+      "macro": [
+        "__SESSION_MANAGER_H__",
+        "CLAW_SESSION_DIR",
+        "CLAW_SESSION_MAX_MSGS"
+      ],
+      "prot": [
+        "session_manager_init",
+        "session_append",
+        "session_get_history_json",
+        "session_clear",
+        "session_clear_all",
+        "session_list"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          21,
+          23
+        ],
+        [
+          102,
+          104
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "016",
+      "path": "tools/tool_cron.h",
+      "role": "计划工具",
+      "why": "修改计划与已投递的动作如何区分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {
+        "001": [
+          "包含",
+          "overlay/ai_components/ai_mcp/include/ai_mcp_server.h",
+          1,
+          15,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__TOOL_CRON_H__"
+      ],
+      "prot": [
+        "tool_cron_register"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          17,
+          19
+        ],
+        [
+          31,
+          33
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "017",
+      "path": "tools/tool_hw.h",
+      "role": "硬件参数与执行",
+      "why": "省略电平、非整数和越界值会如何影响驱动？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {
+        "001": [
+          "包含",
+          "overlay/ai_components/ai_mcp/include/ai_mcp_server.h",
+          1,
+          17,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__TOOL_HW_H__"
+      ],
+      "prot": [
+        "tool_hw_register"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          19,
+          21
+        ],
+        [
+          38,
+          40
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [
+        "先通过注册表核默认值和整数范围，再追踪调用中真正发给驱动的值。",
+        "对照省略值、非整数与越界输入，记录原意、解析值和模拟驱动实参。"
+      ],
+      "id": "018",
+      "path": "tools/tool_hw.c",
+      "role": "硬件参数与执行",
+      "why": "省略电平、非整数和越界值会如何影响驱动？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "MCP_PROPERTY_LIST_T",
+          117,
+          157,
+          8
+        ],
+        "002": [
+          "直接调用",
+          "ai_mcp_property_list_find",
+          340,
+          160,
+          42
+        ],
+        "007": [
+          "宏",
+          "claw_malloc",
+          121,
+          644,
+          2
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          29,
+          1
+        ],
+        "017": [
+          "接口实现",
+          "tool_hw_register",
+          36,
+          872,
+          2
+        ]
+      },
+      "loc": [
+        [
+          "T07",
+          286,
+          339,
+          "主读",
+          "将解析后的整数送入驱动并处理返回。",
+          "历史模拟入口，平台初始化和物理反馈另核。",
+          48,
+          "X-01",
+          "X-02",
+          [
+            "MCP_PROPERTY_LIST_T",
+            "MCP_RETURN_VALUE_T"
+          ],
+          "__tool_gpio_write (286)、__get_int_prop (293)、tkl_gpio_write (324)"
+        ],
+        [
+          "T08",
+          872,
+          887,
+          "主读",
+          "注册时提供默认电平及整数范围，解释省略字段的真实影响。",
+          "默认值可导致动作，不能代业务同意。",
+          14,
+          "I-04、T-01、X-01",
+          "",
+          [],
+          "tool_hw_register (872)、MCP_PROP_INT_DEF_RANGE (884)、__tool_gpio_write (882)"
+        ]
+      ],
+      "lines": [
+        578,
+        62,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__get_int_prop",
+          157,
+          166,
+          10,
+          0,
+          0
+        ],
+        [
+          "__get_str_prop",
+          174,
+          182,
+          9,
+          0,
+          0
+        ],
+        [
+          "__adc_lookup",
+          190,
+          199,
+          10,
+          0,
+          0
+        ],
+        [
+          "__pwm_lookup",
+          207,
+          216,
+          10,
+          0,
+          0
+        ],
+        [
+          "__i2c_lookup",
+          225,
+          235,
+          11,
+          0,
+          0
+        ],
+        [
+          "__uart_ensure_init",
+          244,
+          269,
+          22,
+          0,
+          0
+        ],
+        [
+          "__tool_gpio_write",
+          286,
+          339,
+          48,
+          48,
+          0
+        ],
+        [
+          "__tool_gpio_read",
+          352,
+          401,
+          45,
+          0,
+          0
+        ],
+        [
+          "__tool_i2c_scan",
+          423,
+          502,
+          69,
+          0,
+          0
+        ],
+        [
+          "__tool_adc_read",
+          519,
+          578,
+          54,
+          0,
+          0
+        ],
+        [
+          "__tool_uart_write",
+          591,
+          619,
+          26,
+          0,
+          0
+        ],
+        [
+          "__tool_uart_read",
+          632,
+          662,
+          28,
+          0,
+          0
+        ],
+        [
+          "__tool_pwm_set",
+          680,
+          758,
+          71,
+          0,
+          0
+        ],
+        [
+          "__tool_servo_set",
+          776,
+          861,
+          76,
+          0,
+          0
+        ],
+        [
+          "tool_hw_register",
+          872,
+          977,
+          89,
+          14,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__tool_gpio_write",
+          [
+            "properties",
+            "ret_val",
+            "user_data"
+          ],
+          [
+            "OPRT_INVALID_PARM",
+            "rt",
+            "OPRT_OK"
+          ],
+          [
+            "mode",
+            "direct",
+            "level"
+          ],
+          [
+            "tkl_gpio_init"
+          ],
+          []
+        ],
+        [
+          "tool_hw_register",
+          [],
+          [
+            "rt"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [
+        "T5_ADC_MAP_T",
+        "T5_PWM_MAP_T",
+        "T5_I2C_MAP_T"
+      ],
+      "structs": 3,
+      "macro": [
+        "T5_GPIO_PIN_MAX",
+        "HW_UART_PORT",
+        "HW_UART2_DEFAULT_RX_PIN",
+        "HW_UART2_DEFAULT_TX_PIN",
+        "HW_UART_RX_BUF",
+        "HW_SERVO_FREQ_HZ",
+        "HW_SERVO_DUTY_MIN",
+        "HW_SERVO_DUTY_MAX",
+        "HW_RESULT_BUF",
+        "T5_ADC_MAP_LEN",
+        "T5_PWM_MAP_LEN",
+        "T5_I2C_MAP_LEN"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "tal_api.h",
+        "stdio.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "019",
+      "path": "tools/tool_openclaw_ctrl.h",
+      "role": "控制工具",
+      "why": "控制意图在哪一层变成执行请求？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__TOOL_OPENCLAW_CTRL_H__"
+      ],
+      "prot": [
+        "tool_openclaw_ctrl_register"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          20,
+          22
+        ],
+        [
+          40,
+          42
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "020",
+      "path": "tools/tools_register.h",
+      "role": "工具装配",
+      "why": "注册时约定的缺省值如何影响执行？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__TOOLS_REGISTER_H__"
+      ],
+      "prot": [
+        "tool_registry_init"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          14,
+          16
+        ],
+        [
+          20,
+          22
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "021",
+      "path": "IM/bus/message_bus.h",
+      "role": "消息所有权",
+      "why": "接收方何时能够接管入站载荷？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "im_msg_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "__MESSAGE_BUS_H__"
+      ],
+      "prot": [
+        "message_bus_init",
+        "message_bus_push_inbound",
+        "message_bus_pop_inbound",
+        "message_bus_push_outbound",
+        "message_bus_pop_outbound"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "022",
+      "path": "src/sys_bus.c",
+      "role": "系统事件",
+      "why": "哪个线程负责处理投递失败？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {
+        "003": [
+          "接口实现",
+          "sys_bus_init",
+          62,
+          77,
+          8
+        ],
+        "007": [
+          "宏",
+          "claw_free",
+          122,
+          71,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        110,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__outbound_dispatch_task",
+          43,
+          73,
+          26,
+          0,
+          0
+        ],
+        [
+          "sys_bus_register_sender",
+          115,
+          135,
+          18,
+          0,
+          0
+        ],
+        [
+          "sys_bus_start_dispatch",
+          137,
+          156,
+          16,
+          0,
+          0
+        ],
+        [
+          "sys_bus_init",
+          77,
+          113,
+          33,
+          0,
+          0
+        ],
+        [
+          "sys_bus_push_inbound",
+          158,
+          162,
+          5,
+          0,
+          0
+        ],
+        [
+          "sys_bus_pop_inbound",
+          164,
+          170,
+          7,
+          0,
+          0
+        ],
+        [
+          "sys_bus_push_outbound",
+          172,
+          176,
+          5,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__outbound_dispatch_task",
+          [
+            "arg"
+          ],
+          [],
+          [],
+          [
+            "tal_mutex_lock",
+            "tal_mutex_unlock",
+            "claw_free"
+          ],
+          []
+        ],
+        [
+          "sys_bus_register_sender",
+          [
+            "channel_name",
+            "send_fn"
+          ],
+          [
+            "OPRT_INVALID_PARM",
+            "OPRT_EXCEED_UPPER_LIMIT",
+            "OPRT_OK"
+          ],
+          [
+            "send"
+          ],
+          [
+            "tal_mutex_lock",
+            "tal_mutex_unlock"
+          ],
+          []
+        ],
+        [
+          "sys_bus_start_dispatch",
+          [
+            "data"
+          ],
+          [
+            "OPRT_OK",
+            "rt"
+          ],
+          [
+            "stackDepth",
+            "priority",
+            "thrdname"
+          ],
+          [
+            "tal_thread_create_and_start"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "sys_sender_entry_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "SYS_BUS_QUEUE_LEN",
+        "SYS_BUS_MAX_SENDERS",
+        "SYS_BUS_OUTBOUND_STACK_SIZE"
+      ],
+      "prot": [
+        "sys_bus_start_dispatch"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          146,
+          148
+        ]
+      ],
+      "branches": 1,
+      "context": [
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "时钟决定是否投递消息，消息进入总线与作业时间更新是不同事件。",
+        "让执行端暂时停顿，恢复后核过期任务不会变成新指令。"
+      ],
+      "id": "023",
+      "path": "cron_service/cron_service.c",
+      "role": "到期投递",
+      "why": "作业时钟推进后旧消息是否仍可能执行？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "003": [
+          "类型",
+          "sys_msg_t",
+          42,
+          348,
+          3
+        ],
+        "005": [
+          "接口实现",
+          "cron_service_init",
+          73,
+          420,
+          10
+        ],
+        "007": [
+          "宏",
+          "claw_fopen",
+          92,
+          108,
+          7
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          16,
+          1
+        ],
+        "022": [
+          "直接调用",
+          "sys_bus_push_inbound",
+          158,
+          351,
+          2
+        ]
+      },
+      "loc": [
+        [
+          "T05",
+          294,
+          414,
+          "主读",
+          "到期消息投递进总线，更新下次时点并保存任务。",
+          "时间触发不等于授权。投递和保存分开，投递失败或重启需独立判定。",
+          98,
+          "W-08",
+          "B-12、G-06、S-02、W-01",
+          [
+            "cron_job_t",
+            "sys_msg_t"
+          ],
+          "cron_process_due_jobs (294)、sys_bus_push_inbound (351)、next_run (313)、cron_save_jobs (401)"
+        ]
+      ],
+      "lines": [
+        366,
+        98,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "cron_json_get_string",
+          57,
+          64,
+          7,
+          0,
+          0
+        ],
+        [
+          "cron_now_epoch",
+          69,
+          72,
+          4,
+          0,
+          0
+        ],
+        [
+          "cron_generate_id",
+          77,
+          82,
+          6,
+          0,
+          0
+        ],
+        [
+          "compute_initial_next_run",
+          87,
+          101,
+          14,
+          0,
+          0
+        ],
+        [
+          "cron_load_jobs",
+          106,
+          212,
+          88,
+          0,
+          0
+        ],
+        [
+          "cron_save_jobs",
+          217,
+          281,
+          54,
+          0,
+          0
+        ],
+        [
+          "cron_process_due_jobs",
+          294,
+          403,
+          92,
+          92,
+          0
+        ],
+        [
+          "cron_task_main",
+          408,
+          416,
+          8,
+          6,
+          0
+        ],
+        [
+          "cron_service_init",
+          420,
+          423,
+          4,
+          0,
+          0
+        ],
+        [
+          "cron_service_start",
+          425,
+          464,
+          33,
+          0,
+          0
+        ],
+        [
+          "cron_service_stop",
+          466,
+          473,
+          8,
+          0,
+          0
+        ],
+        [
+          "cron_add_job",
+          475,
+          502,
+          22,
+          0,
+          0
+        ],
+        [
+          "cron_remove_job",
+          504,
+          522,
+          17,
+          0,
+          0
+        ],
+        [
+          "cron_list_jobs",
+          524,
+          532,
+          9,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "cron_process_due_jobs",
+          [],
+          [],
+          [
+            "enabled",
+            "content",
+            "last_run",
+            "next_run"
+          ],
+          [
+            "claw_malloc"
+          ],
+          []
+        ],
+        [
+          "cron_task_main",
+          [
+            "arg"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "CRON_FILE",
+        "CRON_FILE_MAX",
+        "CRON_THREAD_STACK",
+        "CRON_OVERDUE_THRESHOLD_S"
+      ],
+      "prot": [
+        "cron_save_jobs"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          448,
+          450
+        ]
+      ],
+      "branches": 1,
+      "context": [
+        "tal_api.h",
+        "cJSON.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "024",
+      "path": "skills/skill_loader.c",
+      "role": "技能声明",
+      "why": "可发现的说明和实际可用动作怎样对应？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "007": [
+          "宏",
+          "claw_fs_is_exist",
+          108,
+          337,
+          12
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          15,
+          1
+        ],
+        "011": [
+          "接口实现",
+          "skill_loader_init",
+          39,
+          432,
+          5
+        ]
+      },
+      "loc": [],
+      "lines": [
+        161,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "install_builtin",
+          327,
+          356,
+          25,
+          0,
+          0
+        ],
+        [
+          "extract_title",
+          360,
+          383,
+          21,
+          0,
+          0
+        ],
+        [
+          "extract_description",
+          385,
+          426,
+          34,
+          0,
+          0
+        ],
+        [
+          "skill_loader_init",
+          432,
+          449,
+          16,
+          0,
+          0
+        ],
+        [
+          "skill_loader_build_summary",
+          451,
+          530,
+          65,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "install_builtin",
+          [
+            "skill"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "extract_title",
+          [
+            "line",
+            "len",
+            "out",
+            "out_size"
+          ],
+          [
+            "out"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "extract_description",
+          [
+            "f",
+            "out",
+            "out_size"
+          ],
+          [],
+          [],
+          [
+            "claw_malloc",
+            "claw_free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "builtin_skill_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "BUILTIN_WEATHER",
+        "BUILTIN_DAILY_BRIEFING",
+        "BUILTIN_SKILL_CREATOR",
+        "BUILTIN_WATCH_FOR_VISITOR",
+        "BUILTIN_LUA_RUN",
+        "BUILTIN_LUA_GPIO",
+        "BUILTIN_LUA_DELAY",
+        "NUM_BUILTINS"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "025",
+      "path": "memory/memory_manager.c",
+      "role": "记忆更新",
+      "why": "写入成功是否意味着下轮一定读取到？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "007": [
+          "宏",
+          "claw_fs_mkdir",
+          106,
+          98,
+          5
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          14,
+          1
+        ],
+        "009": [
+          "接口实现",
+          "memory_manager_init",
+          46,
+          95,
+          8
+        ]
+      },
+      "loc": [],
+      "lines": [
+        154,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__get_date_str",
+          29,
+          93,
+          50,
+          0,
+          0
+        ],
+        [
+          "memory_manager_init",
+          95,
+          102,
+          6,
+          0,
+          0
+        ],
+        [
+          "memory_read_long_term",
+          104,
+          127,
+          21,
+          0,
+          0
+        ],
+        [
+          "memory_write_long_term",
+          129,
+          152,
+          20,
+          0,
+          0
+        ],
+        [
+          "memory_append_today",
+          154,
+          186,
+          28,
+          0,
+          0
+        ],
+        [
+          "memory_read_recent",
+          188,
+          224,
+          29,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__get_date_str",
+          [
+            "buf",
+            "size",
+            "days_ago"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "memory_manager_init",
+          [],
+          [
+            "OPRT_OK"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "memory_read_long_term",
+          [
+            "buf",
+            "size"
+          ],
+          [
+            "OPRT_INVALID_PARM",
+            "OPRT_NOT_FOUND",
+            "OPRT_COM_ERROR"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "tal_api.h",
+        "stdio.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "026",
+      "path": "agent/context_builder.c",
+      "role": "上下文拼装",
+      "why": "历史、系统约束与当前输入如何分配空间？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "007": [
+          "宏",
+          "claw_fopen",
+          92,
+          44,
+          7
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          10,
+          1
+        ],
+        "009": [
+          "包含",
+          "memory/memory_manager.h",
+          1,
+          11,
+          1
+        ],
+        "011": [
+          "包含",
+          "skills/skill_loader.h",
+          1,
+          12,
+          1
+        ],
+        "012": [
+          "接口实现",
+          "context_build_system_prompt",
+          32,
+          71,
+          2
+        ],
+        "024": [
+          "直接调用",
+          "skill_loader_build_summary",
+          451,
+          158,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "memory_read_long_term",
+          104,
+          146,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        102,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "append_file",
+          40,
+          69,
+          26,
+          0,
+          0
+        ],
+        [
+          "context_build_system_prompt",
+          71,
+          170,
+          76,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "append_file",
+          [
+            "buf",
+            "size",
+            "offset",
+            "path",
+            "header"
+          ],
+          [
+            "offset"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "context_build_system_prompt",
+          [
+            "buf",
+            "size"
+          ],
+          [
+            "0",
+            "off"
+          ],
+          [],
+          [
+            "claw_malloc",
+            "claw_free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "CONTEXT_TMP_BUF_SIZE"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          113,
+          115
+        ]
+      ],
+      "branches": 1,
+      "context": [
+        "stdio.h",
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "027",
+      "path": "tools/tool_openclaw_ctrl.c",
+      "role": "控制工具",
+      "why": "控制意图在哪一层变成执行请求？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "MCP_PROPERTY_LIST_T",
+          117,
+          36,
+          6
+        ],
+        "002": [
+          "直接调用",
+          "ai_mcp_property_list_find",
+          340,
+          39,
+          3
+        ],
+        "019": [
+          "接口实现",
+          "tool_openclaw_ctrl_register",
+          38,
+          108,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        100,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__get_str_prop",
+          36,
+          44,
+          9,
+          0,
+          0
+        ],
+        [
+          "__tool_openclaw_ctrl",
+          58,
+          92,
+          28,
+          0,
+          0
+        ],
+        [
+          "tool_openclaw_ctrl_register",
+          108,
+          175,
+          63,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__get_str_prop",
+          [
+            "props",
+            "name"
+          ],
+          [
+            "NULL"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "__tool_openclaw_ctrl",
+          [
+            "properties",
+            "ret_val",
+            "user_data"
+          ],
+          [
+            "OPRT_INVALID_PARM",
+            "OPRT_OK",
+            "rt"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "tool_openclaw_ctrl_register",
+          [],
+          [
+            "rt"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "028",
+      "path": "IM/bus/message_bus.c",
+      "role": "消息所有权",
+      "why": "接收方何时能够接管入站载荷？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "021": [
+          "接口实现",
+          "message_bus_init",
+          16,
+          9,
+          7
+        ]
+      },
+      "loc": [],
+      "lines": [
+        38,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "message_bus_init",
+          9,
+          26,
+          18,
+          0,
+          0
+        ],
+        [
+          "message_bus_push_inbound",
+          28,
+          32,
+          5,
+          0,
+          0
+        ],
+        [
+          "message_bus_pop_inbound",
+          34,
+          38,
+          5,
+          0,
+          0
+        ],
+        [
+          "message_bus_push_outbound",
+          40,
+          44,
+          5,
+          0,
+          0
+        ],
+        [
+          "message_bus_pop_outbound",
+          46,
+          50,
+          5,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "message_bus_init",
+          [],
+          [
+            "OPRT_OK",
+            "rt"
+          ],
+          [],
+          [
+            "tal_queue_create_init",
+            "tal_queue_free"
+          ],
+          []
+        ],
+        [
+          "message_bus_push_inbound",
+          [
+            "msg"
+          ],
+          [
+            "OPRT_INVALID_PARM"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "message_bus_pop_inbound",
+          [
+            "msg",
+            "timeout_ms"
+          ],
+          [
+            "OPRT_INVALID_PARM"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "029",
+      "path": "src/app_im.c",
+      "role": "消息输入输出",
+      "why": "入站消息如何转给模型会话？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {
+        "003": [
+          "类型",
+          "sys_msg_t",
+          42,
+          169,
+          8
+        ],
+        "004": [
+          "接口实现",
+          "app_im_set_target",
+          51,
+          86,
+          6
+        ],
+        "006": [
+          "宏",
+          "CLAW_WS_AUTH_TOKEN",
+          67,
+          80,
+          3
+        ],
+        "007": [
+          "宏",
+          "claw_malloc",
+          121,
+          337,
+          3
+        ],
+        "010": [
+          "包含",
+          "overlay/ai_components/ai_agent/include/ai_agent.h",
+          1,
+          15,
+          1
+        ],
+        "022": [
+          "直接调用",
+          "sys_bus_push_inbound",
+          158,
+          174,
+          8
+        ],
+        "028": [
+          "转引调用",
+          "message_bus_pop_inbound",
+          34,
+          165,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        240,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__app_im_map_channel",
+          55,
+          75,
+          21,
+          0,
+          0
+        ],
+        [
+          "__app_im_ws_token_valid",
+          77,
+          84,
+          4,
+          0,
+          0
+        ],
+        [
+          "app_im_set_target",
+          86,
+          104,
+          15,
+          0,
+          0
+        ],
+        [
+          "app_im_get_channel",
+          106,
+          109,
+          4,
+          0,
+          0
+        ],
+        [
+          "app_im_get_chat_id",
+          111,
+          114,
+          4,
+          0,
+          0
+        ],
+        [
+          "__send_telegram",
+          118,
+          121,
+          4,
+          0,
+          0
+        ],
+        [
+          "__send_discord",
+          123,
+          126,
+          4,
+          0,
+          0
+        ],
+        [
+          "__send_feishu",
+          128,
+          131,
+          4,
+          0,
+          0
+        ],
+        [
+          "__send_weixin",
+          133,
+          136,
+          4,
+          0,
+          0
+        ],
+        [
+          "__send_qqbot",
+          138,
+          141,
+          4,
+          0,
+          0
+        ],
+        [
+          "__send_ws",
+          143,
+          154,
+          12,
+          0,
+          0
+        ],
+        [
+          "__im_bridge_task",
+          158,
+          179,
+          18,
+          0,
+          0
+        ],
+        [
+          "start_im_bridge",
+          181,
+          198,
+          15,
+          0,
+          0
+        ],
+        [
+          "__register_im_senders",
+          202,
+          210,
+          9,
+          0,
+          0
+        ],
+        [
+          "app_im_init_evt_cb",
+          212,
+          290,
+          67,
+          0,
+          0
+        ],
+        [
+          "app_im_init",
+          292,
+          296,
+          5,
+          0,
+          0
+        ],
+        [
+          "app_im_bot_send_message_to",
+          298,
+          349,
+          42,
+          0,
+          0
+        ],
+        [
+          "app_im_bot_send_message",
+          351,
+          354,
+          4,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__app_im_map_channel",
+          [
+            "channel"
+          ],
+          [
+            "NULL",
+            "IM_CHAN_TELEGRAM",
+            "IM_CHAN_DISCORD"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "__app_im_ws_token_valid",
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "app_im_set_target",
+          [
+            "channel",
+            "chat_id"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "INBOUND_POLL_MS",
+        "IM_BRIDGE_STACK_SIZE"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          81,
+          83
+        ],
+        [
+          188,
+          190
+        ]
+      ],
+      "branches": 2,
+      "context": [
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "030",
+      "path": "heartbeat/heartbeat.c",
+      "role": "周期性消息",
+      "why": "定时事件怎样与当前会话隔离？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "003": [
+          "类型",
+          "sys_msg_t",
+          42,
+          118,
+          3
+        ],
+        "007": [
+          "宏",
+          "claw_fopen",
+          92,
+          57,
+          5
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          16,
+          1
+        ],
+        "013": [
+          "接口实现",
+          "heartbeat_init",
+          39,
+          149,
+          6
+        ],
+        "022": [
+          "直接调用",
+          "sys_bus_push_inbound",
+          158,
+          127,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        110,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "heartbeat_has_tasks",
+          55,
+          104,
+          37,
+          0,
+          0
+        ],
+        [
+          "heartbeat_send",
+          111,
+          135,
+          22,
+          0,
+          0
+        ],
+        [
+          "heartbeat_timer_callback",
+          140,
+          145,
+          6,
+          0,
+          0
+        ],
+        [
+          "heartbeat_init",
+          149,
+          155,
+          7,
+          0,
+          0
+        ],
+        [
+          "heartbeat_start",
+          157,
+          184,
+          25,
+          0,
+          0
+        ],
+        [
+          "heartbeat_stop",
+          186,
+          194,
+          9,
+          0,
+          0
+        ],
+        [
+          "heartbeat_trigger",
+          196,
+          199,
+          4,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "heartbeat_has_tasks",
+          [],
+          [
+            "false",
+            "found_task"
+          ],
+          [],
+          [
+            "claw_malloc",
+            "claw_free"
+          ],
+          []
+        ],
+        [
+          "heartbeat_send",
+          [],
+          [
+            "false",
+            "true"
+          ],
+          [
+            "content"
+          ],
+          [
+            "claw_malloc"
+          ],
+          []
+        ],
+        [
+          "heartbeat_timer_callback",
+          [
+            "timer_id",
+            "arg"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "CLAW_HEARTBEAT_FILE",
+        "HEARTBEAT_PROMPT"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "031",
+      "path": "memory/session_manager.c",
+      "role": "会话历史",
+      "why": "完成顺序不同的工具如何归入原轮？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "007": [
+          "宏",
+          "claw_fs_mkdir",
+          106,
+          76,
+          13
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          15,
+          1
+        ],
+        "015": [
+          "接口实现",
+          "session_manager_init",
+          58,
+          73,
+          10
+        ]
+      },
+      "loc": [],
+      "lines": [
+        251,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__json_get_string",
+          27,
+          34,
+          7,
+          0,
+          0
+        ],
+        [
+          "__session_path",
+          39,
+          42,
+          4,
+          0,
+          0
+        ],
+        [
+          "__session_normalize_chat_id",
+          47,
+          71,
+          23,
+          0,
+          0
+        ],
+        [
+          "session_manager_init",
+          73,
+          80,
+          6,
+          0,
+          0
+        ],
+        [
+          "session_append",
+          82,
+          122,
+          33,
+          0,
+          0
+        ],
+        [
+          "session_get_history_json",
+          124,
+          219,
+          79,
+          0,
+          0
+        ],
+        [
+          "session_clear",
+          221,
+          249,
+          25,
+          0,
+          0
+        ],
+        [
+          "session_clear_all",
+          251,
+          297,
+          40,
+          0,
+          0
+        ],
+        [
+          "session_list",
+          299,
+          338,
+          34,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__json_get_string",
+          [
+            "item"
+          ],
+          [
+            "NULL"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "__session_path",
+          [
+            "chat_id",
+            "buf",
+            "size"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "__session_normalize_chat_id",
+          [
+            "chat_id",
+            "out",
+            "out_size"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "tal_api.h",
+        "cJSON.h",
+        "stdio.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "032",
+      "path": "tools/tool_cron.c",
+      "role": "计划工具",
+      "why": "修改计划与已投递的动作如何区分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "MCP_PROPERTY_LIST_T",
+          117,
+          30,
+          7
+        ],
+        "002": [
+          "直接调用",
+          "ai_mcp_return_value_set_str",
+          429,
+          200,
+          19
+        ],
+        "005": [
+          "类型",
+          "cron_job_t",
+          52,
+          300,
+          2
+        ],
+        "007": [
+          "宏",
+          "claw_malloc",
+          121,
+          209,
+          2
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          14,
+          1
+        ],
+        "016": [
+          "接口实现",
+          "tool_cron_register",
+          29,
+          540,
+          2
+        ],
+        "023": [
+          "直接调用",
+          "cron_add_job",
+          475,
+          374,
+          4
+        ]
+      },
+      "loc": [],
+      "lines": [
+        456,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__to_local_tm",
+          47,
+          58,
+          11,
+          0,
+          0
+        ],
+        [
+          "__local_datetime_to_epoch",
+          75,
+          123,
+          37,
+          0,
+          0
+        ],
+        [
+          "__resolve_local_datetime_to_epoch",
+          125,
+          186,
+          55,
+          0,
+          0
+        ],
+        [
+          "__tool_get_current_time",
+          194,
+          230,
+          31,
+          0,
+          0
+        ],
+        [
+          "__get_str_prop",
+          235,
+          242,
+          8,
+          0,
+          0
+        ],
+        [
+          "__get_int_prop",
+          247,
+          255,
+          9,
+          0,
+          0
+        ],
+        [
+          "__get_bool_prop",
+          260,
+          268,
+          9,
+          0,
+          0
+        ],
+        [
+          "__tool_cron_add",
+          283,
+          445,
+          135,
+          0,
+          0
+        ],
+        [
+          "__tool_cron_list",
+          452,
+          500,
+          41,
+          0,
+          0
+        ],
+        [
+          "__tool_cron_remove",
+          510,
+          533,
+          21,
+          0,
+          0
+        ],
+        [
+          "tool_cron_register",
+          540,
+          647,
+          99,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__to_local_tm",
+          [
+            "epoch",
+            "tm_out",
+            "tz_label_buf",
+            "tz_label_size"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "__local_datetime_to_epoch",
+          [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second"
+          ],
+          [
+            "-1",
+            "utc_epoch"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "__resolve_local_datetime_to_epoch",
+          [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second"
+          ],
+          [
+            "OPRT_INVALID_PARM",
+            "OPRT_OK"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [
+        "__get_int_prop",
+        "__resolve_local_datetime_to_epoch"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "tal_api.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "033",
+      "path": "tools/tool_files.c",
+      "role": "文件工具契约",
+      "why": "文件访问范围和结果归属由谁决定？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "MCP_PROPERTY_LIST_T",
+          117,
+          87,
+          6
+        ],
+        "002": [
+          "直接调用",
+          "ai_mcp_property_list_find",
+          340,
+          89,
+          25
+        ],
+        "007": [
+          "宏",
+          "claw_fopen",
+          92,
+          119,
+          15
+        ],
+        "008": [
+          "接口实现",
+          "tool_files_fs_init",
+          33,
+          606,
+          3
+        ]
+      },
+      "loc": [],
+      "lines": [
+        426,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__validate_path",
+          46,
+          78,
+          16,
+          0,
+          0
+        ],
+        [
+          "__get_str_property",
+          87,
+          94,
+          8,
+          0,
+          0
+        ],
+        [
+          "__tool_read_file",
+          106,
+          147,
+          32,
+          0,
+          0
+        ],
+        [
+          "__tool_write_file",
+          160,
+          205,
+          35,
+          0,
+          0
+        ],
+        [
+          "__tool_edit_file",
+          219,
+          315,
+          71,
+          0,
+          0
+        ],
+        [
+          "__tool_list_dir",
+          327,
+          380,
+          44,
+          0,
+          0
+        ],
+        [
+          "__str_to_lower",
+          388,
+          395,
+          8,
+          0,
+          0
+        ],
+        [
+          "__find_in_dir",
+          412,
+          478,
+          54,
+          0,
+          0
+        ],
+        [
+          "__tool_find_path",
+          494,
+          563,
+          51,
+          0,
+          0
+        ],
+        [
+          "__create_default_file",
+          572,
+          596,
+          20,
+          0,
+          0
+        ],
+        [
+          "tool_files_fs_init",
+          606,
+          651,
+          18,
+          0,
+          0
+        ],
+        [
+          "tool_files_register",
+          658,
+          737,
+          69,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__validate_path",
+          [
+            "path"
+          ],
+          [
+            "false",
+            "true"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "__get_str_property",
+          [
+            "properties",
+            "name"
+          ],
+          [
+            "NULL"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "__tool_read_file",
+          [
+            "properties",
+            "ret_val",
+            "user_data"
+          ],
+          [
+            "OPRT_INVALID_PARM",
+            "OPRT_NOT_FOUND",
+            "OPRT_MALLOC_FAILED"
+          ],
+          [],
+          [
+            "claw_malloc",
+            "claw_free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "MAX_FILE_SIZE",
+        "FIND_PATH_BUF_SIZE",
+        "FIND_PATH_MAX_QUEUE"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          56,
+          69
+        ],
+        [
+          113,
+          115
+        ],
+        [
+          169,
+          171
+        ],
+        [
+          229,
+          231
+        ],
+        [
+          610,
+          630
+        ]
+      ],
+      "branches": 5,
+      "context": [
+        "tal_api.h",
+        "cJSON.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "启动阶段装配组件和回调，条件分支决定实际可用的入口。",
+        "比较启用与关闭硬件工具的目录，说明哪些接口仍依赖 SDK。"
+      ],
+      "id": "034",
+      "path": "tools/tools_register.c",
+      "role": "工具装配",
+      "why": "注册时约定的缺省值如何影响执行？",
+      "mode": "按需对照",
+      "selected": true,
+      "kind": "核心",
+      "section": "工具契约与动作",
+      "group": null,
+      "deps": {
+        "005": [
+          "包含",
+          "cron_service/cron_service.h",
+          1,
+          15,
+          1
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          12,
+          1
+        ],
+        "009": [
+          "包含",
+          "memory/memory_manager.h",
+          1,
+          17,
+          1
+        ],
+        "011": [
+          "包含",
+          "skills/skill_loader.h",
+          1,
+          19,
+          1
+        ],
+        "013": [
+          "包含",
+          "heartbeat/heartbeat.h",
+          1,
+          16,
+          1
+        ],
+        "015": [
+          "包含",
+          "memory/session_manager.h",
+          1,
+          18,
+          1
+        ],
+        "016": [
+          "包含",
+          "tools/tool_cron.h",
+          1,
+          13,
+          1
+        ],
+        "017": [
+          "包含",
+          "tools/tool_hw.h",
+          1,
+          28,
+          1
+        ],
+        "018": [
+          "业务对照",
+          "T08→T06 硬件工具登记给出省略字段的默认解释",
+          872,
+          46,
+          2
+        ],
+        "019": [
+          "包含",
+          "tools/tool_openclaw_ctrl.h",
+          1,
+          14,
+          1
+        ],
+        "020": [
+          "接口实现",
+          "tool_registry_init",
+          18,
+          120,
+          2
+        ],
+        "023": [
+          "直接调用",
+          "cron_service_init",
+          420,
+          61,
+          2
+        ],
+        "024": [
+          "直接调用",
+          "skill_loader_init",
+          432,
+          73,
+          1
+        ],
+        "025": [
+          "直接调用",
+          "memory_manager_init",
+          95,
+          69,
+          1
+        ],
+        "027": [
+          "直接调用",
+          "tool_openclaw_ctrl_register",
+          108,
+          87,
+          1
+        ],
+        "030": [
+          "直接调用",
+          "heartbeat_init",
+          149,
+          65,
+          2
+        ],
+        "031": [
+          "直接调用",
+          "session_manager_init",
+          73,
+          70,
+          1
+        ],
+        "032": [
+          "直接调用",
+          "tool_cron_register",
+          540,
+          79,
+          1
+        ],
+        "033": [
+          "直接调用",
+          "tool_files_fs_init",
+          606,
+          58,
+          2
+        ]
+      },
+      "loc": [
+        [
+          "T06",
+          46,
+          76,
+          "按需对照",
+          "从初始化位置辨认协议、定时服务和技能目录的关系。",
+          "平台启动的成本单列，无需重读 SDK。",
+          12,
+          "",
+          "M-01、M-03、W-05、W-08",
+          [],
+          "__ai_mcp_init (46)、ai_mcp_server_init (51)、cron_service_start (62)、skill_loader_init (73)"
+        ]
+      ],
+      "lines": [
+        25,
+        0,
+        12,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__ai_mcp_init",
+          46,
+          110,
+          18,
+          12,
+          0
+        ],
+        [
+          "tool_registry_init",
+          120,
+          129,
+          7,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__ai_mcp_init",
+          [
+            "data"
+          ],
+          [
+            "rt"
+          ],
+          [],
+          [
+            "tool_files_fs_init",
+            "cron_service_init",
+            "heartbeat_init",
+            "memory_manager_init"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          23,
+          25
+        ],
+        [
+          31,
+          33
+        ],
+        [
+          35,
+          37
+        ],
+        [
+          39,
+          41
+        ],
+        [
+          50,
+          55
+        ],
+        [
+          82,
+          84
+        ],
+        [
+          95,
+          97
+        ],
+        [
+          100,
+          102
+        ],
+        [
+          104,
+          106
+        ]
+      ],
+      "branches": 9,
+      "context": [
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "035",
+      "path": "overlay/ai_components/ai_agent/src/ai_agent.c",
+      "role": "Agent 组件适配",
+      "why": "应用回调和 SDK 事件如何区分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        140,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__ai_agent_event_cb",
+          63,
+          97,
+          19,
+          0,
+          0
+        ],
+        [
+          "__ai_agent_media_attr_cb",
+          104,
+          124,
+          7,
+          0,
+          0
+        ],
+        [
+          "__ai_agent_media_data_cb",
+          134,
+          155,
+          11,
+          0,
+          0
+        ],
+        [
+          "__ai_agent_text_cb",
+          164,
+          167,
+          4,
+          0,
+          0
+        ],
+        [
+          "__ai_agent_alert_cb",
+          174,
+          185,
+          9,
+          0,
+          0
+        ],
+        [
+          "session_init_cb",
+          195,
+          200,
+          6,
+          0,
+          0
+        ],
+        [
+          "ai_agent_init",
+          206,
+          251,
+          14,
+          0,
+          0
+        ],
+        [
+          "ai_agent_deinit",
+          257,
+          262,
+          5,
+          0,
+          0
+        ],
+        [
+          "ai_agent_send_text",
+          269,
+          279,
+          9,
+          0,
+          0
+        ],
+        [
+          "ai_agent_send_file",
+          287,
+          296,
+          8,
+          0,
+          0
+        ],
+        [
+          "ai_agent_send_image",
+          304,
+          314,
+          9,
+          0,
+          0
+        ],
+        [
+          "ai_agent_cloud_alert",
+          321,
+          355,
+          28,
+          0,
+          0
+        ],
+        [
+          "ai_agent_role_switch",
+          362,
+          378,
+          11,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__ai_agent_event_cb",
+          [
+            "type",
+            "ptype",
+            "eid"
+          ],
+          [
+            "OPRT_OK"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "__ai_agent_media_attr_cb",
+          [
+            "attr"
+          ],
+          [
+            "OPRT_OK"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "__ai_agent_media_data_cb",
+          [
+            "type",
+            "data",
+            "len",
+            "total_len"
+          ],
+          [
+            "rt"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 12,
+      "context": [
+        "tal_api.h",
+        "cJSON.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "036",
+      "path": "agent/agent_loop.h",
+      "role": "执行后的信息回收",
+      "why": "工具结果压入历史时保留了多少原始信息？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__AGENT_LOOP_H__"
+      ],
+      "prot": [
+        "agent_loop_init",
+        "build_current_context",
+        "agent_loop_set_last_response",
+        "agent_loop_notify_turn_done",
+        "agent_loop_in_tool_loop"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          13,
+          15
+        ],
+        [
+          54,
+          56
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [
+        "把一次工具结果压缩进历史时，当前回合与迟到回调可能跨越同一把锁。",
+        "结束当前回合后送回旧结果，检查新会话历史与旧调用号各自归属。"
+      ],
+      "id": "037",
+      "path": "agent/agent_loop.c",
+      "role": "执行后的信息回收",
+      "why": "工具结果压入历史时保留了多少原始信息？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "宿主、调度与组件覆盖",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "MCP_RETURN_VALUE_T",
+          127,
+          151,
+          2
+        ],
+        "002": [
+          "业务对照",
+          "T01→T04 先分清原始调用、回调结果和历史摘要",
+          1076,
+          150,
+          3
+        ],
+        "003": [
+          "类型",
+          "sys_msg_t",
+          42,
+          387,
+          3
+        ],
+        "004": [
+          "包含",
+          "include/app_im.h",
+          1,
+          33,
+          1
+        ],
+        "007": [
+          "宏",
+          "claw_free",
+          122,
+          392,
+          2
+        ],
+        "008": [
+          "包含",
+          "tools/tool_files.h",
+          1,
+          23,
+          1
+        ],
+        "010": [
+          "包含",
+          "overlay/ai_components/ai_agent/include/ai_agent.h",
+          1,
+          34,
+          1
+        ],
+        "012": [
+          "包含",
+          "agent/context_builder.h",
+          1,
+          22,
+          1
+        ],
+        "022": [
+          "直接调用",
+          "sys_bus_pop_inbound",
+          164,
+          388,
+          2
+        ],
+        "023": [
+          "业务对照",
+          "T05→T04 定时消息可以迟到，轮次边界与消息触发分开",
+          294,
+          150,
+          1
+        ],
+        "026": [
+          "直接调用",
+          "context_build_system_prompt",
+          71,
+          314,
+          1
+        ],
+        "029": [
+          "直接调用",
+          "app_im_set_target",
+          86,
+          396,
+          3
+        ],
+        "035": [
+          "直接调用",
+          "ai_agent_send_text",
+          269,
+          370,
+          1
+        ],
+        "036": [
+          "接口实现",
+          "build_current_context",
+          27,
+          229,
+          6
+        ]
+      },
+      "loc": [
+        [
+          "T04",
+          150,
+          224,
+          "主读",
+          "执行钩子压缩结果写历史，互斥保护当前轮的最后一项。",
+          "单个最后结果不能替代多个调用的逐项清单。",
+          67,
+          "T-02",
+          "",
+          [
+            "MCP_RETURN_VALUE_T"
+          ],
+          "__on_tool_executed (150)、MCP_RETURN_VALUE_T (151)、build_current_context (213)、s_turn (216)"
+        ]
+      ],
+      "lines": [
+        327,
+        67,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__json_get_string",
+          76,
+          83,
+          7,
+          0,
+          0
+        ],
+        [
+          "__oprt_to_str",
+          120,
+          141,
+          22,
+          0,
+          0
+        ],
+        [
+          "build_current_context",
+          229,
+          254,
+          21,
+          0,
+          0
+        ],
+        [
+          "__on_tool_executed",
+          150,
+          224,
+          67,
+          67,
+          0
+        ],
+        [
+          "agent_loop_in_tool_loop",
+          261,
+          264,
+          4,
+          0,
+          0
+        ],
+        [
+          "agent_loop_set_last_response",
+          273,
+          282,
+          10,
+          0,
+          0
+        ],
+        [
+          "agent_loop_notify_turn_done",
+          290,
+          295,
+          6,
+          0,
+          0
+        ],
+        [
+          "__build_and_send",
+          308,
+          371,
+          56,
+          0,
+          0
+        ],
+        [
+          "agent_loop_task",
+          380,
+          496,
+          80,
+          0,
+          0
+        ],
+        [
+          "agent_loop_start_cb",
+          498,
+          515,
+          14,
+          0,
+          0
+        ],
+        [
+          "agent_loop_init_evt_cb",
+          517,
+          575,
+          35,
+          0,
+          0
+        ],
+        [
+          "agent_loop_init",
+          580,
+          584,
+          5,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__on_tool_executed",
+          [
+            "tool_name",
+            "rt",
+            "ret_val",
+            "user_data"
+          ],
+          [],
+          [
+            "tool_called",
+            "tool_call_ok"
+          ],
+          [
+            "cJSON_free",
+            "tal_mutex_lock",
+            "tal_mutex_unlock"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "turn_state_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "TCLAW_AGENT_STACK",
+        "TCLAW_CONTEXT_BUF_SIZE",
+        "TCLAW_HISTORY_MAX_COUNT",
+        "TOOL_LOOP_MAX",
+        "TURN_WAIT_MS",
+        "TOOL_RESULT_BUF_SIZE",
+        "LAST_RESPONSE_MAX",
+        "GREETING_MESSAGE"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          525,
+          527
+        ],
+        [
+          546,
+          548
+        ],
+        [
+          565,
+          567
+        ]
+      ],
+      "branches": 3,
+      "context": [
+        "cJSON.h",
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "038",
+      "path": "src/tclaw_chat.c",
+      "role": "会话入口",
+      "why": "新的输入何时成为一个独立回合？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {
+        "003": [
+          "包含",
+          "include/sys_bus.h",
+          1,
+          25,
+          1
+        ],
+        "004": [
+          "包含",
+          "include/app_im.h",
+          1,
+          24,
+          1
+        ],
+        "010": [
+          "包含",
+          "overlay/ai_components/ai_agent/include/ai_agent.h",
+          1,
+          12,
+          1
+        ],
+        "014": [
+          "接口实现",
+          "tclaw_chat_init",
+          29,
+          229,
+          2
+        ],
+        "029": [
+          "直接调用",
+          "app_im_bot_send_message",
+          351,
+          196,
+          1
+        ],
+        "036": [
+          "包含",
+          "agent/agent_loop.h",
+          1,
+          21,
+          1
+        ],
+        "037": [
+          "直接调用",
+          "agent_loop_in_tool_loop",
+          261,
+          195,
+          4
+        ]
+      },
+      "loc": [],
+      "lines": [
+        69,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "__printf_free_heap_tm_cb",
+          58,
+          70,
+          5,
+          0,
+          0
+        ],
+        [
+          "__ai_chat_handle_event",
+          132,
+          223,
+          51,
+          0,
+          0
+        ],
+        [
+          "tclaw_chat_init",
+          229,
+          275,
+          13,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "__printf_free_heap_tm_cb",
+          [
+            "timer_id",
+            "arg"
+          ],
+          [],
+          [],
+          [
+            "tal_system_get_free_heap_size"
+          ],
+          []
+        ],
+        [
+          "__ai_chat_handle_event",
+          [
+            "event"
+          ],
+          [],
+          [],
+          [
+            "tal_malloc"
+          ],
+          []
+        ],
+        [
+          "tclaw_chat_init",
+          [],
+          [
+            "OPRT_OK"
+          ],
+          [
+            "default_mode",
+            "default_vol",
+            "evt_cb"
+          ],
+          [
+            "ai_chat_init",
+            "tal_sw_timer_create"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "PRINTF_FREE_HEAP_TTIME",
+        "DISP_NET_STATUS_TIME",
+        "STREAM_DATA_MAX_LEN"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 14,
+      "context": [
+        "tal_api.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "039",
+      "path": "src/tuya_app_main.c",
+      "role": "应用启动",
+      "why": "何时可以开始接收第一条业务消息？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "任务与系统总线",
+      "group": null,
+      "deps": {
+        "003": [
+          "包含",
+          "include/sys_bus.h",
+          1,
+          53,
+          1
+        ],
+        "004": [
+          "包含",
+          "include/app_im.h",
+          1,
+          52,
+          1
+        ],
+        "006": [
+          "宏",
+          "TUYA_OPENSDK_UUID",
+          28,
+          343,
+          3
+        ],
+        "007": [
+          "直接调用",
+          "app_cfg_get_product_id",
+          185,
+          350,
+          2
+        ],
+        "014": [
+          "包含",
+          "include/tclaw_chat.h",
+          1,
+          50,
+          1
+        ],
+        "020": [
+          "包含",
+          "tools/tools_register.h",
+          1,
+          54,
+          1
+        ],
+        "022": [
+          "直接调用",
+          "sys_bus_init",
+          77,
+          388,
+          1
+        ],
+        "029": [
+          "直接调用",
+          "app_im_init",
+          292,
+          398,
+          1
+        ],
+        "034": [
+          "直接调用",
+          "tool_registry_init",
+          120,
+          408,
+          1
+        ],
+        "036": [
+          "包含",
+          "agent/agent_loop.h",
+          1,
+          57,
+          1
+        ],
+        "037": [
+          "直接调用",
+          "agent_loop_init",
+          580,
+          418,
+          1
+        ],
+        "038": [
+          "直接调用",
+          "tclaw_chat_init",
+          229,
+          393,
+          1
+        ]
+      },
+      "loc": [],
+      "lines": [
+        218,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "user_log_output_cb",
+          84,
+          87,
+          4,
+          0,
+          0
+        ],
+        [
+          "user_upgrade_notify_on",
+          96,
+          120,
+          22,
+          0,
+          0
+        ],
+        [
+          "audio_dp_obj_proc",
+          122,
+          147,
+          19,
+          0,
+          0
+        ],
+        [
+          "ai_audio_volume_upload",
+          149,
+          163,
+          11,
+          0,
+          0
+        ],
+        [
+          "user_event_handler_on",
+          172,
+          289,
+          69,
+          0,
+          0
+        ],
+        [
+          "user_network_check",
+          298,
+          303,
+          6,
+          0,
+          0
+        ],
+        [
+          "user_main",
+          305,
+          434,
+          83,
+          0,
+          0
+        ],
+        [
+          "main",
+          444,
+          447,
+          4,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "user_log_output_cb",
+          [
+            "str"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "user_upgrade_notify_on",
+          [
+            "client",
+            "upgrade"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "audio_dp_obj_proc",
+          [
+            "dpobj"
+          ],
+          [
+            "OPRT_OK"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "PROJECT_VERSION",
+        "DPID_VOLUME"
+      ],
+      "prot": [
+        "app_cli_init"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 14,
+      "context": [
+        "cJSON.h",
+        "tal_api.h"
+      ]
+    }
+  ]
+}

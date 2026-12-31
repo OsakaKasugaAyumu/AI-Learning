@@ -1,0 +1,522 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>vdb · 从底向上源码阅读指南 · 纯 C 学 AI</title><style>:root {
+  color-scheme:light;
+  --paper:#faf7ee; --ink:#202c2a; --muted:#53625c; --line:#cbcdc0;
+  --green:#075d53; --terra:#863b27; --tint:#f1f2e8;
+  --serif:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;
+  --ui:system-ui,"Microsoft YaHei",sans-serif;
+  --code:Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1.05rem/1.85 var(--serif)}
+html{scroll-padding-top:1.2rem}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+a{color:var(--green);text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{color:var(--terra)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+[hidden]{display:none!important}
+header{border-top:5px solid var(--green);border-bottom:1px solid var(--line)}
+.wrap,main,footer{max-width:65rem;margin:auto;padding-inline:clamp(1rem,4vw,3.2rem)}
+.wrap,.nav,.links,.pair,.pager,.tools,.tagrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:.36rem 1.2rem}
+.wrap,.pager{justify-content:space-between}
+.wrap{padding-block:.7rem;font:600 .88rem/1.6 var(--ui)}
+.brand,.nav a{text-decoration:none;color:var(--ink)}
+.brand b{color:var(--green);letter-spacing:.055em}
+.nav{justify-content:start;gap:.15rem 1.5rem;padding-block:.12rem 0}
+.nav a{padding:.14rem 0 .52rem;border-bottom:3px solid transparent;color:var(--muted)}
+.nav a:hover,.nav a[aria-current]{color:var(--green);border-color:currentColor}
+.eyebrow,.stamp,.num{font:650 .76rem/1.65 var(--ui);letter-spacing:.075em;color:var(--terra)}
+.hero{padding:clamp(1.4rem,4vw,2.8rem) 0 1.15rem;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.9rem,4.2vw,3.05rem);letter-spacing:-.025em;line-height:1.26;margin:.35rem 0 .7rem}
+h2{font-size:clamp(1.28rem,2.8vw,1.7rem);line-height:1.45;margin:.15rem 0 .55rem}
+h3{font-size:clamp(1.18rem,2.45vw,1.53rem);line-height:1.45;margin:.26rem 0 .4rem}
+.lead{font-size:1.12rem;max-width:49rem}
+section{padding:1.35rem 0 .25rem}
+section+section{border-top:1px solid var(--line);margin-top:1.28rem}
+.pair,.entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.25rem;align-items:stretch;margin:.75rem 0}
+.choice{background:var(--tint);border-top:3px solid var(--green);padding:.85rem 1rem .95rem;font-size:.98rem}
+.links,.pager,.hint,.meta,.flag,footer,.tools,summary,.next{font:.9rem/1.75 var(--ui)}
+.links,.pager,.tools,.meta{margin-top:.63rem}
+.links a,.pager a,summary,.next a{font-weight:600}
+.hint,.meta,footer{color:var(--muted)}
+.note,.prompt{font:.92rem/1.75 var(--ui);border-left:3px solid var(--green);padding-left:.8rem;margin:.8rem 0}
+.prompt{background:var(--tint);padding:.65rem .9rem;margin:1.05rem 0}
+.prompt p+p{margin-top:.5rem}
+dl{margin:.8rem 0}
+dl>div{display:grid;grid-template-columns:minmax(11rem,1fr) minmax(0,3.15fr);gap:.2rem 1rem;border-top:1px solid var(--line);padding:.58rem 0}
+dt{color:var(--green);font:650 .94rem/1.8 var(--ui)}
+dd{font-size:.99rem}
+code,.mono{font: .9em/1.6 var(--code);overflow-wrap:anywhere}
+p,dd,h1,h2,h3,.pager,.entries,aside,.meta{overflow-wrap:anywhere}
+footer{margin-top:1.9rem;padding-block:1rem 2.35rem;border-top:1px solid var(--line)}
+summary{color:var(--green);cursor:pointer}
+details{margin-top:.8rem}
+.tools{gap:.5rem}
+button,input{font:inherit;color:var(--green);border:1px solid var(--line);background:transparent;padding:.26rem .7rem;border-radius:.23rem;cursor:pointer}
+input{min-width:0;width:min(100%,28rem);border-color:#899991;cursor:text;background:#fffdf7;color:var(--ink)}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.entries{gap:0 1.65rem;list-style:none;padding:0}
+.entries li{border-top:1px solid var(--line);padding:.65rem 0 .85rem}
+.tagrow{gap:.2rem .7rem;align-items:center}
+.flag{font-size:.77rem;color:var(--terra);font-weight:600}
+.entries li a{font:600 .99rem/1.55 var(--code)}
+.entries p{font-size:.98rem}
+.road{display:flex;gap:.25rem 1rem;flex-wrap:wrap;padding-top:.65rem;font:.89rem/1.7 var(--ui)}
+.lesson{max-width:75rem}
+.layout{display:grid;grid-template-columns:minmax(11.5rem,15rem) minmax(0,1fr);gap:clamp(1.8rem,4vw,3.5rem);padding-top:1.45rem;align-items:start}
+aside{position:sticky;top:1rem;border-top:2px solid var(--green);padding:.7rem 0;max-height:calc(100vh - 2rem);overflow:auto;font:.87rem/1.65 var(--ui)}
+aside h2{color:var(--green);font:650 .9rem/1.65 var(--ui)}
+aside a{display:block;text-decoration:none;padding:.23rem .16rem}
+aside a[aria-current]{font-weight:650;background:#e4ebdc;border-left:3px solid var(--green);padding-left:.48rem}
+aside a:hover{text-decoration:underline}
+aside details{border-top:1px solid var(--line);padding-top:.5rem}
+article{min-width:0}
+article h1{font-size:clamp(1.45rem,3.3vw,2.18rem)}
+article h2{font-size:1.26rem;margin-top:1.12rem}
+article .lead{font-size:1.03rem}
+.pager{border-block:1px solid var(--line);padding:.7rem 0}
+.pins{list-style:none;padding:0;margin:.5rem 0 1rem}
+.pins li{border-top:1px solid var(--line);padding:.3rem 0;font:.86rem/1.65 var(--code)}
+.pins a{display:grid;grid-template-columns:4.25rem minmax(0,1fr);text-decoration:none;gap:.2rem}
+.pins span{color:var(--terra)}
+.pins code{font-size:1em}
+.dep{font:.88rem/1.9 var(--ui);margin-top:.35rem}
+.dep a{white-space:normal;margin-right:.65rem;overflow-wrap:anywhere}
+.source{overflow-x:auto;background:#fffdf6;border-block:1px solid var(--line);margin:.8rem 0;font:.89rem/1.63 var(--code);tab-size:4}
+.row{display:flex;min-width:100%;width:max-content;white-space:pre;scroll-margin-top:4rem}
+.row:target{background:#f9e6b6;box-shadow:inset 3px 0 var(--terra)}
+.row:hover:not(:target){background:#eff2e9}
+.ln{display:inline-block;width:4.1rem;text-align:right;color:#65736b;border-right:1px solid #deded2;padding-right:.76rem;margin-right:.82rem;user-select:none;text-decoration:none;position:sticky;left:0;background:#f4f3e9}
+.row:target .ln{background:#f3dda5;color:var(--terra)}
+.srcbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;padding:.5rem 0;background:var(--paper);font:600 .83rem/1.6 var(--ui);gap:.3rem .65rem;border-bottom:1px solid var(--line)}
+.srcbar a{overflow-wrap:anywhere}
+.srcbar button{padding:.05rem .4rem}
+.source.soft .row{width:100%;white-space:pre-wrap}
+.source.soft .line{min-width:0;overflow-wrap:anywhere;padding-right:.45rem}
+.ln{flex:none}
+.c,.cm,.c1,.cs,.ch{color:#5a7064;font-style:italic}
+.k,.kd,.kr,.kn,.kt,.kc,.o+.k{color:#075d53;font-weight:600}
+.s,.s1,.s2,.sc,.se,.cpf{color:#943c24}
+.cp,.m,.mi,.mh,.mf{color:#734981}
+.nf{color:#145586;font-weight:600}
+@media(max-width:52rem){
+.layout{display:block}aside{position:static;max-height:none;margin:0 0 1.35rem;border-bottom:1px solid var(--line)}
+aside .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .5rem}
+.source{font-size:.82rem}.ln{width:3rem;padding-right:.5rem;margin-right:.5rem}
+}
+@media(max-width:44rem){
+.pair,.entries,dl>div{grid-template-columns:minmax(0,1fr)}.nav{column-gap:.9rem}.stamp{display:none}
+.wrap{font-size:.83rem}.lead{font-size:1.02rem}.pager{gap:.45rem}.hero{padding-top:1.3rem}
+}
+@media print{aside,.tools,.srcbar,.pager,.nav{display:none}.layout{display:block}.row{white-space:pre-wrap;width:100%}.source{font-size:9pt}.line{overflow-wrap:anywhere}.choice{break-inside:avoid}}
+
+@media(max-width:44rem){
+ .source.soft .line>.w:first-child{font-size:.22em}
+ .source.soft .line{line-height:1.65}
+ .source.soft .row{padding:.08rem 0}
+}
+
+.primary{color:#fff;background:var(--green);padding:.42rem .9rem;text-decoration:none;border-radius:.15rem}
+.primary:hover{color:#fff;background:var(--terra)}
+.step dd,.focus{font:.94rem/2 var(--code)}
+.step dd a{display:inline-block;max-width:100%}
+.step dl>div{grid-template-columns:5.5rem minmax(0,1fr)}
+.step:target h2{color:var(--green)}
+.focus{font:.9rem/1.9 var(--ui);padding:.6rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.focus div a:not(:first-child){font-family:var(--code);white-space:nowrap}
+.walk{border-top:1px solid var(--line);padding:.65rem 0 0}
+.walk summary{font-weight:600;font-size:1rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.9rem/1.7 var(--code);color:#153a35;background:var(--tint);padding:.85rem}
+#run h3{margin-top:1rem;font-size:1.12rem}
+#run h3 a{font:600 .86rem/1.7 var(--ui)}
+@media(max-width:44rem){.step dl>div{grid-template-columns:minmax(0,1fr)}.step dd{font-size:.87rem}}
+
+@media(min-width:55rem){.pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:44.01rem) and (max-width:54.99rem){.pair>.choice:last-child{grid-column:1/-1}}
+.path{display:block;line-height:2.1}
+.path a{display:inline-block}
+.choice h3{font-size:1.21rem}
+.choice summary{font-size:.88rem}
+.choice details{border-top:1px solid var(--line);padding-top:.55rem}
+.choice details p{margin-top:.4rem}
+.num{font:600 .84rem var(--code);margin-right:.45rem}
+.step .hint{margin:.2rem 0;color:var(--ink)}
+
+
+/* Only extensions for this volume. The original Harness reader is loaded first. */
+html{scroll-padding-top:1rem}
+.chapter{max-width:74rem}
+.chapter .lead{max-width:51rem}
+.chapter section{scroll-margin-top:.25rem}
+.chapter h1 b{color:var(--green)}
+.chapter .lead+.links{margin-top:1.05rem}
+.chapter .layout{grid-template-columns:minmax(10rem,13.2rem) minmax(0,1fr);gap:clamp(1.3rem,3.7vw,3rem)}
+.chapter .aside-title{font:650 .8rem/1.7 var(--ui);letter-spacing:.06em;color:var(--terra)}
+.chapter aside a{padding:.22rem .1rem}
+.chapter aside .aside-title:not(:first-child){margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}
+.chapter .diagram{padding:.85rem 1rem;border-block:1px solid var(--line);background:var(--tint);color:var(--green);font:600 .94rem/1.9 var(--ui);overflow-wrap:anywhere}
+.chapter article p+p{margin-top:.65rem}
+.chapter .figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:1.1rem 0 .55rem}
+.chapter .figures>div{border-top:1px solid var(--line);padding:.55rem .15rem 0;font:.85rem/1.55 var(--ui);color:var(--muted)}
+.chapter .figures b{display:block;font:normal 1.75rem/1.25 var(--serif);font-variant-numeric:tabular-nums;color:var(--green)}
+.chapter .figures>div:last-child b{color:var(--terra)}
+.chapter dl>div{grid-template-columns:minmax(8rem,1fr) minmax(0,3.6fr)}
+.chapter dd,.chapter dt{min-width:0;overflow-wrap:anywhere}
+.chapter .strip{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:.7rem 0}
+.chapter .strip a{color:var(--green);font:600 .88rem/1.75 var(--ui);text-decoration:underline;text-underline-offset:.2rem}
+.chapter .filterbar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--green);padding:.28rem 0 .42rem;z-index:3}
+.chapter .filterbar .tools{margin:.25rem 0;gap:.45rem}
+.chapter .filterbar button{font-weight:600;min-height:2.4rem}
+.chapter .filterbar input{flex:1 1 11.75rem;width:10rem;max-width:100%;height:2.4rem;min-width:0}
+.chapter .count{font:.83rem/1.45 var(--ui);color:var(--muted);margin-top:.28rem}
+.chapter .file{margin:0;border-bottom:1px solid var(--line);scroll-margin-top:9rem}
+.chapter .file:target,.chapter .file[open]{background:#fffcf3}
+.chapter .file>summary{display:grid;grid-template-columns:2.3rem minmax(0,1fr) auto 1rem;padding:.73rem .1rem;gap:.5rem;align-items:baseline;color:var(--ink)}
+.chapter .file>summary:hover{background:var(--tint)}
+.chapter .file>summary::-webkit-details-marker{display:none}
+.chapter .file>summary:after{content:'＋';color:var(--green);text-align:end;grid-column:4;grid-row:1}
+.chapter .file[open]>summary:after{content:'−'}
+.chapter .file .index{font:.91rem/1.5 var(--code);color:var(--terra)}
+.chapter .file summary code{font:600 .93rem/1.55 var(--code);color:var(--green)}
+.chapter .file .sub{display:block;color:var(--muted);font:normal .88rem/1.58 var(--ui);margin-top:.12rem}
+.chapter .reading{font:500 .8rem/1.55 var(--ui);color:var(--muted);text-align:right;white-space:nowrap}
+.chapter .file[data-chosen="1"] .reading{font-weight:650;color:var(--terra)}
+.chapter .file-body{padding:.2rem clamp(.25rem,2vw,1rem) 1.25rem}
+.chapter .file-body h3{font:600 1.08rem/1.65 var(--serif);color:var(--green)}
+.chapter .file-body dl>div{grid-template-columns:6.25rem minmax(0,1fr)}
+.chapter .file-body dd,.chapter .file-body dt{font-size:.92rem}
+.chapter .file-body details{margin:.6rem 0;border-top:1px dashed var(--line);padding-top:.45rem}
+.chapter .file-body .piece{margin:.65rem 0 1rem;padding:.22rem 0 .22rem .85rem;border-left:3px solid var(--green);scroll-margin-top:9rem}
+.chapter .file-body .piece[data-role="接线"],.chapter .file-body .piece[data-role="按需对照"]{border-color:var(--terra)}
+.chapter .piece:target{background:var(--tint)}
+.chapter .piece p{font-size:.97rem;margin:.23rem 0}
+.chapter .piece .meta,.chapter .piece .hint{font: .86rem/1.68 var(--ui)}
+.chapter .piece .meta a{font-weight:600}
+.chapter .dep{font:.87rem/1.7 var(--ui);border-top:1px dotted var(--line);margin:.25rem 0;padding:.26rem 0}
+.chapter .dep code{font:.84rem/1.6 var(--code)}
+.chapter .func{padding-left:1.85rem;color:var(--muted);font:.81rem/1.9 var(--ui);margin:.45rem 0}
+.chapter .func li{padding:.2rem 0;overflow-wrap:anywhere;border-bottom:1px dotted var(--line)}
+.chapter .func li::marker{color:var(--terra)}
+.chapter .func code{font-size:.85rem}
+.chapter .func .hot{background:var(--tint);color:var(--ink)}
+.chapter .stamp{color:var(--terra);font:.82rem/1.68 var(--ui)}
+.chapter a,.chapter span,.chapter li,.chapter summary{overflow-wrap:anywhere}
+.chapter .compact{font:.89rem/1.75 var(--ui)}
+.chapter .helpline{padding:.58rem 0}
+.chapter .back{margin:.62rem 0 .3rem;font:.86rem/1.8 var(--ui)}
+.chapter .index-list{list-style:none;padding:0}
+.chapter .index-list>li{margin:0;padding:.82rem 0;border-top:1px solid var(--line)}
+.chapter .index-list h3{margin-top:.15rem}
+.chapter .index-list p{margin:.25rem 0}
+.chapter .reading-nav{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:.8rem}
+.chapter .mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+.chapter .mini-grid>div{padding:.85rem;border-block-start:2px solid var(--green);background:var(--tint)}
+.chapter .mini-grid h3{margin:0 0 .4rem;font-size:1.1rem}
+.chapter .mini-grid p{font-size:.98rem}
+.chapter .targets{padding:.7rem 0;border-block-start:1px solid var(--line)}
+.chapter .targets>summary{font:600 1rem/1.65 var(--serif)}
+.chapter .targets:target{background:var(--tint)}
+.chapter .letter{font:600 .82rem/1.65 var(--code);color:var(--terra);margin-right:.45rem}
+.chapter .scroll{overflow-x:auto}
+.chapter table{border-collapse:collapse;width:100%;font:.87rem/1.72 var(--ui);font-variant-numeric:tabular-nums}
+.chapter th,.chapter td{text-align:left;padding:.43rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.chapter th{color:var(--green)}
+.chapter .tick{display:inline-block;color:var(--terra)}
+@media(max-width:56rem){
+ .chapter .layout{grid-template-columns:minmax(0,1fr);padding-top:.8rem;gap:.6rem}
+ .chapter aside{position:static;max-height:none;border:0;padding:0}
+ .chapter aside a{display:inline-block;margin-right:.76rem}
+ .chapter aside .guide-nav{display:none}
+ .chapter .layout article{min-width:0}
+ .chapter .layout article section:first-child{padding-top:.6rem}
+}
+@media(max-width:43rem){
+ .chapter .figures{grid-template-columns:1fr 1fr}
+ .chapter .figures b{font-size:1.55rem}
+ .chapter .filterbar .tools{flex-wrap:wrap}
+ .chapter .filterbar input{flex-basis:100%;font-size:1rem}
+ .chapter .filterbar button{font-size:.82rem;padding:.28rem .55rem}
+ .chapter .file,.chapter .file-body .piece{scroll-margin-top:11.5rem}
+ .chapter .file>summary{grid-template-columns:1.95rem minmax(0,1fr) .9rem;gap:.22rem .35rem;padding-block:.68rem}
+ .chapter .file>summary:after{grid-column:3}
+ .chapter .reading{grid-row:2;grid-column:2;text-align:left}
+ .chapter .file .sub{font-size:.84rem}
+ .chapter .file summary code{font-size:.85rem}
+ .chapter dl>div,.chapter .file-body dl>div,.chapter .mini-grid{grid-template-columns:minmax(0,1fr)}
+ .chapter .file-body .piece{padding-left:.65rem}
+ .chapter .file-body h3{font-size:1.03rem}
+ .chapter .hero h1{font-size:1.85rem}
+ .chapter .lead{font-size:1.02rem}
+}
+@media print{
+ .chapter .filterbar,.chapter .helpline,.chapter .back,.chapter aside,.chapter .reading-nav,.chapter button{display:none!important}
+ .chapter .layout,.chapter .file-body{display:block}
+ .chapter .file,.chapter .targets{break-inside:auto}
+ .chapter .file>summary{break-after:avoid}
+ .chapter .piece,.chapter dl>div{break-inside:avoid}
+ .chapter .file-body{padding-bottom:.5rem}
+ .chapter .file>summary:after{content:''}
+ .chapter .file[hidden]{display:none!important}
+ .chapter .file[open] .file-body details:not([open])>:not(summary){display:none!important}
+}
+.chapter .targets>summary{display:flex;align-items:baseline;gap:.3rem;list-style:none}
+.chapter .targets>summary::-webkit-details-marker{display:none}
+.chapter .targets>summary:after{content:'＋';margin-left:auto}
+.chapter .targets[open]>summary:after{content:'−'}
+.chapter .targets[open]>summary{margin-bottom:.65rem}
+.chapter .targets .flag{margin-left:auto;font-weight:500}
+.chapter .targets .letter,.chapter .targets .flag{flex-shrink:0}
+.chapter .targets>p,.chapter .targets>dl{margin-inline:.3rem}
+.chapter .targets>details{margin:.5rem .3rem}
+.chapter article>section>h2:first-child{margin-top:.1rem}
+.chapter .choices{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .65rem}
+.chapter .choices label{font:.88rem/1.7 var(--ui);padding:.33rem .15rem;cursor:pointer}
+.chapter .choices input{width:1rem;height:1rem;vertical-align:middle;accent-color:var(--green);cursor:pointer}
+.chapter .cost-pick{background:var(--tint);border-left:3px solid var(--green);padding:.5rem 1rem;margin:.8rem 0}
+.chapter .cost-pick details{margin:0}
+.chapter .cost-pick output{display:block;color:var(--terra);font:600 .94rem/1.7 var(--ui);margin:.6rem 0}
+.chapter [id^="step-"],.chapter [id^="repo-"]{scroll-margin-top:.5rem}
+@media(max-width:43rem){
+ .chapter .choices{grid-template-columns:1fr}
+ .chapter .ability>summary{display:block}
+ .chapter .ability>summary:after{float:right}
+ .chapter .ability>summary .flag{display:block;margin-left:2rem}
+ .chapter .task>summary{font-size:.96rem}
+ .chapter .targets>p,.chapter .targets>dl{margin-inline:0}
+ .chapter #words{width:100%;font-size:1rem}
+}
+@media print{
+ .chapter .choices,.chapter #filters,.chapter #words{display:none}
+ .chapter .targets>summary:after{content:''}
+}
+
+.chapter .process>div{display:grid;grid-template-columns:7em 1fr;gap:.3rem;padding:.65rem 0;border-top:1px solid var(--line)}
+.chapter .process{margin:1rem 0;font:.95rem/1.86 var(--ui)}
+.chapter .process b{color:var(--terra)}
+.chapter .decision-text{margin:.7rem 0}
+.chapter #decision h3{margin-top:.25rem}
+.chapter .targets summary{overflow-wrap:anywhere}
+.chapter .targets[open]{padding-bottom:1rem}
+@media(max-width:43rem){.chapter .process>div{grid-template-columns:1fr}}
+@media print{.chapter .decision-text[hidden]{display:block!important}}
+
+.chapter .links .primary{background:var(--green);color:white;text-decoration:none;border-radius:.24rem;padding:.36rem .8rem}
+.chapter .links .primary:hover{background:var(--terra)}
+.chapter .line-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.chapter .line-head>a{font:600 1.15rem/1.5 var(--code);overflow-wrap:anywhere}
+.chapter .books .question{font-size:1.12rem;font-weight:600;line-height:1.55}
+.chapter .books .compact{color:var(--muted)}
+.chapter .books .strip{margin-bottom:.2rem}
+.chapter #compare table{min-width:40rem}
+.chapter #compare td{white-space:nowrap;text-align:right}
+.chapter #compare td:first-child{text-align:left}
+.chapter #compare th{text-align:right}
+.chapter #compare th:first-child{text-align:left}
+.chapter #compare tr:last-child td{color:var(--terra);font-weight:600}
+.chapter #compare .scroll{margin:.9rem 0}
+.chapter #guides>h3{color:var(--green);font-size:1.1rem;margin-top:1.4rem}
+@media(max-width:43rem){
+ .chapter .books .strip{gap:.5rem .95rem}
+ .chapter .line-head{gap:.25rem}
+ .chapter .mini-grid{gap:.64rem}
+}
+
+.part-skip{position:absolute;inset-inline-start:-100vw}
+.part-skip:focus{position:fixed;inset-inline-start:.5rem;top:.3rem;padding:.4rem .7rem;background:var(--paper);z-index:9}
+.chapter h1{text-wrap:balance}
+.chapter .line-head,.chapter .books .meta,.chapter .count{text-wrap:pretty}
+.chapter .has-menu>.aside-title{display:none}
+.chapter .has-menu #openMenu{font:600 .9rem/1.7 var(--ui);border:0;padding:.25rem 0}
+.chapter .has-menu #partmenu{margin:.2rem 0 .35rem}
+.chapter .has-menu .guide-nav{display:block}
+.chapter .has-menu #partmenu .aside-title{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.3rem}
+.chapter .layout>.has-menu{padding:.1rem 0}
+@media(max-width:43rem){
+ .chapter .ability>summary{display:grid;grid-template-columns:3rem minmax(0,1fr) 1rem;gap:.3rem;align-items:baseline}
+ .chapter .ability>summary:after{float:none;grid-row:1;grid-column:3}
+ .chapter .ability>summary .flag{grid-row:2;grid-column:2;margin:0;text-indent:-1em}
+ .chapter .ability>summary .letter{margin:0}
+ .chapter .task .meta a,.chapter .piece .hint>a{display:inline-block;max-width:100%}
+ .chapter .file,.chapter .file-body .piece{scroll-margin-top:12rem}
+ .chapter .file .sub{line-height:1.68}
+ .chapter .books .meta{font-size:.83rem}
+}
+@media(max-height:35rem){.chapter .filterbar{position:static}.chapter .file,.chapter .file-body .piece{scroll-margin-top:.6rem}}
+</style></head><body><a class="part-skip" href="#reading">跳到正文</a><header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b>　纯 C 学 AI</a><nav class="nav" aria-label="第一篇导航"><a href="index.html">第一篇</a><a href="route.html">学习路线</a><a href="index.html#guides" aria-current="page">九份指南</a><a href="engineering.html">综合工程</a><a href="abilities.html">能力索引</a></nav></div></header><main class="chapter"><div class="hero" id="top"><div class="eyebrow">第一篇　/　1.2　·　从底向上源码阅读指南</div><h1><b>vdb</b>　算对了距离，为什么还会漏掉证据</h1><p class="lead">三份手册里，两份分别给出设备适用型号和温度上限。即使距离顺序算得完全正确，只拿第一份也可能无法回答。先建立一个可以手算的检索基准。</p><div class="figures"><div><b>294</b>业务核心净行</div><div><b>1</b>8.2 选定文件</div><div><b>294</b>主读与衔接净行</div><div><b>294</b>含按需与测试净行</div></div><div class="links"><a class="primary" href="#catalog">打开文件目录 ↓</a><a class="" href="#first">从哪里开始</a><a class="" href="#verify">怎样验收</a><a class="" href="https://github.com/abdimoallim/vdb/tree/dddfb115b06ff665b79b2b0da7afa3f92d2637d6">固定版本 ↗</a></div></div><div class="layout"><aside aria-label="本页目录"><div class="aside-title">这一页</div><button type="button" id="openMenu" aria-controls="partmenu" aria-expanded="true" hidden>本页目录</button><div id="partmenu"><a class="" href="#first">先看业务链</a><a class="" href="#catalog">1 个文件</a><a class="" href="#verify">独立验收</a><a class="" href="#scope">统计边界与版本</a><div class="guide-nav"><div class="aside-title">8.2 选段所在文件</div><a class="" href="#f001">001　单头文件中的精确向量检索</a><div class="aside-title">相关内容</div><a class="" href="route.html#repo-13">路线中的位置</a><a class="" href="engineering.html">工程中的位置</a><a class="" href="index.html#guides">其他八份指南</a></div></div></aside><article id="reading"><section id="first"><h2>先看一条业务链</h2><p class="stamp">入门、核心　·　完整限定链　·　建议优先级 1</p><p class="diagram">维度与度量 → 插入副本 → 逐条算距离 → 排序截取 → 读回与删除 → 保存和重载 → 两类释放</p><p class="">这是单头文件实现。先看四类对象，再按页内函数顺序读度量、容器、查询和持久化。把每一个实际比较的量写下来。</p><p class="hint">先确认　数组、向量距离。</p><p class="hint">按底层依赖读，请用下方目录。以下按业务问题跳转。</p><div class="strip"><a class="" href="#V01">V01 单头文件中的精确向量检索</a><a class="" href="#V02">V02 单头文件中的精确向量检索</a><a class="" href="#V03">V03 单头文件中的精确向量检索</a><a class="" href="#V04">V04 单头文件中的精确向量检索</a><a class="" href="#V05">V05 单头文件中的精确向量检索</a></div><details><summary>把问题、对象和结果连起来</summary><dl><div><dt>关键取舍</dt><dd>相似度越大越好，距离通常越小越好。看统一排序方向的转换。并列、零向量、空集合和 k 超过库大小要事先约定。</dd></div><div><dt>所有权与状态</dt><dd>结果数组是单独分配的，复制结果结构不等于深拷贝所有指针。对照标识、元数据和库中向量，先确认借用期，再决定删除与释放的顺序。</dd></div><div><dt>已有观察</dt><dd>历史小样本中，64 组向量顺序均正确，只有 24 组集齐了答题所需证据。排序基准和完整答案需要两个独立判定器。</dd></div><div><dt>可以跳过</dt><dd>向量生成放在第二篇。本篇先用给定向量，不引入近似索引、并发服务和模型训练。</dd></div></dl></details><details><summary>8.3 补齐的调用衔接 · 47 净行</summary><p class="hint">原选段外补看以下入口、对象和收尾，单独记账。点链接可打开原文件。</p><dl><div><dt>001 单头文件中的精确向量检索</dt><dd><a class="" href="#B13-01">45–87　确认向量、返回列表及标识的所有者</a><br><a class="" href="#B13-02">321–384　读取、删除和位置变化与旧引用的关系</a><br><a class="" href="#B13-03">422–440　重开后检查数量和维度</a><br><a class="" href="#C13-V01-155">155–155　补齐 vdb_compute_distance 的函数边界与收尾</a><br><a class="" href="#C13-V01-239">239–239　补齐 vdb_add_vector 的函数边界与收尾</a><br><a class="" href="#C13-V01-416">416–420　补齐 vdb_destroy 的函数边界与收尾</a></dd></div></dl></details></section><section id="catalog"><h2>从底向上读源码</h2><p class="hint">默认展示全部核心文件和指定的测试对照。选定与未选沿用 8.2 的文件范围。8.3 补看的接口保留在全表。筛选不改编号、次序和前置。展开一行看定位与验收，行数仅计函数定义。</p><div class="filterbar"><div class="tools" role="group" aria-label="显示范围"><button id="all" type="button" aria-pressed="true">全部文件</button><button id="chosen" type="button" aria-pressed="false">只看 8.2 选定文件</button><input type="search" id="query" autocomplete="off" placeholder="编号、路径、函数或能力" aria-label="搜索文件、函数或能力"></div><div class="count" id="count" aria-live="polite">共 1 项</div><button hidden type="button" id="resume">返回原筛选和阅读位置</button></div><p hidden class="helpline" id="empty"><button id="clear" type="button">清除条件</button></p><noscript>已列出全部文件，启用本地 JavaScript 后可以筛选。</noscript><details class="file" id="f001" data-chosen="1" data-cost="247,0,0,47" data-find="vdb.h 001 单头文件中的精确向量检索 精确向量检索全链 先核度量方向和内存归属，再看前 k 项、保存、损坏输入及释放？ 精读 R-01 R-02 G-04 G-06 R-03 R-04 R-08 D-01 S-01 S-08 向量接口、表征与可比性 精确向量检索与 Top-K 纯 C 接口、资源所有权与失败清理 什么时候用规则、检索、工作流或 Agent 近似向量索引的质量与代价 词项检索与混合融合 必需证据集齐与可替代来源 多源导入、文档身份与增量更新 持久事件、快照与证据冻结 备份、回滚与业务连续性 V01 V02 V03 V04 V05 B13-01 B13-02 B13-03 C13-V01-155 C13-V01-239 C13-V01-416 vdb_dot_product vdb_magnitude vdb_cosine_similarity vdb_euclidean_distance vdb_compute_distance vdb_create vdb_add_vector vdb_result_compare vdb_search vdb_get_vector vdb_remove_vector vdb_free_result_set vdb_destroy vdb_count vdb_dimensions vdb_save vdb_load vdb_vector vdb_database vdb_result vdb_result_set vdb_error vdb_metric"><summary><span class="index">001</span><span><code>vdb.h</code><span class="sub">单头文件中的精确向量检索　·　294 行</span></span><span class="reading">选定 · 精读 · 294 行</span></summary><div class="file-body"><h3>先核度量方向和内存归属，再看前 k 项、保存、损坏输入及释放？</h3><dl><div><dt>状态与取舍</dt><dd>先确定度量方向、容器和结果的借用关系。插入、删除和重载均可能改变旧索引或指针的有效期。</dd></div><div><dt>前置</dt><dd>本目录里没有更早的直接前项。从输入约定和错误路径读起。</dd></div><div><dt>阅读取舍</dt><dd>先认对象，再沿函数依赖顺序读单线程路径。额外补齐删除、释放和边界。</dd></div><div><dt>固定原文</dt><dd><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h">打开文件 ↗</a>　核心 · 生产函数 294 净行 · 取读 294 净行</dd></div><div><dt>先认对象</dt><dd><code>vdb_vector</code>、<code>vdb_database</code>、<code>vdb_result</code>、<code>vdb_result_set</code>、<code>vdb_error</code>、<code>vdb_metric</code></dd></div><div><dt>库的边界</dt><dd><code>stdio.h</code>、<code>stdlib.h</code>。核实输入有效期、失败返回与释放契约。</dd></div><div><dt>函数顺序</dt><dd><span class="compact"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L100-L109">vdb_dot_product</a> → <a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L111-L119">vdb_magnitude</a> → <a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L121-L129">vdb_cosine_similarity</a> → <a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L131-L141">vdb_euclidean_distance</a> → <a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L143-L155">vdb_compute_distance</a> → <a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L157-L179">vdb_create</a> → <a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L181-L239">vdb_add_vector</a> → <a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L241-L249">vdb_result_compare</a> → <a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L251-L319">vdb_search</a></span> 等。先按选段看，再按需要展开整条函数表。</dd></div></dl><div class="piece" data-role="主读" id="V01"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L100-L154">V01　主读 · L100–154 ↗</a>　新增 45 行</p><p class="">通过距离统一余弦、欧氏距离和点积的排序方向，零模长有专门处理。</p><p class="hint">要另约定零向量、非有限值及模型版本的语义。</p><p class="meta"><code>vdb_cosine_similarity (121)、vdb_compute_distance (143)、VDB_METRIC_DOT_PRODUCT (150)</code></p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p><p class="hint">机制　<a class="" href="abilities.html#R-01">R-01 向量接口、表征与可比性</a>、<a class="" href="abilities.html#R-02">R-02 精确向量检索与 Top-K</a></p></div><div class="piece" data-role="主读" id="V02"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L157-L238">V02　主读 · L157–238 ↗</a>　新增 47 行</p><p class="">创建定维容器并拷贝数据及标识。</p><p class="hint">容量与向量字节可用不代表两组表征同空间。</p><p class="meta"><code>vdb_create (157)、vdb_add_vector (181)、memcpy (214)</code></p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p><p class="meta">对象线索　<code>vdb_database</code>、<code>vdb_vector</code></p><p class="hint">机制　<a class="" href="abilities.html#G-04">G-04 纯 C 接口、资源所有权与失败清理</a>、<a class="" href="abilities.html#R-01">R-01 向量接口、表征与可比性</a>、<a class="" href="abilities.html#R-02">R-02 精确向量检索与 Top-K</a></p></div><div class="piece" data-role="主读" id="V03"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L241-L319">V03　主读 · L241–319 ↗</a>　新增 48 行</p><p class="">逐向量计算后全排序取前 k，k 超过库长会受限。</p><p class="hint">只给精确排序基线，不保证近似索引效果或证据充分。</p><p class="meta"><code>vdb_result_compare (241)、vdb_search (251)、qsort (287)、vdb_result_set (251)</code></p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p><p class="meta">对象线索　<code>vdb_result</code>、<code>vdb_database</code>、<code>vdb_result_set</code></p><p class="hint">机制　<a class="" href="abilities.html#R-02">R-02 精确向量检索与 Top-K</a></p><p class="hint">相邻或边界　<a class="" href="abilities.html#G-06">G-06 什么时候用规则、检索、工作流或 Agent</a>、<a class="" href="abilities.html#R-03">R-03 近似向量索引的质量与代价</a>、<a class="" href="abilities.html#R-04">R-04 词项检索与混合融合</a>、<a class="" href="abilities.html#R-08">R-08 必需证据集齐与可替代来源</a></p></div><div class="piece" data-role="主读" id="V04"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L386-L415">V04　主读 · L386–415 ↗</a>　新增 20 行</p><p class="">结果容器与库分开回收。</p><p class="hint">尚需按对象和 ID 的所有权检查调用方存活期。</p><p class="meta"><code>vdb_free_result_set (386)、vdb_destroy (395)</code></p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p><p class="meta">对象线索　<code>vdb_result_set</code>、<code>vdb_database</code></p><p class="hint">机制　<a class="" href="abilities.html#G-04">G-04 纯 C 接口、资源所有权与失败清理</a>、<a class="" href="abilities.html#R-02">R-02 精确向量检索与 Top-K</a></p></div><div class="piece" data-role="主读" id="V05"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L442-L558">V05　主读 · L442–558 ↗</a>　新增 87 行</p><p class="">保存载入维度、向量及标识，读取失败分支清理已建容器。</p><p class="hint">原生字段格式、部分写和跨平台恢复另验，文件重载不是业务恢复。</p><p class="meta"><code>vdb_save (442)、vdb_load (485)、fread (494)、vdb_add_vector (545)、vdb_destroy (519)</code></p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p><p class="meta">对象线索　<code>vdb_database</code></p><p class="hint">机制　<a class="" href="abilities.html#R-02">R-02 精确向量检索与 Top-K</a></p><p class="hint">相邻或边界　<a class="" href="abilities.html#D-01">D-01 多源导入、文档身份与增量更新</a>、<a class="" href="abilities.html#S-01">S-01 持久事件、快照与证据冻结</a>、<a class="" href="abilities.html#S-08">S-08 备份、回滚与业务连续性</a></p></div><div class="piece" data-role="接线" id="B13-01"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L45-L87">B13-01　衔接 · L45–87 ↗</a>　声明或已计区段</p><p class="">确认向量、返回列表及标识的所有者</p><p class="hint">8.3 补读，未据此提高 8.2 覆盖等级。</p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p></div><div class="piece" data-role="接线" id="B13-02"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L321-L384">B13-02　衔接 · L321–384 ↗</a>　新增 33 行</p><p class="">读取、删除和位置变化与旧引用的关系</p><p class="hint">8.3 补读，未据此提高 8.2 覆盖等级。</p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p></div><div class="piece" data-role="接线" id="B13-03"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L422-L440">B13-03　衔接 · L422–440 ↗</a>　新增 10 行</p><p class="">重开后检查数量和维度</p><p class="hint">8.3 补读，未据此提高 8.2 覆盖等级。</p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p></div><div class="piece" data-role="接线" id="C13-V01-155"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L155">C13-V01-155　衔接 · L155–155 ↗</a>　新增 1 行</p><p class="">补齐 vdb_compute_distance 的函数边界与收尾</p><p class="hint">仅补读同一实现的上下文，不新增运行证据。</p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p></div><div class="piece" data-role="接线" id="C13-V01-239"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L239">C13-V01-239　衔接 · L239–239 ↗</a>　新增 1 行</p><p class="">补齐 vdb_add_vector 的函数边界与收尾</p><p class="hint">仅补读同一实现的上下文，不新增运行证据。</p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p></div><div class="piece" data-role="接线" id="C13-V01-416"><p class="meta"><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L416-L420">C13-V01-416　衔接 · L416–420 ↗</a>　新增 2 行</p><p class="">补齐 vdb_destroy 的函数边界与收尾</p><p class="hint">仅补读同一实现的上下文，不新增运行证据。</p><p class="hint">路线中的首次取用　<a class="" href="route.html#step-15">15 从原文坐标走到精确 Top-K</a>　<a class="" href="engineering.html#step-15">工程衔接</a></p></div><p class="note">独立检查　用独立全排序核前 k 项，再删中间向量。核重开后的集合、非法输入清理和下一次查询。</p><details><summary>函数定义与内部阅读顺序 · 17 个</summary><p class="hint">序号按本文件内可识别的调用与函数引用排列。浅底标出命中区段的函数，数字按物理行交集计算。组内相互依赖时先看签名再回读。</p><ol class="func"><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L100-L109">vdb_dot_product</a></code> · L100–109 · 8 行 · 选读 8</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L111-L119">vdb_magnitude</a></code> · L111–119 · 7 行 · 选读 7</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L121-L129">vdb_cosine_similarity</a></code> · L121–129 · 9 行 · 选读 9</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L131-L141">vdb_euclidean_distance</a></code> · L131–141 · 9 行 · 选读 9</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L143-L155">vdb_compute_distance</a></code> · L143–155 · 13 行 · 选读 13</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L157-L179">vdb_create</a></code> · L157–179 · 13 行 · 选读 13</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L181-L239">vdb_add_vector</a></code> · L181–239 · 35 行 · 选读 35</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L241-L249">vdb_result_compare</a></code> · L241–249 · 9 行 · 选读 9</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L251-L319">vdb_search</a></code> · L251–319 · 39 行 · 选读 39</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L321-L350">vdb_get_vector</a></code> · L321–350 · 16 行 · 选读 16</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L352-L384">vdb_remove_vector</a></code> · L352–384 · 17 行 · 选读 17</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L386-L393">vdb_free_result_set</a></code> · L386–393 · 8 行 · 选读 8</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L395-L420">vdb_destroy</a></code> · L395–420 · 14 行 · 选读 14</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L422-L434">vdb_count</a></code> · L422–434 · 5 行 · 选读 5</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L436-L440">vdb_dimensions</a></code> · L436–440 · 5 行 · 选读 5</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L442-L483">vdb_save</a></code> · L442–483 · 24 行 · 选读 24</li><li class="hot"><code><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h#L485-L558">vdb_load</a></code> · L485–558 · 63 行 · 选读 63</li></ol></details><details><summary>类型、接口与配置</summary><dl><div><dt>命名类型与标签</dt><dd><code>vdb_vector</code>、<code>vdb_database</code>、<code>vdb_result</code>、<code>vdb_result_set</code>、<code>vdb_error</code>、<code>vdb_metric</code></dd></div><div><dt>宏</dt><dd><code>VDB_H</code>、<code>VDB_MALLOC</code>、<code>VDB_FREE</code>、<code>VDB_REALLOC</code>、<code>VDB_VERSION_MAJOR</code>、<code>VDB_VERSION_MINOR</code>、<code>VDB_VERSION_PATCH</code></dd></div><div><dt>其他信息</dt><dd>4 个结构体定义，27 段条件代码未启用。</dd></div></dl></details><details><summary>输入输出、状态与资源线索</summary><p class="hint">以下是相关函数中的部分符号，可能位于选段之外。返回词只列可直接辨认的值。检查调用前后状态，再追踪取得、转交和释放。</p><dl><div><dt>vdb_dot_product</dt><dd><code>入参 a, b, dims　返回词 sum</code></dd></div><div><dt>vdb_magnitude</dt><dd><code>入参 v, dims</code></dd></div><div><dt>vdb_cosine_similarity</dt><dd><code>入参 a, b, dims</code></dd></div><div><dt>vdb_euclidean_distance</dt><dd><code>入参 a, b, dims</code></dd></div><div><dt>vdb_compute_distance</dt><dd><code>入参 a, b, dims, metric</code></dd></div><div><dt>vdb_create</dt><dd><code>入参 dimensions, metric　返回词 NULL, db　写字段 vectors, count, capacity, dimensions　资源调用 VDB_MALLOC</code></dd></div><div><dt>vdb_add_vector</dt><dd><code>入参 db, data, id, metadata　返回词 VDB_ERROR_NULL_POINTER, VDB_ERROR_OUT_OF_MEMORY, VDB_OK　写字段 vectors, capacity, data, id　资源调用 VDB_REALLOC, VDB_MALLOC, VDB_FREE</code></dd></div><div><dt>vdb_result_compare</dt><dd><code>入参 a, b　返回词 -1, 1, 0</code></dd></div><div><dt>vdb_search</dt><dd><code>入参 db, query, k　返回词 NULL, result_set　写字段 index, distance, id, metadata　资源调用 VDB_MALLOC, VDB_FREE</code></dd></div><div><dt>vdb_get_vector</dt><dd><code>入参 db, index, out_data, out_id, out_metadata　返回词 VDB_ERROR_NULL_POINTER, VDB_ERROR_INVALID_INDEX, VDB_OK</code></dd></div><div><dt>vdb_remove_vector</dt><dd><code>入参 db, index　返回词 VDB_ERROR_NULL_POINTER, VDB_ERROR_INVALID_INDEX, VDB_OK　写字段 count　资源调用 VDB_FREE</code></dd></div><div><dt>vdb_free_result_set</dt><dd><code>入参 result_set　资源调用 VDB_FREE</code></dd></div><div><dt>vdb_destroy</dt><dd><code>入参 db　资源调用 VDB_FREE</code></dd></div><div><dt>vdb_count</dt><dd><code>入参 db　返回词 0</code></dd></div><div><dt>vdb_dimensions</dt><dd><code>入参 db　返回词 0</code></dd></div><div><dt>vdb_save</dt><dd><code>入参 db, filename　返回词 VDB_ERROR_NULL_POINTER, VDB_ERROR_OUT_OF_MEMORY, VDB_OK</code></dd></div><div><dt>vdb_load</dt><dd><code>入参 filename　返回词 NULL, db　资源调用 vdb_create, VDB_MALLOC, VDB_FREE, vdb_destroy</code></dd></div></dl></details><details><summary>独立实现与验收 · 3 项</summary><p class="hint">这些是能力目标。下列片段只能作证据的一部分，迁移对照更需另验。</p><dl><div><dt>R-01 · P4</dt><dd>向量接口、表征与可比性。在给定小向量上手算点积、范数与余弦。替换模型版本、插入零向量和错误维度，逐项核拒绝、重建或显式兼容策略，再以标注对验证语义。</dd></div><div><dt>R-02 · P4</dt><dd>精确向量检索与 Top-K。独立写 C 检索核，拿独立全枚举排序对照。检验并列、重复、K 越界、删除重开与空集合，逐项比对标识和数值误差。</dd></div><div><dt>G-04 · P4</dt><dd>纯 C 接口、资源所有权与失败清理。独立写出可替换的消息边界。用外部计数器逐处模拟分配失败和提前退出，核对资源配对、错误传播和下一次正常调用。</dd></div></dl></details><p class="back"><a class="" href="#catalog">回到目录</a>　<a class="" href="#verify">项目验收</a>　<a class="" href="route.html#repo-13">对应学习任务</a></p></div></details><div class="tools"><button type="button" id="fold">收起已展开的文件</button><a class="" href="#catalog">回到筛选栏</a></div></section><section id="verify"><h2>合上源码后，怎样判断自己会了</h2><p class="">先手算小向量的距离和前 k 项，再用独立 C 实现对照。删除后重查，保存再加载，注入截断和分配失败。另用必需证据清单判定检索能否支撑答案。</p><p class="note">分别保留预期、独立真值、过程记录和未解释的差异。把回放与真实服务分开，再换题并延迟复验。</p><p class="links"><a class="" href="engineering.html">查看综合工程与验收</a>　<a class="" href="route.html#repo-13">回到学习路线</a></p></section><section id="scope"><h2>数清范围，保留边界</h2><dl><div><dt>上游与提交</dt><dd><a class="" href="https://github.com/abdimoallim/vdb/tree/dddfb115b06ff665b79b2b0da7afa3f92d2637d6">abdimoallim/vdb</a><br><code>dddfb115b06ff665b79b2b0da7afa3f92d2637d6</code></dd></div><div><dt>静态配置</dt><dd>C11 · 单线程 · 单头文件。<a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/vdb.h">vdb.h</a> 行 15-42。 采用本项缺省配置。</dd></div><div><dt>全仓分类</dt><dd>2 份 .c 与 .h。自有非测试 1 份，17 个已识别函数、325 净行。仓内测试 1 份，1 个函数、39 净行。另有 0 份外部和 0 份生成数据。</dd></div><div><dt>第一篇范围</dt><dd>业务文件 0 份 .c、1 份 .h，共 17 个函数、294 净行，其中头文件实现 294 行。头文件中向量插入、距离、查询、删除、持久化和清理的全部自有实现。</dd></div><div><dt>接口与依赖</dt><dd>GCC C11 编译 vdb.h 的精确搜索与释放，外接分配观测。独立排序和必需集合由实验端计算。</dd></div><div><dt>上游许可</dt><dd><a class="" href="https://github.com/abdimoallim/vdb/blob/dddfb115b06ff665b79b2b0da7afa3f92d2637d6/LICENSE">许可原件 ↗</a>　Apache-2.0。限定单头文件和自建向量。 复用或分发前自行核实当前适用条件。</dd></div><div><dt>接口负担</dt><dd>结构体 4，类型别名 6，声明 0，宏定义 7。标签、结构体与类型别名可能指向同一对象。</dd></div><div><dt>去重明细</dt><dd>主读 247，按需 0，测试 0，补读衔接 47。头文件实现归原文件，多次包含与区段交叠只算一次。</dd></div><div><dt>限制</dt><dd>外部头文件只到接口，未把平台编译、运行与个人掌握记为已证。</dd></div></dl><p class="hint">净行限函数定义，包含签名和括号，剔除纯注释、空行及预处理指令。只看接口时可以是 0 行。首读建议未抵扣个人经验。</p><p class="links"><a class="" href="index.html#method">查看九仓统一口径</a></p></section><div class="pager reading-nav"><a class="" href="tclaw.html">← 上一份指南</a><a class="" href="sqlite-memory.html">下一份指南 →</a><a class="" href="#top">返回页首 ↑</a></div></article></div></main><footer>第一篇　·　Agent Harness 与 AI 应用工程　　<a class="" href="index.html">第一篇目录</a>　·　<a class="" href="../about.html">版本与来源</a><br>静态阅读页。正文和交互可离线使用。仓库源码与外部资料需联网查阅。</footer><script>(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const rows = Array.from(document.querySelectorAll('.file'));
+  const all = $('#all'), chosen = $('#chosen'), input = $('#query'), count = $('#count'), resume = $('#resume');
+  const texts = new Map(rows.map(r => [r, (r.querySelector('summary').textContent + ' ' + r.dataset.find).toLowerCase()]));
+  let only = false, previous = null;
+  function render() {
+    if (!rows.length) return;
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const nums = [0,0,0,0];
+    let visible = 0;
+    for (const r of rows) {
+      const show = (!only || r.dataset.chosen === '1') && words.every(w => texts.get(r).includes(w));
+      r.hidden = !show;
+      if (show) {
+        visible++;
+        r.dataset.cost.split(',').forEach((n, k) => {nums[k] += Number(n);});
+      }
+    }
+    all.setAttribute('aria-pressed', String(!only));
+    chosen.setAttribute('aria-pressed', String(only));
+    count.textContent = visible ? '显示 ' + visible + ' / ' + rows.length + '　主读 ' + nums[0] + ' · 按需 ' + nums[1] + ' · 测试 ' + nums[2] + ' · 衔接 ' + nums[3] + ' 行' : '没有匹配的文件。试试清除搜索或恢复全部。';
+    $('#empty').hidden = !!visible;
+    resume.hidden = !previous;
+  }
+  function clear() {
+    previous = null;
+    input.value = '';
+    only = false;
+    render();
+  }
+  function show(el, origin) {
+    if (!el) return;
+    const file = el.closest('.file');
+    if (file && file.hidden) {
+      if (!previous) previous = [only, input.value, origin || 'catalog'];
+      only = false;
+      input.value = '';
+      render();
+    }
+    for (let node = el; node; node = node.parentElement) {
+      if (node.tagName === 'DETAILS') node.open = true;
+    }
+    if (file) {
+      file.querySelector('summary').focus({preventScroll:true});
+    }
+    requestAnimationFrame(() => el.scrollIntoView({block:'start'}));
+  }
+  if (rows.length) {
+    all.addEventListener('click', clear);
+    chosen.addEventListener('click', () => {only = true; previous = null; input.value = ''; render();});
+    input.addEventListener('input', render);
+    $('#clear').addEventListener('click', clear);
+    $('#fold').addEventListener('click', () => {
+      for (const file of rows) if (!file.hidden) file.open = false;
+      $('#catalog').scrollIntoView();
+    });
+    resume.addEventListener('click', () => {
+      if (!previous) return;
+      const [old, search, hash] = previous;
+      previous = null; only = old; input.value = search;
+      render();
+      history.replaceState(null, '', '#' + hash);
+      show(document.getElementById(hash));
+    });
+    render();
+  }
+  document.addEventListener('click', event => {
+    const a = event.target.closest('a[href^="#"]');
+    if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const id = a.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (target.closest('details')) {
+      event.preventDefault();
+      const from = a.closest('.file');
+      history.pushState(null, '', '#' + id);
+      show(target, from && from.id);
+    }
+  });
+  function jump() {
+    if (location.hash) show(document.getElementById(decodeURIComponent(location.hash.slice(1))));
+  }
+  window.addEventListener('hashchange', jump);
+  jump();
+})();
+(() => {
+  'use strict';
+  const box = document.querySelector('#sumCost');
+  if (box) {
+    const options = Array.from(document.querySelectorAll('input[data-extra]'));
+    const recalc = () => {
+      const lines = box.dataset.initial.split(',').map(Number);
+      const enabled = options.filter(opt => opt.checked);
+      enabled.forEach(opt => opt.dataset.extra.split(',').forEach((v, i) => {lines[i] += Number(v);}));
+      box.textContent = '主干 + ' + enabled.length + ' 个分支　·　主读与衔接 ' + (lines[0] + lines[1]).toLocaleString('zh-CN') + ' 行，按需 ' + lines[2].toLocaleString('zh-CN') + ' 行，测试 ' + lines[3] + ' 行。全部取读 ' + lines.reduce((a, b) => a + b).toLocaleString('zh-CN') + ' 行。';
+    };
+    options.forEach(opt => opt.addEventListener('change', recalc));
+    for (const id of ['chooseNone','chooseAll']) {
+      document.getElementById(id).addEventListener('click', () => {
+        options.forEach(opt => {opt.checked = id === 'chooseAll';});
+        recalc();
+      });
+    }
+    recalc();
+  }
+  const search = document.querySelector('#words');
+  if (!search) return;
+  const nodes = Array.from(document.querySelectorAll('details.ability'));
+  const buttons = Array.from(document.querySelectorAll('button[data-filter]'));
+  const sections = Array.from(document.querySelectorAll('section[id^="area-"]'));
+  let filter = 'all';
+  function refresh() {
+    const parts = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let n = 0;
+    nodes.forEach(node => {
+      const s = node.dataset;
+      const chosen = filter === 'all' || [s.level, s.status, s.depth].includes(filter);
+      node.hidden = !chosen || !parts.every(p => s.text.toLowerCase().includes(p));
+      if (!node.hidden) n++;
+    });
+    for (const section of sections) {
+      section.hidden = !section.querySelector('details:not([hidden])');
+      const link = document.querySelector('aside a[href="#' + section.id + '"]');
+      if (link) link.hidden = section.hidden;
+    }
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(filter === b.dataset.filter)));
+    document.querySelector('#matches').textContent = n ? '显示 ' + n + ' / ' + nodes.length + ' 项' : '没有匹配的能力。可清除当前筛选。';
+  }
+  const reset = () => {filter='all'; search.value=''; refresh();};
+  search.addEventListener('input', refresh);
+  document.querySelector('#resetTerms').addEventListener('click', reset);
+  buttons.forEach(b => b.addEventListener('click', () => {filter=b.dataset.filter; search.value=''; refresh();}));
+  const reveal = href => {
+    const node = document.getElementById(href.slice(1));
+    if (node && node.closest('[hidden]')) reset();
+  };
+  document.addEventListener('click', ev => {
+    const link = ev.target.closest('a[href^="#"]');
+    if (link) reveal(link.getAttribute('href'));
+  }, true);
+  window.addEventListener('hashchange', () => reveal(location.hash));
+  refresh();
+  reveal(location.hash);
+})();
+
+(() => {
+  const box = document.getElementById('decision');
+  if (!box) return;
+  const choices = box.querySelectorAll('[data-outcome]');
+  const rules = box.querySelectorAll('.decision-text');
+  function choose(key) {
+    choices.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.outcome === key)));
+    rules.forEach(r => { r.hidden = r.id !== 'rule-' + key; });
+  }
+  choices.forEach(c => c.addEventListener('click', () => choose(c.dataset.outcome)));
+  choose('uncertain');
+})();
+
+(() => {
+  const button = document.getElementById('openMenu');
+  const aside = button.closest('aside');
+  const nav = document.getElementById('partmenu');
+  const narrow = window.matchMedia('(max-width: 56rem)');
+  let expanded = false;
+  function render() {
+    button.hidden = !narrow.matches;
+    aside.classList.toggle('has-menu', narrow.matches);
+    const show = !narrow.matches || expanded;
+    nav.hidden = !show;
+    button.setAttribute('aria-expanded', String(show));
+    button.textContent = show ? '收起本页目录 ↑' : '展开本页目录 ↓';
+  }
+  button.addEventListener('click', () => {expanded = !expanded; render();});
+  narrow.addEventListener('change', render);
+  render();
+})();
+</script></body></html>

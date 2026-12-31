@@ -1,0 +1,734 @@
+{
+  "P03": [
+    "Yao 等 · τ-bench · 2024",
+    "https://arxiv.org/pdf/2406.12045v1"
+  ],
+  "W09": [
+    "Anthropic · Demystifying evals for AI agents",
+    "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+  ],
+  "Y03": [
+    "Mislevy, Almond, Lukas，A Brief Introduction to Evidence-Centered Design",
+    "https://files.eric.ed.gov/fulltext/ED483399.pdf"
+  ],
+  "W10": [
+    "Anthropic · Building effective agents",
+    "https://www.anthropic.com/research/building-effective-agents"
+  ],
+  "P01": [
+    "Yao 等 · ReAct · ICLR 2023",
+    "https://arxiv.org/pdf/2210.03629v3"
+  ],
+  "P14": [
+    "Lewis 等 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks · 2020",
+    "https://arxiv.org/pdf/2005.11401v4"
+  ],
+  "P75": [
+    "Mitchell 等 · Model Cards for Model Reporting · 2018",
+    "https://arxiv.org/pdf/1810.03993v2"
+  ],
+  "S27": [
+    "CloudEvents · 1.0.2",
+    "https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md"
+  ],
+  "W24": [
+    "W3C · PROV-DM",
+    "https://www.w3.org/TR/prov-dm/"
+  ],
+  "Z20": [
+    "RFC 3339 · Internet timestamps",
+    "https://www.rfc-editor.org/rfc/rfc3339.html"
+  ],
+  "W13": [
+    "W3C · Trace Context",
+    "https://www.w3.org/TR/trace-context/"
+  ],
+  "P02": [
+    "Patil 等 · Berkeley Function Calling Leaderboard · ICML 2025",
+    "https://raw.githubusercontent.com/mlresearch/v267/main/assets/patil25a/patil25a.pdf"
+  ],
+  "Y05": [
+    "Ribeiro 等，Beyond Accuracy，ACL 2020",
+    "https://aclanthology.org/2020.acl-main.442.pdf"
+  ],
+  "Y30": [
+    "WG14 N1570，2011-04-12 委员会草案",
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "W35": [
+    "SQLite · How SQLite Is Tested · §3.1",
+    "https://www.sqlite.org/testing.html#out_of_memory_testing"
+  ],
+  "Y32": [
+    "Parnas，On the Criteria To Be Used in Decomposing Systems into Modules，CACM 1972",
+    "https://john.cs.olemiss.edu/~hcc/csci658/notes/localcopy/Parnas_Criteria_Decomposing.pdf"
+  ],
+  "P62": [
+    "Gebru 等 · Datasheets for Datasets · 2018",
+    "https://arxiv.org/pdf/1803.09010v8"
+  ],
+  "P19": [
+    "Kapoor 与 Narayanan · Leakage and the Reproducibility Crisis in ML-based Science · 2022",
+    "https://arxiv.org/pdf/2207.07048v1"
+  ],
+  "P82": [
+    "Cawley 与 Talbot · On Over-fitting in Model Selection and Subsequent Selection Bias · JMLR 2010",
+    "https://www.jmlr.org/papers/volume11/cawley10a/cawley10a.pdf"
+  ],
+  "P18": [
+    "Chen 等 · Evaluating Large Language Models Trained on Code · 2021",
+    "https://arxiv.org/pdf/2107.03374v2"
+  ],
+  "Y01": [
+    "Liang 等，Holistic Evaluation of Language Models，TMLR 2023",
+    "https://arxiv.org/pdf/2211.09110v2"
+  ],
+  "Y17": [
+    "SciPy v1.16.2，二项比例区间",
+    "https://github.com/scipy/scipy/blob/b1296b9b4393e251511fe8fdd3e58c22a1124899/scipy/stats/_binomtest.py#L99-L159"
+  ],
+  "Z43": [
+    "Google SRE · Service Level Objectives",
+    "https://sre.google/sre-book/service-level-objectives/"
+  ],
+  "Z03": [
+    "gRPC · Deadlines",
+    "https://grpc.io/docs/guides/deadlines/"
+  ],
+  "Z09": [
+    "RFC 9457 · Problem Details for HTTP APIs",
+    "https://www.rfc-editor.org/rfc/rfc9457.html"
+  ],
+  "Z10": [
+    "OpenAPI 3.1.1",
+    "https://spec.openapis.org/oas/v3.1.1.html"
+  ],
+  "W23": [
+    "HTTP Semantics · §9.2.2",
+    "https://www.rfc-editor.org/rfc/rfc9110.html"
+  ],
+  "Z37": [
+    "Ollama · Chat API",
+    "https://docs.ollama.com/api/chat"
+  ],
+  "S94": [
+    "Transformers · Generation strategies",
+    "https://huggingface.co/docs/transformers/en/generation_strategies"
+  ],
+  "P34": [
+    "Holtzman 等 · The Curious Case of Neural Text Degeneration · ICLR 2020",
+    "https://arxiv.org/pdf/1904.09751v2"
+  ],
+  "W05": [
+    "WHATWG HTML · §9.2.5–6",
+    "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+  ],
+  "S81": [
+    "IETF · JSON",
+    "https://www.rfc-editor.org/info/rfc8259/"
+  ],
+  "Z39": [
+    "Ollama · Streaming",
+    "https://docs.ollama.com/api/streaming"
+  ],
+  "P63": [
+    "Brown 等 · Language Models are Few-Shot Learners · 2020",
+    "https://arxiv.org/pdf/2005.14165v4"
+  ],
+  "P07": [
+    "Liu 等 · Lost in the Middle · 2023",
+    "https://arxiv.org/pdf/2307.03172v3"
+  ],
+  "P78": [
+    "Ribeiro 等 · Beyond Accuracy: Behavioral Testing of NLP Models with CheckList · 2020",
+    "https://arxiv.org/pdf/2005.04118v1"
+  ],
+  "W06": [
+    "JSON Schema 2020-12 · Validation §6",
+    "https://json-schema.org/draft/2020-12/json-schema-validation"
+  ],
+  "P64": [
+    "Willard 与 Louf · Efficient Guided Generation for Large Language Models · 2023",
+    "https://arxiv.org/pdf/2307.09702v4"
+  ],
+  "P84": [
+    "Wu 等 · LongMemEval · ICLR 2025",
+    "https://arxiv.org/pdf/2410.10813v2"
+  ],
+  "S25": [
+    "Budzianowski 等 · MultiWOZ",
+    "https://aclanthology.org/D18-1547.pdf"
+  ],
+  "S68": [
+    "Dialog Transformers",
+    "https://arxiv.org/pdf/1910.00486"
+  ],
+  "S70": [
+    "Min 等 · FActScore",
+    "https://aclanthology.org/2023.emnlp-main.741.pdf"
+  ],
+  "P15": [
+    "Gao 等 · Enabling Large Language Models to Generate Text with Citations · 2023",
+    "https://arxiv.org/pdf/2305.14627v2"
+  ],
+  "P74": [
+    "Lin · ROUGE · 2004",
+    "https://aclanthology.org/W04-1013.pdf"
+  ],
+  "W02": [
+    "MCP 2026-07-28 · Tools",
+    "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+  ],
+  "Z38": [
+    "Ollama · Tool calling",
+    "https://docs.ollama.com/capabilities/tool-calling"
+  ],
+  "W04": [
+    "JSON-RPC 2.0 · §4–6",
+    "https://www.jsonrpc.org/specification"
+  ],
+  "Z11": [
+    "W3C · SCXML 1.0",
+    "https://www.w3.org/TR/scxml/"
+  ],
+  "W07": [
+    "AWS Builders’ Library · Making retries safe with idempotent APIs",
+    "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+  ],
+  "W08": [
+    "AWS Builders’ Library · Timeouts, retries, and backoff with jitter",
+    "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+  ],
+  "P20": [
+    "Jimenez 等 · SWE-bench · ICLR 2024",
+    "https://arxiv.org/pdf/2310.06770v3"
+  ],
+  "Z26": [
+    "pytest · Exit codes",
+    "https://docs.pytest.org/en/stable/reference/exit-codes.html"
+  ],
+  "Z04": [
+    "SQLite · Transaction",
+    "https://www.sqlite.org/lang_transaction.html"
+  ],
+  "Z22": [
+    "LangGraph · Persistence",
+    "https://docs.langchain.com/oss/python/langgraph/persistence"
+  ],
+  "P76": [
+    "Sculley 等 · Hidden Technical Debt in Machine Learning Systems · 2015",
+    "https://papers.nips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf"
+  ],
+  "Y04": [
+    "Dror 等，The Hitchhiker’s Guide to Testing Statistical Significance in NLP，ACL 2018",
+    "https://aclanthology.org/P18-1128.pdf"
+  ],
+  "Z18": [
+    "NIST · Role Based Access Control",
+    "https://csrc.nist.gov/projects/role-based-access-control"
+  ],
+  "Z06": [
+    "PostgreSQL 17 · Row Security Policies",
+    "https://www.postgresql.org/docs/17/ddl-rowsecurity.html"
+  ],
+  "Z28": [
+    "RFC 9700 · OAuth 2.0 Security BCP",
+    "https://www.rfc-editor.org/rfc/rfc9700.html"
+  ],
+  "W26": [
+    "MCP 2026-07-28 · Authorization",
+    "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+  ],
+  "S02": [
+    "LangGraph · Interrupts",
+    "https://docs.langchain.com/oss/python/langgraph/interrupts"
+  ],
+  "Z02": [
+    "Kubernetes · Security Context",
+    "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  ],
+  "W22": [
+    "NIST AI RMF 1.0",
+    "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+  ],
+  "S01": [
+    "SWE-agent",
+    "https://arxiv.org/pdf/2405.15793"
+  ],
+  "P08": [
+    "Packer 等 · MemGPT · 2023",
+    "https://arxiv.org/pdf/2310.08560v2"
+  ],
+  "Z05": [
+    "Anthropic · Effective context engineering for AI agents",
+    "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  ],
+  "P65": [
+    "Debenedetti 等 · AgentDojo · 2024",
+    "https://arxiv.org/pdf/2406.13352v3"
+  ],
+  "P59": [
+    "Hardt 等 · Equality of Opportunity in Supervised Learning · 2016",
+    "https://arxiv.org/pdf/1610.02413v1"
+  ],
+  "P60": [
+    "Ribeiro 等 · Why Should I Trust You? · 2016",
+    "https://arxiv.org/pdf/1602.04938v3"
+  ],
+  "S05": [
+    "LangGraph · Graph API",
+    "https://docs.langchain.com/oss/python/langgraph/graph-api"
+  ],
+  "Z42": [
+    "AWS · Saga orchestration",
+    "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html"
+  ],
+  "S03": [
+    "AWS · Transactional outbox",
+    "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+  ],
+  "Z21": [
+    "Apache Kafka · Design",
+    "https://kafka.apache.org/41/design/design/"
+  ],
+  "P04": [
+    "Lee 等 · Implementing Linearizability at Large Scale and Low Latency · 2015",
+    "https://web.stanford.edu/~ouster/cgi-bin/papers/rifl.pdf"
+  ],
+  "W11": [
+    "Anthropic · Effective harnesses for long-running agents",
+    "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+  ],
+  "S06": [
+    "Plan-and-Solve Prompting",
+    "https://arxiv.org/pdf/2305.04091"
+  ],
+  "W34": [
+    "Agent Skills · Specification",
+    "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx"
+  ],
+  "Z27": [
+    "RFC 3986 · URI",
+    "https://www.rfc-editor.org/rfc/rfc3986.html"
+  ],
+  "S83": [
+    "Apache SeaTunnel",
+    "https://github.com/apache/seatunnel/tree/cbf19e442dfe067dda266656a24231cbc172f6e9"
+  ],
+  "S11": [
+    "Hearst · TextTiling",
+    "https://aclanthology.org/J97-1003.pdf"
+  ],
+  "S58": [
+    "RAPTOR",
+    "https://arxiv.org/pdf/2401.18059"
+  ],
+  "S60": [
+    "W3C · Web Annotation Data Model",
+    "https://www.w3.org/TR/annotation-model/"
+  ],
+  "P09": [
+    "Karpukhin 等 · Dense Passage Retrieval for Open-Domain Question Answering · 2020",
+    "https://aclanthology.org/2020.emnlp-main.550.pdf"
+  ],
+  "P10": [
+    "Muennighoff 等 · MTEB · 2022",
+    "https://arxiv.org/pdf/2210.07316v3"
+  ],
+  "S24": [
+    "Reimers 与 Gurevych · Sentence-BERT",
+    "https://aclanthology.org/D19-1410.pdf"
+  ],
+  "P11": [
+    "Johnson 等 · Billion-scale Similarity Search with GPUs · 2017",
+    "https://arxiv.org/pdf/1702.08734v1"
+  ],
+  "P66": [
+    "Robertson 与 Zaragoza · The Probabilistic Relevance Framework: BM25 and Beyond · 2009",
+    "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf"
+  ],
+  "P67": [
+    "Cormack, Clarke 与 Buettcher · Reciprocal Rank Fusion · SIGIR 2009",
+    "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf"
+  ],
+  "S23": [
+    "scikit-learn · Text feature extraction",
+    "https://scikit-learn.org/stable/modules/feature_extraction.html"
+  ],
+  "P13": [
+    "Järvelin 与 Kekäläinen · Cumulated Gain-Based Evaluation of IR Techniques · 2002",
+    "https://www.fi.muni.cz/~xkohout7/Research/clanky_cizi/evaluation/p422-jarvelin.pdf"
+  ],
+  "S39": [
+    "Nogueira 与 Cho · Passage Re-ranking with BERT",
+    "https://arxiv.org/pdf/1901.04085"
+  ],
+  "Z40": [
+    "Yang 等 · HotpotQA · EMNLP 2018",
+    "https://aclanthology.org/D18-1259/"
+  ],
+  "S55": [
+    "Self-RAG",
+    "https://arxiv.org/pdf/2310.11511"
+  ],
+  "P16": [
+    "Es 等 · Ragas · 2023",
+    "https://arxiv.org/pdf/2309.15217v2"
+  ],
+  "Z41": [
+    "Thorne 等 · FEVER · NAACL 2018",
+    "https://aclanthology.org/N18-1074/"
+  ],
+  "P17": [
+    "Rajpurkar 等 · Know What You Don’t Know · ACL 2018",
+    "https://aclanthology.org/P18-2124.pdf"
+  ],
+  "W01": [
+    "MCP 2025-11-25 · Lifecycle",
+    "https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle"
+  ],
+  "W29": [
+    "MCP 2026-07-28 · Versioning and Compatibility",
+    "https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning"
+  ],
+  "W31": [
+    "MCP 2026-07-28 · Overview / Base protocol",
+    "https://modelcontextprotocol.io/specification/2026-07-28/basic"
+  ],
+  "Z34": [
+    "MCP 2026-07-28 · Discovery",
+    "https://modelcontextprotocol.io/specification/2026-07-28/server/discover"
+  ],
+  "Z31": [
+    "MCP 2026-07-28 · Pagination",
+    "https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/pagination"
+  ],
+  "W03": [
+    "MCP 2025-11-25 · Tools",
+    "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
+  ],
+  "W27": [
+    "MCP 2026-07-28 · stdio",
+    "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio"
+  ],
+  "W28": [
+    "MCP 2026-07-28 · Streamable HTTP",
+    "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+  ],
+  "W30": [
+    "MCP 2026-07-28 · Cancellation",
+    "https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation"
+  ],
+  "Z15": [
+    "Google SRE · Handling Overload",
+    "https://sre.google/sre-book/handling-overload/"
+  ],
+  "Z44": [
+    "Microsoft Azure Architecture Center · Circuit Breaker",
+    "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+  ],
+  "W12": [
+    "OpenTelemetry · Trace API",
+    "https://opentelemetry.io/docs/specs/otel/trace/api/"
+  ],
+  "S74": [
+    "OpenTelemetry · Traces",
+    "https://opentelemetry.io/docs/concepts/signals/traces/"
+  ],
+  "P22": [
+    "Reddi 等 · MLPerf Inference Benchmark · 2019",
+    "https://arxiv.org/pdf/1911.02549v2"
+  ],
+  "W25": [
+    "MLPerf Inference · LoadGen",
+    "https://github.com/mlcommons/inference/blob/379ee5345a25ee123fd5faec33285b6e8be0dadf/loadgen/README.md"
+  ],
+  "Z08": [
+    "Google SRE · Monitoring Distributed Systems",
+    "https://sre.google/sre-book/monitoring-distributed-systems/"
+  ],
+  "Y12": [
+    "Kalibera, Jones，Quantifying Performance Changes with Effect Size Confidence Intervals",
+    "https://arxiv.org/pdf/2007.10899v1"
+  ],
+  "Z16": [
+    "Stripe · 计量事件",
+    "https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api"
+  ],
+  "Z17": [
+    "W3C · Web of Things Thing Description 1.1",
+    "https://www.w3.org/TR/wot-thing-description11/"
+  ],
+  "P57": [
+    "Ahn 等 · Do As I Can, Not As I Say · 2022",
+    "https://arxiv.org/pdf/2204.01691v2"
+  ],
+  "Z01": [
+    "AWS IoT · Device Shadow",
+    "https://docs.aws.amazon.com/iot/latest/developerguide/device-shadow-document.html"
+  ],
+  "W32": [
+    "WPILib · PIDController",
+    "https://docs.wpilib.org/en/stable/docs/software/advanced-controls/controllers/pidcontroller.html"
+  ],
+  "W15": [
+    "Kubernetes · Liveness, Readiness, and Startup Probes",
+    "https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+  ],
+  "S73": [
+    "Docker Compose 应用模型",
+    "https://docs.docker.com/compose/intro/compose-application-model/"
+  ],
+  "Z07": [
+    "Google SRE Workbook · Canarying Releases",
+    "https://sre.google/workbook/canarying-releases/"
+  ],
+  "Z12": [
+    "Kubernetes · Deployments",
+    "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+  ],
+  "Z13": [
+    "GitHub Docs · Continuous integration",
+    "https://docs.github.com/en/actions/get-started/continuous-integration"
+  ],
+  "Z24": [
+    "Google SRE · Postmortem Culture",
+    "https://sre.google/sre-book/postmortem-culture/"
+  ],
+  "P77": [
+    "Chen 等 · BERT for Joint Intent Classification and Slot Filling · 2019",
+    "https://arxiv.org/pdf/1902.10909v1"
+  ],
+  "S67": [
+    "Bunk 等 · DIET",
+    "https://arxiv.org/pdf/2004.09936"
+  ],
+  "P21": [
+    "Zheng 等 · Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena · 2023",
+    "https://arxiv.org/pdf/2306.05685v4"
+  ],
+  "P73": [
+    "Papineni 等 · BLEU · ACL 2002",
+    "https://aclanthology.org/P02-1040.pdf"
+  ],
+  "S71": [
+    "Liu 等 · G-Eval",
+    "https://arxiv.org/pdf/2303.16634"
+  ],
+  "Y19": [
+    "scikit-learn 1.5.2，Cohen κ",
+    "https://github.com/scikit-learn/scikit-learn/blob/156ef141f3b270edb06c8ae9af37c55253c0aabe/sklearn/metrics/_classification.py#L649-L731"
+  ],
+  "S04": [
+    "Burrows · Chubby",
+    "https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows.pdf"
+  ],
+  "Z19": [
+    "RFC 9110 · HTTP Semantics",
+    "https://www.rfc-editor.org/rfc/rfc9110.html"
+  ],
+  "Z35": [
+    "SQLite · Online Backup API",
+    "https://www.sqlite.org/backup.html"
+  ],
+  "P05": [
+    "Wu 等 · AutoGen · 2023",
+    "https://arxiv.org/pdf/2308.08155v2"
+  ],
+  "Z29": [
+    "Kubernetes · Jobs",
+    "https://kubernetes.io/docs/concepts/workloads/controllers/job/"
+  ],
+  "S22": [
+    "Mihalcea 与 Tarau · TextRank",
+    "https://aclanthology.org/W04-3252.pdf"
+  ],
+  "S62": [
+    "结巴中文分词 · 上游实现",
+    "https://github.com/fxsjy/jieba/tree/67fa2e36e72f69d9134b8a1037b83fbb070b9775"
+  ],
+  "P12": [
+    "Malkov 与 Yashunin · HNSW · 2016",
+    "https://arxiv.org/pdf/1603.09320v4"
+  ],
+  "S57": [
+    "Ma 等 · Query Rewriting for Retrieval-Augmented Large Language Models",
+    "https://arxiv.org/pdf/2305.14283"
+  ],
+  "Z14": [
+    "Google SRE · Load Balancing in the Datacenter",
+    "https://sre.google/sre-book/load-balancing-datacenter/"
+  ],
+  "Z25": [
+    "Kubernetes · Resource Quotas",
+    "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+  ],
+  "P72": [
+    "Kohavi 等 · Controlled Experiments on the Web · 2009",
+    "https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf"
+  ],
+  "P50": [
+    "Pearl · Causal Inference in Statistics: An Overview · 2009",
+    "https://ftp.cs.ucla.edu/pub/stat_ser/r350.pdf"
+  ],
+  "S08": [
+    "LayoutLM",
+    "https://arxiv.org/pdf/1912.13318"
+  ],
+  "S09": [
+    "PP-OCR",
+    "https://arxiv.org/pdf/2009.09941"
+  ],
+  "S10": [
+    "PubTables-1M",
+    "https://arxiv.org/pdf/2110.00061"
+  ],
+  "P46": [
+    "Radford 等 · Robust Speech Recognition via Large-Scale Weak Supervision · 2022",
+    "https://arxiv.org/pdf/2212.04356v1"
+  ],
+  "P45": [
+    "Radford 等 · Learning Transferable Visual Models From Natural Language Supervision · ICML 2021",
+    "https://proceedings.mlr.press/v139/radford21a/radford21a.pdf"
+  ],
+  "S54": [
+    "Liu 等 · Visual Instruction Tuning",
+    "https://arxiv.org/pdf/2304.08485"
+  ],
+  "P79": [
+    "Ao 等 · SpeechT5 · 2021",
+    "https://arxiv.org/pdf/2110.07205v3"
+  ],
+  "P80": [
+    "Shen 等 · Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions · 2017",
+    "https://arxiv.org/pdf/1712.05884v2"
+  ],
+  "S12": [
+    "Gao 等 · HyDE",
+    "https://aclanthology.org/2023.acl-long.99.pdf"
+  ],
+  "S47": [
+    "Yao 等 · DocRED",
+    "https://arxiv.org/pdf/1906.06127"
+  ],
+  "S13": [
+    "Edge 等 · GraphRAG",
+    "https://arxiv.org/pdf/2404.16130"
+  ],
+  "S20": [
+    "W3C · SPARQL 1.1 Query",
+    "https://www.w3.org/TR/sparql11-query/"
+  ],
+  "W14": [
+    "W3C · RDF 1.1 Concepts §3–4",
+    "https://www.w3.org/TR/rdf11-concepts/"
+  ],
+  "S17": [
+    "W3C · RDF Schema 1.1",
+    "https://www.w3.org/TR/rdf-schema/"
+  ],
+  "S18": [
+    "W3C · OWL 2 Primer",
+    "https://www.w3.org/TR/owl2-primer/"
+  ],
+  "S19": [
+    "W3C · R2RML",
+    "https://www.w3.org/TR/r2rml/"
+  ],
+  "S56": [
+    "W3C · JSON-LD 1.1",
+    "https://www.w3.org/TR/json-ld11/"
+  ],
+  "S21": [
+    "W3C · SHACL",
+    "https://www.w3.org/TR/shacl/"
+  ],
+  "S69": [
+    "W3C · OWL 2 Profiles",
+    "https://www.w3.org/TR/owl2-profiles/"
+  ],
+  "P52": [
+    "Perron 等 · The CP-SAT-LP Solver · CP 2023",
+    "https://drops.dagstuhl.de/storage/00lipics/lipics-vol280-cp2023/LIPIcs.CP.2023.3/LIPIcs.CP.2023.3.pdf"
+  ],
+  "P53": [
+    "Knuth · Dancing Links · 2000",
+    "https://arxiv.org/pdf/cs/0011047v1"
+  ],
+  "S14": [
+    "Yu 等 · Spider",
+    "https://aclanthology.org/D18-1425.pdf"
+  ],
+  "S15": [
+    "Wang 等 · RAT-SQL",
+    "https://aclanthology.org/2020.acl-main.677.pdf"
+  ],
+  "S16": [
+    "Zhong 等 · Test Suite Accuracy",
+    "https://aclanthology.org/2020.emnlp-main.29.pdf"
+  ],
+  "Z30": [
+    "SQLite · Authorizer",
+    "https://www.sqlite.org/c3ref/set_authorizer.html"
+  ],
+  "P38": [
+    "Bergmeir, Hyndman 与 Koo · A Note on the Validity of Cross-Validation for Evaluating Autoregressive Time Series Prediction",
+    "https://robjhyndman.com/papers/cv-wp.pdf"
+  ],
+  "W21": [
+    "Hyndman & Athanasopoulos · FPP3 · Time series cross-validation",
+    "https://otexts.com/fpp3/tscv.html"
+  ],
+  "W33": [
+    "scikit-learn 1.5 · TimeSeriesSplit",
+    "https://scikit-learn.org/1.5/modules/generated/sklearn.model_selection.TimeSeriesSplit.html"
+  ],
+  "P49": [
+    "Guo 等 · On Calibration of Modern Neural Networks · ICML 2017",
+    "https://proceedings.mlr.press/v70/guo17a/guo17a.pdf"
+  ],
+  "S42": [
+    "scikit-learn · Probability calibration",
+    "https://scikit-learn.org/stable/modules/calibration.html"
+  ],
+  "S26": [
+    "Pang 等 · Sentiment Classification",
+    "https://aclanthology.org/W02-1011.pdf"
+  ],
+  "S52": [
+    "Hendrycks 等 · CUAD",
+    "https://arxiv.org/pdf/2103.06268"
+  ],
+  "Z32": [
+    "MCP 2026-07-28 · Resources",
+    "https://modelcontextprotocol.io/specification/2026-07-28/server/resources"
+  ],
+  "Z33": [
+    "MCP 2026-07-28 · Prompts",
+    "https://modelcontextprotocol.io/specification/2026-07-28/server/prompts"
+  ],
+  "P43": [
+    "Ouyang 等 · Training Language Models to Follow Instructions with Human Feedback · 2022",
+    "https://arxiv.org/pdf/2203.02155v1"
+  ],
+  "P24": [
+    "Sennrich 等 · Neural Machine Translation of Rare Words with Subword Units · ACL 2016",
+    "https://aclanthology.org/P16-1162.pdf"
+  ],
+  "P55": [
+    "Banbury 等 · MLPerf Tiny Benchmark · 2021",
+    "https://arxiv.org/pdf/2106.07597v4"
+  ],
+  "P56": [
+    "Banbury 等 · Benchmarking TinyML Systems · 2020",
+    "https://arxiv.org/pdf/2003.04821v4"
+  ],
+  "S07": [
+    "Dify · 上游项目",
+    "https://github.com/langgenius/dify/tree/bbf1073c592f04006d3bf32840edeea632e77724"
+  ],
+  "Z23": [
+    "W3C · WCAG 2.2",
+    "https://www.w3.org/TR/WCAG22/"
+  ]
+}

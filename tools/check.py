@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import re
 
+from check_part1 import check_volume, verify_inline
 from build import (
     OUT, CONTENT, THEME, PAGES, build, load, checks, tasks, guides, repos,
     order, skills, notes, practice, contexts,
@@ -40,7 +41,10 @@ class Markup(HTMLParser):
             require(a['id'] and a['id'] not in self.ids, (self.path, a['id']))
             self.ids.add(a['id'])
         if tag == 'script':
-            require(a.get('src') in ('study.js', '../study.js'), (self.path, 'script'))
+            if self.path.startswith('part-1/'):
+                require(not attrs, (self.path, 'guide must have one local inline script'))
+            else:
+                require(a.get('src') in ('study.js', '../study.js'), (self.path, 'script'))
         if tag == 'form':
             require(self.path == 'record.html' and a.get('method') == 'dialog'
                     and 'action' not in a, (self.path, 'unexpected form'))
@@ -66,6 +70,7 @@ class Markup(HTMLParser):
 
 
 def check_content():
+    check_volume(require)
     require(len(tasks) == len(load('tasks')) == len(order) == 32, 'task count')
     require(set(tasks) == set(order) == set(guides) == set(practice), 'missing guide')
     require(len(checks) == len(load('checks')) == 95, 'check count')
@@ -124,6 +129,8 @@ def check_pages():
         html = (OUT/name).read_text('utf-8')
         require(html == expected and '@/' not in html and '\ufffd' not in html, name)
         require(not PRIVATE.search(html), (name, 'review for private data'))
+        if name.startswith('part-1/'):
+            verify_inline(name, html, require)
         parser = Markup(name)
         parser.feed(html)
         parser.close()

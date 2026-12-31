@@ -1,0 +1,3823 @@
+{
+  "key": "09",
+  "slug": "esp-openclaw-node",
+  "name": "esp-openclaw-node",
+  "repo": "openclaw/esp-openclaw-node",
+  "sha": "4a06c0a8fa92be5e42369953c403111666d68b60",
+  "group": "1.3",
+  "priority": 3,
+  "mode": "完整限定模拟链",
+  "purpose": "入门、核心",
+  "license": "Apache-2.0。原 JSON 和驱动依赖、平台固件条件另查。",
+  "boundary": "提取原命令入口，链接原注册表、JSON、GPIO 回调。用模拟驱动和另一份状态读回，网络、锁与真实物理设备另核。",
+  "prior": "GPIO、错误路径",
+  "title": "设备已动作，回复却丢了",
+  "summary": {
+    "导语": "一次 GPIO 写入已经生效，创建回执时却失败了。连接恢复后，究竟应该重发、查询还是把状态保留为未知？",
+    "链": "登记能力 → 校验命令与引脚 → 映射回调 → 驱动写入 → 构造应答 → 独立读回 → 断连核对",
+    "底层": "先让模拟驱动统计写入次数，用另一通道记录状态变化。再读协议调用号和连接代次，区分旧回执与新的业务请求。",
+    "线索": "N01 N02 N03 N04 N05 N06 N07",
+    "难点": "两次设置相同电平可能只产生一次状态变化。单看最后电平无法排除重复写入。断开时清理了网络对象，也未说明设备进入安全状态。",
+    "所有权": "命令对象、驱动状态和回执缓冲独立存在。观察动作之后分配失败的路径，检查重连以后原命令是否仍应继续。",
+    "例子": "限定模拟链发现动作后失败、成功但未生效、重复写入而状态仅变化一次等反例。只有主机证据。真机需要独立的物理测量和时间窗口。",
+    "独立": "先用安全模拟负载，分别记录接受、驱动、变化与读回次数。再用可控实物和独立测量验证。故意丢掉回执、重复请求或晚到旧消息，结果不明时先对账。",
+    "跳过": "不重复学习 Agent 宿主、模型推理和整个芯片 SDK。板卡可启动、命令应答和真实物理效果须分别验证。"
+  },
+  "profile": [
+    "ESP-IDF 组件接口 · GNU11 · GPIO 示例",
+    "components/esp-openclaw-node/CMakeLists.txt",
+    "1-24",
+    "ESP_PLATFORM=1"
+  ],
+  "scope": "节点注册、命令、协议、模拟 GPIO 与应答，连接代次、断连和持久会话边界。",
+  "stat": [
+    306,
+    0,
+    2,
+    215,
+    1513,
+    33812,
+    89,
+    1317,
+    20973,
+    12,
+    9,
+    196,
+    5002,
+    0,
+    25,
+    47,
+    110,
+    29
+  ],
+  "uncertain": "",
+  "amount": {
+    "全表": 21,
+    "选定文件": 4,
+    "独立接线文件": 2,
+    "未定": 0,
+    "业务净行": 5002,
+    "主读": 355,
+    "按需对照": 0,
+    "上游测试": 0,
+    "补读接线": 142,
+    "选定业务净行": 355,
+    "首次路径主读与接线": 497,
+    "计划净行含对照与接线": 497,
+    "业务未取": 4505
+  },
+  "cycles": [
+    "注册表需要节点锁，设备处理器依赖注册接口，连接状态和运行队列又会传回协议层。第一遍只跟命令与驱动，第二遍带上连接代次，最后核对断连时谁清理。"
+  ],
+  "files": [
+    {
+      "tests": [],
+      "note": [],
+      "id": "001",
+      "path": "components/esp-openclaw-node/include/esp_openclaw_node.h",
+      "role": "节点公开状态",
+      "why": "配置、注册、连接与关闭必须满足哪些先后关系？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "esp_openclaw_node_gateway_result_t",
+        "esp_openclaw_node_connect_attempt_t",
+        "esp_openclaw_node_connect_failed_event_t",
+        "esp_openclaw_node_disconnected_event_t",
+        "esp_openclaw_node_config_t",
+        "esp_openclaw_node_error_t",
+        "esp_openclaw_node_command_invocation_t",
+        "esp_openclaw_node_command_t",
+        "esp_openclaw_node_command_v2_t",
+        "esp_openclaw_node_connect_request_t",
+        "esp_openclaw_node_event_t",
+        "esp_openclaw_node_connect_failure_reason_t",
+        "esp_openclaw_node_connect_attempt_state_t",
+        "esp_openclaw_node_disconnected_reason_t",
+        "esp_openclaw_node_connect_source_t",
+        "esp_openclaw_node_handle_t",
+        "esp_openclaw_node_connect_lease_t",
+        "esp_openclaw_node_gateway_event_cb_t",
+        "esp_openclaw_node_gateway_request_cb_t",
+        "esp_openclaw_node_connect_attempt_id_t",
+        "esp_openclaw_node_event_cb_t",
+        "esp_openclaw_node_command_handler_t",
+        "esp_openclaw_node_command_handler_v2_t",
+        "esp_openclaw_node_connect_authorize_t"
+      ],
+      "structs": 10,
+      "macro": [
+        "ESP_OPENCLAW_NODE_MAX_CAPABILITIES",
+        "ESP_OPENCLAW_NODE_MAX_SCOPES",
+        "ESP_OPENCLAW_NODE_MAX_COMMANDS",
+        "ESP_OPENCLAW_NODE_MAX_SESSION_KEY_LEN",
+        "ESP_OPENCLAW_NODE_BOOTSTRAP_CODE_MAX_LENGTH"
+      ],
+      "prot": [
+        "esp_openclaw_node_validate_bootstrap_code",
+        "esp_openclaw_node_config_init_default",
+        "esp_openclaw_node_create",
+        "esp_openclaw_node_destroy",
+        "esp_openclaw_node_register_capability",
+        "esp_openclaw_node_register_scope",
+        "esp_openclaw_node_unregister_scope",
+        "esp_openclaw_node_register_command",
+        "esp_openclaw_node_register_command_v2",
+        "esp_openclaw_node_connect_lease_acquire",
+        "esp_openclaw_node_connect_lease_release",
+        "esp_openclaw_node_request_connect",
+        "esp_openclaw_node_request_connect_with_lease",
+        "esp_openclaw_node_connect_begin",
+        "esp_openclaw_node_connect_begin_authorized",
+        "esp_openclaw_node_connect_snapshot",
+        "esp_openclaw_node_connect_cancel",
+        "esp_openclaw_node_request_disconnect",
+        "esp_openclaw_node_request_disconnect_with_lease",
+        "esp_openclaw_node_gateway_request",
+        "esp_openclaw_node_gateway_request_on_connection",
+        "esp_openclaw_node_get_connection_id",
+        "esp_openclaw_node_get_device_id",
+        "esp_openclaw_node_has_saved_session",
+        "esp_openclaw_node_dup_gateway_uri",
+        "esp_openclaw_node_dup_plugin_surface_url",
+        "esp_openclaw_node_store_plugin_surface_url"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          15,
+          17
+        ],
+        [
+          691,
+          693
+        ]
+      ],
+      "branches": 2,
+      "context": [
+        "esp_err.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "002",
+      "path": "components/esp-openclaw-node/private_include/esp_openclaw_node_persisted_session.h",
+      "role": "会话记录",
+      "why": "重启后哪些数据可以恢复，哪些仍需现场读回？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "esp_openclaw_node_persisted_session_t"
+      ],
+      "structs": 1,
+      "macro": [],
+      "prot": [
+        "esp_openclaw_node_persisted_session_load",
+        "esp_openclaw_node_persisted_session_free",
+        "esp_openclaw_node_persisted_session_store",
+        "esp_openclaw_node_persisted_session_is_present"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "esp_err.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "003",
+      "path": "components/esp-openclaw-node/private_include/esp_openclaw_node_identity.h",
+      "role": "节点身份",
+      "why": "身份匹配与实际设备可用怎样区分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "esp_openclaw_node_identity_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "ESP_OPENCLAW_NODE_ED25519_SEED_LEN",
+        "ESP_OPENCLAW_NODE_ED25519_PUBLIC_KEY_LEN",
+        "ESP_OPENCLAW_NODE_ED25519_PRIVATE_KEY_LEN",
+        "ESP_OPENCLAW_NODE_DEVICE_ID_HEX_LEN",
+        "ESP_OPENCLAW_NODE_PUBLIC_KEY_B64URL_LEN",
+        "ESP_OPENCLAW_NODE_SIGNATURE_B64URL_LEN",
+        "ESP_OPENCLAW_NODE_PUBLIC_KEY_B64_ENCODED_LEN",
+        "ESP_OPENCLAW_NODE_SIGNATURE_B64_ENCODED_LEN",
+        "ESP_OPENCLAW_NODE_PUBLIC_KEY_B64_BUFFER_LEN",
+        "ESP_OPENCLAW_NODE_SIGNATURE_B64_BUFFER_LEN"
+      ],
+      "prot": [
+        "esp_openclaw_node_identity_load_or_create",
+        "esp_openclaw_node_identity_store_seed_if_absent",
+        "esp_openclaw_node_identity_free",
+        "esp_openclaw_node_identity_sign_payload",
+        "esp_openclaw_node_identity_build_auth_payload_v3"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "esp_err.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "004",
+      "path": "components/esp-openclaw-node/private_include/esp_openclaw_node_internal.h",
+      "role": "节点内部共享对象",
+      "why": "队列、回调和连接状态由谁持有？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_gateway_request_cb_t",
+          54,
+          99,
+          19
+        ],
+        "002": [
+          "类型",
+          "esp_openclaw_node_persisted_session_t",
+          14,
+          166,
+          2
+        ],
+        "003": [
+          "类型",
+          "esp_openclaw_node_identity_t",
+          26,
+          165,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "esp_openclaw_node_connect_request_source_t",
+        "esp_openclaw_node_connect_material_t",
+        "esp_openclaw_node_work_message_t",
+        "esp_openclaw_node_pending_request_t",
+        "esp_openclaw_node_registered_command_t",
+        "esp_openclaw_node_transport_event_ctx",
+        "esp_openclaw_node_websocket_client_ops_t",
+        "connect_response_finalize_result_t",
+        "esp_openclaw_node",
+        "esp_openclaw_node_internal_state_t",
+        "esp_openclaw_node_pending_control_request_t",
+        "esp_openclaw_node_connect_source_kind_t",
+        "esp_openclaw_node_work_message_type_t",
+        "connect_response_outcome_t",
+        "esp_openclaw_node_transport_event_ctx_t"
+      ],
+      "structs": 9,
+      "macro": [
+        "ESP_OPENCLAW_NODE_TAG",
+        "ESP_OPENCLAW_NODE_CONNECT_TIMEOUT_MS",
+        "ESP_OPENCLAW_NODE_WS_PING_INTERVAL_SEC",
+        "ESP_OPENCLAW_NODE_WS_PINGPONG_TIMEOUT_SEC",
+        "ESP_OPENCLAW_NODE_TASK_POLL_TICKS",
+        "ESP_OPENCLAW_NODE_WORK_QUEUE_LENGTH",
+        "ESP_OPENCLAW_NODE_TASK_STACK_SIZE",
+        "ESP_OPENCLAW_NODE_TASK_PRIORITY",
+        "ESP_OPENCLAW_NODE_TRANSPORT_TASK_STACK_SIZE",
+        "ESP_OPENCLAW_NODE_TRANSPORT_TASK_PRIORITY",
+        "ESP_OPENCLAW_NODE_TRANSPORT_BUFFER_SIZE",
+        "ESP_OPENCLAW_NODE_MAX_INBOUND_MESSAGE_SIZE",
+        "ESP_OPENCLAW_NODE_MAX_PENDING_REQUESTS"
+      ],
+      "prot": [
+        "esp_openclaw_node_test_websocket_client_ops",
+        "esp_openclaw_node_firmware_version",
+        "esp_openclaw_node_duplicate_string",
+        "esp_openclaw_node_trimmed_or_null",
+        "esp_openclaw_node_is_valid_gateway_uri",
+        "esp_openclaw_node_lock_state",
+        "esp_openclaw_node_unlock_state",
+        "esp_openclaw_node_copy_config",
+        "esp_openclaw_node_free_config_strings",
+        "esp_openclaw_node_clear_session_wait_state_locked",
+        "esp_openclaw_node_set_pending_control_locked",
+        "esp_openclaw_node_clear_pending_control_locked",
+        "esp_openclaw_node_saved_session_is_present_locked",
+        "esp_openclaw_node_state_is_connecting",
+        "esp_openclaw_node_internal_state_name",
+        "esp_openclaw_node_clear_data_buffer_locked",
+        "esp_openclaw_node_free_work_message_payload",
+        "esp_openclaw_node_drain_work_queue",
+        "esp_openclaw_node_emit_connected",
+        "esp_openclaw_node_emit_connect_failed",
+        "esp_openclaw_node_emit_disconnected",
+        "esp_openclaw_node_is_node_task_context",
+        "esp_openclaw_node_clear_connect_source_struct",
+        "esp_openclaw_node_move_connect_source_struct",
+        "esp_openclaw_node_build_connect_source_from_request",
+        "esp_openclaw_node_connect_source_kind_name",
+        "esp_openclaw_node_free_connect_material",
+        "esp_openclaw_node_resolve_active_connect_material_locked",
+        "esp_openclaw_node_reserve_connect_request_locked",
+        "esp_openclaw_node_cleanup_registry",
+        "esp_openclaw_node_find_command",
+        "esp_openclaw_node_dispatch_command",
+        "esp_openclaw_node_add_registered_string_array",
+        "esp_openclaw_node_add_registered_command_array",
+        "esp_openclaw_node_register_capability_internal",
+        "esp_openclaw_node_register_scope_internal",
+        "esp_openclaw_node_unregister_scope_internal",
+        "esp_openclaw_node_register_command_internal",
+        "esp_openclaw_node_register_command_v2_internal",
+        "esp_openclaw_node_validate_tls_preflight",
+        "esp_openclaw_node_start_transport_for_active_source",
+        "esp_openclaw_node_cleanup_transport_instance",
+        "esp_openclaw_node_should_accept_callback_transport_id_locked",
+        "esp_openclaw_node_send_challenge_kick_ping",
+        "esp_openclaw_node_process_gateway_message",
+        "esp_openclaw_node_send_gateway_request",
+        "esp_openclaw_node_fail_pending_requests",
+        "esp_openclaw_node_complete_connect_failed",
+        "esp_openclaw_node_complete_disconnected",
+        "esp_openclaw_node_fail_if_connect_timed_out",
+        "esp_openclaw_node_enqueue_work_message",
+        "esp_openclaw_node_enqueue_work_message_from_callback",
+        "esp_openclaw_node_task",
+        "esp_openclaw_node_submit_connect_request",
+        "esp_openclaw_node_note_connect_credentials_saved_locked",
+        "esp_openclaw_node_connect_authority_pending_locked",
+        "esp_openclaw_node_connect_cancel_pending_locked",
+        "esp_openclaw_node_connect_attempt_cancelled_locked",
+        "esp_openclaw_node_active_connect_cancelled_locked",
+        "esp_openclaw_node_cancel_active_connect_if_requested",
+        "esp_openclaw_node_connect_lease_matches_locked",
+        "esp_openclaw_node_submit_disconnect_request",
+        "esp_openclaw_node_submit_gateway_request"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "cJSON.h",
+        "esp_err.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "005",
+      "path": "components/esp-openclaw-node/private_include/esp_openclaw_node_handshake.h",
+      "role": "连接协商",
+      "why": "连接成功与业务能力可用如何分开判断？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "esp_openclaw_response_parse_t"
+      ],
+      "structs": 0,
+      "macro": [],
+      "prot": [
+        "esp_openclaw_node_parse_handshake",
+        "esp_openclaw_node_parse_response",
+        "esp_openclaw_node_json_strings_valid"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "cJSON.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "006",
+      "path": "examples/esp32-node/main/esp_openclaw_node_example_cmd.h",
+      "role": "示例能力装配",
+      "why": "节点如何取得 GPIO 的处理器？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          24,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [
+        "esp_openclaw_node_example_register_node_commands"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "esp_err.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "007",
+      "path": "examples/esp32-node/main/esp_openclaw_node_example_gpio_node_cmd.h",
+      "role": "GPIO 动作与回执",
+      "why": "写入后应答失败怎样核实实际效果？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          29,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [
+        "esp_openclaw_node_example_register_gpio_node_commands"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "esp_err.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "008",
+      "path": "components/esp-openclaw-node/include/esp_openclaw_json.h",
+      "role": "命令参数表示",
+      "why": "缺字段与不支持的值如何分别处理？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "esp_openclaw_json_value_fn"
+      ],
+      "structs": 0,
+      "macro": [],
+      "prot": [
+        "esp_openclaw_json_visit_array"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "009",
+      "path": "components/esp-openclaw-node/private_include/esp_openclaw_node_transport_diag.h",
+      "role": "传输诊断",
+      "why": "连接错误能否确定命令没有生效？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [
+        "esp_openclaw_node_transport_start_begin",
+        "esp_openclaw_node_transport_start_end"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "esp_err.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "010",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node_identity.c",
+      "role": "节点身份",
+      "why": "身份匹配与实际设备可用怎样区分？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {
+        "003": [
+          "接口实现",
+          "esp_openclaw_node_identity_store_seed_if_absent",
+          62,
+          178,
+          10
+        ]
+      },
+      "loc": [],
+      "lines": [
+        315,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "ensure_sodium_ready",
+          40,
+          48,
+          9,
+          0,
+          0
+        ],
+        [
+          "bytes_to_lower_hex",
+          50,
+          64,
+          15,
+          0,
+          0
+        ],
+        [
+          "base64url_encode",
+          66,
+          89,
+          24,
+          0,
+          0
+        ],
+        [
+          "normalize_metadata",
+          91,
+          112,
+          21,
+          0,
+          0
+        ],
+        [
+          "erase_nvs_key_if_present",
+          114,
+          121,
+          8,
+          0,
+          0
+        ],
+        [
+          "clear_identity_bound_session_state",
+          123,
+          139,
+          17,
+          0,
+          0
+        ],
+        [
+          "generate_and_store_seed",
+          141,
+          150,
+          10,
+          0,
+          0
+        ],
+        [
+          "load_seed_from_nvs",
+          152,
+          176,
+          24,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_identity_store_seed_if_absent",
+          178,
+          208,
+          28,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_identity_free",
+          278,
+          284,
+          7,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_identity_load_or_create",
+          210,
+          276,
+          58,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_identity_sign_payload",
+          286,
+          313,
+          25,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_identity_build_auth_payload_v3",
+          315,
+          388,
+          69,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "ensure_sodium_ready",
+          [],
+          [
+            "ESP_FAIL",
+            "ESP_OK"
+          ],
+          [],
+          [
+            "sodium_init"
+          ],
+          []
+        ],
+        [
+          "bytes_to_lower_hex",
+          [
+            "input",
+            "input_len",
+            "output",
+            "output_size"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "base64url_encode",
+          [
+            "input",
+            "input_len",
+            "output",
+            "output_size"
+          ],
+          [
+            "ESP_ERR_NO_MEM",
+            "ESP_OK"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "ESP_OPENCLAW_NODE_DEVICE_AUTH_PAYLOAD_V3_FORMAT"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "011",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node_persisted_session.c",
+      "role": "会话记录",
+      "why": "重启后哪些数据可以恢复，哪些仍需现场读回？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {
+        "002": [
+          "接口实现",
+          "esp_openclaw_node_persisted_session_is_present",
+          31,
+          287,
+          6
+        ]
+      },
+      "loc": [],
+      "lines": [
+        328,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "log_session_load",
+          56,
+          62,
+          7,
+          0,
+          0
+        ],
+        [
+          "resolve_session_keys",
+          64,
+          90,
+          27,
+          0,
+          0
+        ],
+        [
+          "duplicate_string",
+          96,
+          106,
+          11,
+          0,
+          0
+        ],
+        [
+          "is_valid_gateway_uri",
+          108,
+          114,
+          7,
+          0,
+          0
+        ],
+        [
+          "clear_persisted_session_struct",
+          116,
+          123,
+          8,
+          0,
+          0
+        ],
+        [
+          "validate_persisted_session",
+          125,
+          143,
+          18,
+          0,
+          0
+        ],
+        [
+          "load_optional_string",
+          145,
+          184,
+          39,
+          0,
+          0
+        ],
+        [
+          "persist_optional_string",
+          186,
+          199,
+          14,
+          0,
+          0
+        ],
+        [
+          "clear_session_keys",
+          201,
+          218,
+          18,
+          0,
+          0
+        ],
+        [
+          "clear_invalid_loaded_session",
+          220,
+          239,
+          19,
+          0,
+          0
+        ],
+        [
+          "copy_persisted_session",
+          241,
+          255,
+          15,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_persisted_session_is_present",
+          287,
+          294,
+          8,
+          0,
+          0
+        ],
+        [
+          "write_persisted_session_to_storage",
+          257,
+          285,
+          27,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_persisted_session_free",
+          381,
+          387,
+          7,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_persisted_session_load",
+          296,
+          379,
+          79,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_persisted_session_store",
+          389,
+          415,
+          24,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "log_session_load",
+          [
+            "role",
+            "stage",
+            "err",
+            "presence"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "resolve_session_keys",
+          [
+            "role",
+            "keys"
+          ],
+          [
+            "ESP_ERR_INVALID_ARG",
+            "ESP_OK"
+          ],
+          [
+            "version",
+            "uri",
+            "device_token",
+            "diagnostic_role"
+          ],
+          [],
+          []
+        ],
+        [
+          "duplicate_string",
+          [
+            "value"
+          ],
+          [
+            "NULL",
+            "copy"
+          ],
+          [],
+          [
+            "strdup"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "persisted_session_keys_t"
+      ],
+      "structs": 1,
+      "macro": [],
+      "prot": [
+        "write_persisted_session_to_storage"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "012",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node_handshake.c",
+      "role": "连接协商",
+      "why": "连接成功与业务能力可用如何分开判断？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {
+        "005": [
+          "接口实现",
+          "esp_openclaw_node_parse_handshake",
+          10,
+          223,
+          5
+        ],
+        "008": [
+          "接口实现",
+          "esp_openclaw_json_visit_array",
+          12,
+          193,
+          3
+        ]
+      },
+      "loc": [],
+      "lines": [
+        253,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "whitespace",
+          17,
+          21,
+          5,
+          0,
+          0
+        ],
+        [
+          "hex",
+          23,
+          29,
+          7,
+          0,
+          0
+        ],
+        [
+          "hex_quad",
+          31,
+          41,
+          11,
+          0,
+          0
+        ],
+        [
+          "string",
+          43,
+          75,
+          33,
+          0,
+          0
+        ],
+        [
+          "digit",
+          132,
+          135,
+          4,
+          0,
+          0
+        ],
+        [
+          "value",
+          137,
+          167,
+          31,
+          0,
+          1
+        ],
+        [
+          "key_is",
+          79,
+          93,
+          15,
+          0,
+          1
+        ],
+        [
+          "container",
+          97,
+          130,
+          34,
+          0,
+          1
+        ],
+        [
+          "materialize",
+          169,
+          191,
+          23,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_json_visit_array",
+          193,
+          221,
+          27,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_parse_handshake",
+          223,
+          234,
+          12,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_parse_response",
+          236,
+          274,
+          38,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_json_strings_valid",
+          276,
+          288,
+          13,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "whitespace",
+          [
+            "cursor"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "hex",
+          [
+            "value"
+          ],
+          [
+            "-1"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "hex_quad",
+          [
+            "cursor",
+            "value"
+          ],
+          [
+            "false",
+            "true"
+          ],
+          [
+            "next"
+          ],
+          [],
+          []
+        ]
+      ],
+      "symbols": [
+        "field_t",
+        "cursor_t"
+      ],
+      "structs": 2,
+      "macro": [],
+      "prot": [
+        "value"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [
+        "命令名决定处理器，未知命令不能落入默认驱动操作。",
+        "注册一个模拟处理器，正常、缺名与未知命令分别记录回调次数。"
+      ],
+      "id": "013",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node_registry.c",
+      "role": "命令注册与路由",
+      "why": "未知命令何时被拒绝，已知命令走哪个回调？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": 1,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          12,
+          8
+        ],
+        "004": [
+          "接口实现",
+          "esp_openclaw_node_cleanup_registry",
+          275,
+          21,
+          12
+        ],
+        "015": [
+          "直接调用",
+          "esp_openclaw_node_lock_state",
+          74,
+          14,
+          9
+        ]
+      },
+      "loc": [
+        [
+          "N01",
+          45,
+          104,
+          "主读",
+          "按命令名查找后分派到不同回调接口。",
+          "注册能力不等于用户有权执行。",
+          56,
+          "T-01、X-01",
+          "I-04、I-08",
+          [
+            "esp_openclaw_node_registered_command_t",
+            "esp_openclaw_node_command_invocation_t",
+            "esp_openclaw_node_error_t"
+          ],
+          "esp_openclaw_node_find_command (45)、esp_openclaw_node_dispatch_command (58)、handler_v2 (84)"
+        ]
+      ],
+      "lines": [
+        243,
+        56,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "require_idle_registration_state",
+          12,
+          19,
+          8,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_cleanup_registry",
+          21,
+          43,
+          21,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_find_command",
+          45,
+          56,
+          12,
+          12,
+          0
+        ],
+        [
+          "esp_openclaw_node_dispatch_command",
+          58,
+          103,
+          44,
+          44,
+          0
+        ],
+        [
+          "esp_openclaw_node_add_registered_string_array",
+          105,
+          118,
+          14,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_add_registered_command_array",
+          120,
+          134,
+          15,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_register_capability_internal",
+          136,
+          161,
+          25,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_register_scope_internal",
+          163,
+          188,
+          25,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_unregister_scope_internal",
+          190,
+          212,
+          23,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_register_command_internal",
+          214,
+          242,
+          28,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_register_command_v2_internal",
+          245,
+          273,
+          28,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "esp_openclaw_node_find_command",
+          [
+            "node",
+            "name"
+          ],
+          [
+            "NULL"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "esp_openclaw_node_dispatch_command",
+          [
+            "node",
+            "command",
+            "params_json",
+            "params_len",
+            "invocation",
+            "out_payload_json"
+          ],
+          [
+            "ESP_ERR_NOT_SUPPORTED",
+            "err"
+          ],
+          [
+            "code",
+            "message"
+          ],
+          [],
+          [
+            "handler_v2",
+            "handler"
+          ]
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [
+        "handler_v2",
+        "handler"
+      ],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "写入和创建回复发生在不同位置。先检查引脚与模式，再用独立状态源查动作。",
+        "构造写后分配失败与重复写同一个值的情形，分别数驱动调用、状态变化和回执。"
+      ],
+      "id": "014",
+      "path": "examples/esp32-node/main/esp_openclaw_node_example_gpio_node_cmd.c",
+      "role": "GPIO 动作与回执",
+      "why": "写入后应答失败怎样核实实际效果？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": 1,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          41,
+          3
+        ],
+        "007": [
+          "接口实现",
+          "esp_openclaw_node_example_register_gpio_node_commands",
+          29,
+          208,
+          2
+        ],
+        "015": [
+          "直接调用",
+          "esp_openclaw_node_register_capability",
+          537,
+          230,
+          4
+        ]
+      },
+      "loc": [
+        [
+          "N02",
+          20,
+          103,
+          "主读",
+          "核引脚及配置模式再记录状态。",
+          "需结合板卡接线、复位和负载约束。",
+          75,
+          "T-03、X-01",
+          "",
+          [
+            "gpio_mode_t",
+            "gpio_num_t",
+            "gpio_config_t"
+          ],
+          "parse_required_pin (25)、handle_gpio_mode (40)、GPIO_IS_VALID_OUTPUT_GPIO (33)、s_gpio_mode_configured (101)"
+        ],
+        [
+          "N03",
+          152,
+          204,
+          "主读",
+          "检查可写模式后先写设备，再分配应答对象。",
+          "应答失败不证明未写，成功也不证明目标负载动作。",
+          47,
+          "E-04、X-01、X-02",
+          "G-02、S-03、S-04、T-09",
+          [
+            "esp_openclaw_node_handle_t",
+            "esp_openclaw_node_error_t",
+            "gpio_num_t"
+          ],
+          "handle_gpio_write (152)、gpio_set_level (191)、cJSON_CreateObject (197)"
+        ],
+        [
+          "N04",
+          116,
+          150,
+          "主读",
+          "读路径可与写入和回复分开观察。",
+          "同一驱动读数仍非独立实物反馈。",
+          32,
+          "E-04、X-02",
+          "G-01、G-02、S-04、T-09",
+          [
+            "esp_openclaw_node_handle_t",
+            "esp_openclaw_node_error_t",
+            "gpio_num_t"
+          ],
+          "handle_gpio_read (116)、gpio_get_level (147)"
+        ],
+        [
+          "B09-03",
+          208,
+          246,
+          "接线",
+          "读命令名和驱动处理器怎样绑定",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          37,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "B09-04",
+          104,
+          114,
+          "接线",
+          "核状态设置的收尾",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          11,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "B09-05",
+          205,
+          206,
+          "接线",
+          "看写入后的返回",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          2,
+          "",
+          "",
+          [],
+          ""
+        ]
+      ],
+      "lines": [
+        204,
+        154,
+        0,
+        0,
+        50
+      ],
+      "functions": [
+        [
+          "gpio_mode_supports_output",
+          20,
+          23,
+          4,
+          4,
+          0
+        ],
+        [
+          "parse_required_pin",
+          25,
+          38,
+          14,
+          14,
+          0
+        ],
+        [
+          "handle_gpio_mode",
+          40,
+          114,
+          68,
+          68,
+          0
+        ],
+        [
+          "handle_gpio_read",
+          116,
+          150,
+          32,
+          32,
+          0
+        ],
+        [
+          "handle_gpio_write",
+          152,
+          206,
+          49,
+          49,
+          0
+        ],
+        [
+          "esp_openclaw_node_example_register_gpio_node_commands",
+          208,
+          246,
+          37,
+          37,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "gpio_mode_supports_output",
+          [
+            "mode"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "parse_required_pin",
+          [
+            "params",
+            "out_pin",
+            "require_output"
+          ],
+          [
+            "ESP_ERR_INVALID_ARG",
+            "ESP_OK"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "handle_gpio_mode",
+          [
+            "node",
+            "context",
+            "params_json",
+            "params_len",
+            "out_payload_json",
+            "out_error"
+          ],
+          [
+            "ESP_ERR_INVALID_ARG",
+            "ESP_ERR_NO_MEM"
+          ],
+          [
+            "message",
+            "pin_bit_mask",
+            "mode",
+            "pull_up_en"
+          ],
+          [],
+          []
+        ],
+        [
+          "handle_gpio_read",
+          [
+            "node",
+            "context",
+            "params_json",
+            "params_len",
+            "out_payload_json",
+            "out_error"
+          ],
+          [
+            "ESP_ERR_INVALID_ARG",
+            "ESP_ERR_NO_MEM"
+          ],
+          [
+            "message"
+          ],
+          [],
+          []
+        ],
+        [
+          "handle_gpio_write",
+          [
+            "node",
+            "context",
+            "params_json",
+            "params_len",
+            "out_payload_json",
+            "out_error"
+          ],
+          [
+            "ESP_ERR_INVALID_ARG",
+            "ESP_ERR_INVALID_STATE",
+            "ESP_ERR_NO_MEM"
+          ],
+          [
+            "message"
+          ],
+          [],
+          []
+        ],
+        [
+          "esp_openclaw_node_example_register_gpio_node_commands",
+          [
+            "node"
+          ],
+          [
+            "ESP_OK"
+          ],
+          [
+            "name",
+            "handler",
+            "context"
+          ],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "cJSON.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "015",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node.c",
+      "role": "节点公开状态",
+      "why": "配置、注册、连接与关闭必须满足哪些先后关系？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": 1,
+      "deps": {
+        "001": [
+          "接口实现",
+          "esp_openclaw_node_config_init_default",
+          298,
+          358,
+          42
+        ],
+        "002": [
+          "类型",
+          "esp_openclaw_node_persisted_session_t",
+          14,
+          755,
+          1
+        ],
+        "004": [
+          "接口实现",
+          "esp_openclaw_node_test_websocket_client_ops",
+          214,
+          34,
+          38
+        ],
+        "010": [
+          "直接调用",
+          "esp_openclaw_node_identity_load_or_create",
+          210,
+          422,
+          4
+        ],
+        "011": [
+          "直接调用",
+          "esp_openclaw_node_persisted_session_is_present",
+          287,
+          241,
+          8
+        ],
+        "013": [
+          "直接调用",
+          "esp_openclaw_node_cleanup_registry",
+          21,
+          527,
+          6
+        ],
+        "016": [
+          "直接调用",
+          "esp_openclaw_node_clear_connect_source_struct",
+          31,
+          291,
+          4
+        ],
+        "018": [
+          "直接调用",
+          "esp_openclaw_node_submit_connect_request",
+          661,
+          801,
+          5
+        ]
+      },
+      "loc": [],
+      "lines": [
+        895,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "esp_openclaw_node_test_websocket_client_ops",
+          34,
+          37,
+          4,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_firmware_version",
+          39,
+          42,
+          4,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_duplicate_string",
+          44,
+          50,
+          7,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_trimmed_or_null",
+          52,
+          62,
+          11,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_is_valid_gateway_uri",
+          64,
+          72,
+          9,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_lock_state",
+          74,
+          79,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_unlock_state",
+          81,
+          86,
+          6,
+          0,
+          0
+        ],
+        [
+          "copy_string_field",
+          88,
+          95,
+          8,
+          0,
+          0
+        ],
+        [
+          "copy_tls_cert_field",
+          97,
+          125,
+          25,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_free_config_strings",
+          127,
+          140,
+          14,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_copy_config",
+          142,
+          216,
+          74,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_clear_session_wait_state_locked",
+          218,
+          222,
+          5,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_set_pending_control_locked",
+          224,
+          229,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_clear_pending_control_locked",
+          231,
+          236,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_saved_session_is_present_locked",
+          238,
+          242,
+          5,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_state_is_connecting",
+          244,
+          247,
+          4,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_internal_state_name",
+          249,
+          266,
+          18,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_clear_data_buffer_locked",
+          268,
+          278,
+          11,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_free_work_message_payload",
+          280,
+          292,
+          13,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_drain_work_queue",
+          294,
+          301,
+          8,
+          0,
+          0
+        ],
+        [
+          "emit_event",
+          303,
+          319,
+          15,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_emit_connected",
+          321,
+          324,
+          4,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_emit_connect_failed",
+          326,
+          338,
+          13,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_emit_disconnected",
+          340,
+          350,
+          11,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_is_node_task_context",
+          352,
+          356,
+          5,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_config_init_default",
+          358,
+          374,
+          16,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_create",
+          376,
+          472,
+          87,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_destroy",
+          474,
+          535,
+          56,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_register_capability",
+          537,
+          542,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_register_scope",
+          544,
+          549,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_unregister_scope",
+          551,
+          556,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_register_command",
+          558,
+          563,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_register_command_v2",
+          565,
+          570,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_lease_matches_locked",
+          572,
+          581,
+          10,
+          0,
+          0
+        ],
+        [
+          "connection_control_settled_locked",
+          583,
+          589,
+          7,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_lease_acquire",
+          591,
+          613,
+          23,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_lease_release",
+          615,
+          632,
+          18,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_authority_pending_locked",
+          634,
+          639,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_cancel_pending_locked",
+          641,
+          646,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_attempt_cancelled_locked",
+          648,
+          664,
+          17,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_active_connect_cancelled_locked",
+          666,
+          669,
+          4,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_cancel",
+          671,
+          693,
+          23,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_note_connect_credentials_saved_locked",
+          695,
+          702,
+          8,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_snapshot",
+          704,
+          724,
+          21,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_request_disconnect",
+          862,
+          869,
+          7,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_request_disconnect_with_lease",
+          871,
+          879,
+          9,
+          0,
+          0
+        ],
+        [
+          "gateway_request",
+          881,
+          905,
+          25,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_gateway_request",
+          907,
+          912,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_gateway_request_on_connection",
+          914,
+          920,
+          7,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_get_connection_id",
+          922,
+          931,
+          10,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_get_device_id",
+          933,
+          936,
+          4,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_has_saved_session",
+          938,
+          947,
+          10,
+          0,
+          0
+        ],
+        [
+          "request_connect",
+          726,
+          808,
+          72,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_request_connect",
+          810,
+          815,
+          6,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_request_connect_with_lease",
+          817,
+          826,
+          10,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_begin",
+          828,
+          842,
+          15,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_begin_authorized",
+          844,
+          860,
+          17,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_dup_gateway_uri",
+          949,
+          963,
+          14,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_store_plugin_surface_url",
+          965,
+          1001,
+          36,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_dup_plugin_surface_url",
+          1003,
+          1026,
+          23,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "esp_openclaw_node_test_websocket_client_ops",
+          [],
+          [
+            "NULL"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "esp_openclaw_node_firmware_version",
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "esp_openclaw_node_duplicate_string",
+          [
+            "value"
+          ],
+          [
+            "NULL"
+          ],
+          [],
+          [
+            "strdup"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [
+        "connect_authorize"
+      ],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "016",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node_connect_source.c",
+      "role": "连接参数来源",
+      "why": "旧连接配置何时失效？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": 1,
+      "deps": {
+        "001": [
+          "接口实现",
+          "esp_openclaw_node_validate_bootstrap_code",
+          289,
+          235,
+          4
+        ],
+        "004": [
+          "接口实现",
+          "esp_openclaw_node_clear_connect_source_struct",
+          257,
+          31,
+          12
+        ],
+        "015": [
+          "直接调用",
+          "esp_openclaw_node_is_valid_gateway_uri",
+          64,
+          77,
+          25
+        ],
+        "019": [
+          "直接调用",
+          "esp_openclaw_node_validate_tls_preflight",
+          87,
+          372,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        425,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "connect_source_requires_secret",
+          15,
+          21,
+          7,
+          0,
+          0
+        ],
+        [
+          "wipe_string",
+          23,
+          29,
+          7,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_clear_connect_source_struct",
+          31,
+          43,
+          13,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_move_connect_source_struct",
+          45,
+          58,
+          13,
+          0,
+          0
+        ],
+        [
+          "validate_connect_source",
+          60,
+          93,
+          34,
+          0,
+          0
+        ],
+        [
+          "decode_base64url_payload",
+          95,
+          153,
+          53,
+          0,
+          0
+        ],
+        [
+          "parse_setup_code",
+          155,
+          233,
+          69,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_validate_bootstrap_code",
+          235,
+          246,
+          12,
+          0,
+          0
+        ],
+        [
+          "duplicate_explicit_connect_source",
+          248,
+          278,
+          28,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_build_connect_source_from_request",
+          280,
+          331,
+          51,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_connect_source_kind_name",
+          333,
+          353,
+          21,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_free_connect_material",
+          355,
+          362,
+          8,
+          0,
+          0
+        ],
+        [
+          "validate_saved_session_connect_preflight_locked",
+          364,
+          375,
+          10,
+          0,
+          0
+        ],
+        [
+          "validate_explicit_connect_preflight_locked",
+          377,
+          391,
+          15,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_resolve_active_connect_material_locked",
+          393,
+          451,
+          58,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_reserve_connect_request_locked",
+          453,
+          489,
+          26,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "connect_source_requires_secret",
+          [
+            "kind"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "wipe_string",
+          [
+            "value"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "esp_openclaw_node_clear_connect_source_struct",
+          [
+            "source"
+          ],
+          [],
+          [
+            "gateway_uri",
+            "secret",
+            "kind"
+          ],
+          [
+            "free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "协议请求先交给本地分派器，再把处理结果封装给原调用方。",
+        "处理器成功而回复无法送达时保持未知，恢复后先查接收记录。"
+      ],
+      "id": "017",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node_protocol.c",
+      "role": "调用到返回",
+      "why": "收到命令后怎样分派并把结果归给原请求？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": 1,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          19,
+          6
+        ],
+        "002": [
+          "类型",
+          "esp_openclaw_node_persisted_session_t",
+          14,
+          555,
+          1
+        ],
+        "003": [
+          "宏",
+          "ESP_OPENCLAW_NODE_SIGNATURE_B64_BUFFER_LEN",
+          23,
+          335,
+          1
+        ],
+        "004": [
+          "接口实现",
+          "esp_openclaw_node_send_gateway_request",
+          329,
+          146,
+          10
+        ],
+        "005": [
+          "类型",
+          "esp_openclaw_response_parse_t",
+          12,
+          1127,
+          2
+        ],
+        "010": [
+          "直接调用",
+          "esp_openclaw_node_identity_build_auth_payload_v3",
+          315,
+          316,
+          2
+        ],
+        "011": [
+          "直接调用",
+          "esp_openclaw_node_persisted_session_free",
+          381,
+          568,
+          9
+        ],
+        "012": [
+          "直接调用",
+          "esp_openclaw_node_parse_response",
+          236,
+          1129,
+          3
+        ],
+        "013": [
+          "业务对照",
+          "N01→N05 先读注册和分派，再查看协议如何映射命令",
+          45,
+          938,
+          5
+        ],
+        "014": [
+          "业务对照",
+          "N02→N05 对照驱动返回与协议回执，板级接线单独验证",
+          20,
+          938,
+          1
+        ],
+        "015": [
+          "直接调用",
+          "esp_openclaw_node_lock_state",
+          74,
+          103,
+          60
+        ],
+        "016": [
+          "直接调用",
+          "esp_openclaw_node_resolve_active_connect_material_locked",
+          393,
+          277,
+          9
+        ],
+        "018": [
+          "业务对照",
+          "N06→N05 断连后的旧会话不能冒充新命令的依据",
+          76,
+          938,
+          8
+        ]
+      },
+      "loc": [
+        [
+          "N05",
+          938,
+          1034,
+          "主读",
+          "协议侧接收调用、分派本机操作再返回结果。",
+          "历史摘取命令回调，网络和整机路径仍未试验。",
+          93,
+          "X-01、X-02",
+          "J-01、X-04",
+          [
+            "esp_openclaw_node_handle_t",
+            "esp_openclaw_node_command_invocation_t",
+            "invoke_reply_diagnostic_t"
+          ],
+          "handle_invoke_request (938)、esp_openclaw_node_dispatch_command (1005)、send_invoke_result (970)"
+        ],
+        [
+          "B09-06",
+          1035,
+          1041,
+          "接线",
+          "核调用退出和释放",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          6,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "B09-07",
+          498,
+          550,
+          "接线",
+          "核应答构造和发送的边界",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          49,
+          "",
+          "",
+          [],
+          ""
+        ]
+      ],
+      "lines": [
+        1086,
+        93,
+        0,
+        0,
+        55
+      ],
+      "functions": [
+        [
+          "connect_diagnostic_role",
+          19,
+          28,
+          10,
+          0,
+          0
+        ],
+        [
+          "log_invoke_reply",
+          58,
+          76,
+          19,
+          0,
+          0
+        ],
+        [
+          "websocket_send_json",
+          78,
+          123,
+          46,
+          0,
+          0
+        ],
+        [
+          "invoke_gateway_callback",
+          125,
+          144,
+          20,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_send_gateway_request",
+          146,
+          239,
+          88,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_fail_pending_requests",
+          241,
+          266,
+          24,
+          0,
+          0
+        ],
+        [
+          "send_connect_request",
+          268,
+          496,
+          202,
+          0,
+          0
+        ],
+        [
+          "send_invoke_result",
+          498,
+          550,
+          49,
+          49,
+          0
+        ],
+        [
+          "build_connect_response_session_update",
+          552,
+          572,
+          20,
+          0,
+          0
+        ],
+        [
+          "persist_handoff_device_token",
+          574,
+          616,
+          41,
+          0,
+          0
+        ],
+        [
+          "persist_handoff_device_tokens",
+          618,
+          671,
+          52,
+          0,
+          0
+        ],
+        [
+          "finalize_connect_response_success",
+          673,
+          727,
+          49,
+          0,
+          0
+        ],
+        [
+          "complete_connect_response_outcome",
+          729,
+          757,
+          29,
+          0,
+          0
+        ],
+        [
+          "handle_connect_response",
+          759,
+          901,
+          135,
+          0,
+          0
+        ],
+        [
+          "handle_connect_challenge",
+          903,
+          936,
+          33,
+          0,
+          0
+        ],
+        [
+          "handle_invoke_request",
+          938,
+          1041,
+          99,
+          99,
+          0
+        ],
+        [
+          "handle_gateway_response",
+          1043,
+          1092,
+          48,
+          0,
+          0
+        ],
+        [
+          "emit_gateway_event",
+          1094,
+          1116,
+          22,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_process_gateway_message",
+          1118,
+          1220,
+          100,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "send_invoke_result",
+          [
+            "node",
+            "request_id",
+            "node_id",
+            "ok",
+            "payload_json",
+            "error_code"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "handle_invoke_request",
+          [
+            "node",
+            "payload"
+          ],
+          [],
+          [
+            "session_key",
+            "command",
+            "rc",
+            "payload_present"
+          ],
+          [
+            "free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "invoke_reply_diagnostic_t",
+        "invoke_reply_command_t",
+        "invoke_reply_stage_t"
+      ],
+      "structs": 1,
+      "macro": [],
+      "prot": [],
+      "soft": [
+        "send_text"
+      ],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "连接代次与取消标志用于区分事件，释放连接并未撤销已经送达的命令。",
+        "在新连接建立后交付旧断开事件，核新会话不会接收旧回执或重复驱动。"
+      ],
+      "id": "018",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node_runtime.c",
+      "role": "异步运行状态",
+      "why": "连接代次如何区分在途命令和断开事件？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": 1,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          16,
+          8
+        ],
+        "004": [
+          "接口实现",
+          "esp_openclaw_node_complete_connect_failed",
+          341,
+          28,
+          18
+        ],
+        "015": [
+          "直接调用",
+          "esp_openclaw_node_lock_state",
+          74,
+          18,
+          95
+        ],
+        "016": [
+          "直接调用",
+          "esp_openclaw_node_clear_connect_source_struct",
+          31,
+          218,
+          4
+        ],
+        "017": [
+          "直接调用",
+          "esp_openclaw_node_fail_pending_requests",
+          241,
+          96,
+          4
+        ],
+        "019": [
+          "直接调用",
+          "esp_openclaw_node_cleanup_transport_instance",
+          112,
+          42,
+          7
+        ]
+      },
+      "loc": [
+        [
+          "N06",
+          76,
+          114,
+          "主读",
+          "断开后清理控制状态，连接中的取消单独处理。",
+          "释放连接不等于设备进入安全状态。",
+          38,
+          "G-05、X-03",
+          "",
+          [
+            "esp_openclaw_node_handle_t",
+            "esp_openclaw_node_disconnected_reason_t"
+          ],
+          "esp_openclaw_node_complete_disconnected (76)、esp_openclaw_node_clear_pending_control_locked (94)、esp_openclaw_node_cancel_active_connect_if_requested (103)"
+        ],
+        [
+          "N07",
+          176,
+          190,
+          "主读",
+          "连接代次区分断开事件，避免满队列时只靠普通数据通路。",
+          "旧业务命令、延迟回执或网络分区仍需独立验证。",
+          14,
+          "G-03、X-03",
+          "S-05、S-06、S-07、W-07",
+          [],
+          "ESP_OPENCLAW_NODE_WORK_MSG_WS_DISCONNECTED (176)、disconnected_transport_id (180)"
+        ],
+        [
+          "C09-N06-160",
+          160,
+          175,
+          "接线",
+          "补齐 esp_openclaw_node_enqueue_work_message_from_callback 的函数边界与收尾",
+          "仅补读同一实现的上下文，不新增运行证据。",
+          15,
+          "",
+          "",
+          [],
+          ""
+        ],
+        [
+          "C09-N06-191",
+          191,
+          192,
+          "接线",
+          "补齐 esp_openclaw_node_enqueue_work_message_from_callback 的函数边界与收尾",
+          "仅补读同一实现的上下文，不新增运行证据。",
+          2,
+          "",
+          "",
+          [],
+          ""
+        ]
+      ],
+      "lines": [
+        702,
+        52,
+        0,
+        0,
+        17
+      ],
+      "functions": [
+        [
+          "teardown_in_progress",
+          16,
+          26,
+          8,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_complete_connect_failed",
+          28,
+          74,
+          47,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_complete_disconnected",
+          76,
+          101,
+          26,
+          26,
+          0
+        ],
+        [
+          "esp_openclaw_node_cancel_active_connect_if_requested",
+          103,
+          114,
+          12,
+          12,
+          0
+        ],
+        [
+          "esp_openclaw_node_fail_if_connect_timed_out",
+          116,
+          143,
+          25,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_enqueue_work_message",
+          145,
+          158,
+          14,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_enqueue_work_message_from_callback",
+          160,
+          192,
+          31,
+          31,
+          0
+        ],
+        [
+          "complete_transport_event_state_after_disconnect_locked",
+          194,
+          200,
+          7,
+          0,
+          0
+        ],
+        [
+          "cancel_connect_request_before_start",
+          202,
+          234,
+          31,
+          0,
+          0
+        ],
+        [
+          "handle_request_connect",
+          236,
+          323,
+          79,
+          0,
+          0
+        ],
+        [
+          "handle_request_disconnect",
+          325,
+          359,
+          27,
+          0,
+          0
+        ],
+        [
+          "handle_request_gateway",
+          361,
+          372,
+          12,
+          0,
+          0
+        ],
+        [
+          "handle_ws_connected",
+          374,
+          406,
+          29,
+          0,
+          0
+        ],
+        [
+          "handle_ws_disconnected",
+          408,
+          449,
+          38,
+          0,
+          0
+        ],
+        [
+          "handle_ws_error",
+          451,
+          469,
+          18,
+          0,
+          0
+        ],
+        [
+          "handle_ws_fatal",
+          471,
+          501,
+          30,
+          0,
+          0
+        ],
+        [
+          "handle_shutdown_request",
+          503,
+          517,
+          14,
+          0,
+          0
+        ],
+        [
+          "exit_node_task",
+          519,
+          532,
+          12,
+          0,
+          0
+        ],
+        [
+          "process_work_message",
+          534,
+          580,
+          47,
+          0,
+          0
+        ],
+        [
+          "process_pending_transport_events",
+          582,
+          604,
+          23,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_task",
+          606,
+          631,
+          24,
+          0,
+          0
+        ],
+        [
+          "rollback_pending_control_locked",
+          633,
+          641,
+          9,
+          0,
+          0
+        ],
+        [
+          "submit_pending_request",
+          643,
+          659,
+          17,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_submit_connect_request",
+          661,
+          709,
+          45,
+          0,
+          0
+        ],
+        [
+          "reserve_disconnect_request_locked",
+          711,
+          735,
+          21,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_submit_disconnect_request",
+          737,
+          760,
+          23,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_submit_gateway_request",
+          762,
+          795,
+          33,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "esp_openclaw_node_complete_disconnected",
+          [
+            "node",
+            "reason",
+            "local_err",
+            "stop_client"
+          ],
+          [],
+          [
+            "active_connect_attempt_id",
+            "state"
+          ],
+          [
+            "esp_openclaw_node_lock_state",
+            "esp_openclaw_node_unlock_state",
+            "esp_openclaw_node_clear_pending_control_locked"
+          ],
+          []
+        ],
+        [
+          "esp_openclaw_node_cancel_active_connect_if_requested",
+          [
+            "node"
+          ],
+          [
+            "cancel"
+          ],
+          [],
+          [
+            "esp_openclaw_node_lock_state",
+            "esp_openclaw_node_unlock_state"
+          ],
+          []
+        ],
+        [
+          "esp_openclaw_node_enqueue_work_message_from_callback",
+          [
+            "node",
+            "message"
+          ],
+          [],
+          [
+            "disconnected_transport_id",
+            "disconnected_transport_err"
+          ],
+          [
+            "esp_openclaw_node_lock_state",
+            "esp_openclaw_node_unlock_state",
+            "esp_openclaw_node_free_work_message_payload"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "019",
+      "path": "components/esp-openclaw-node/src/esp_openclaw_node_transport.c",
+      "role": "连接收发",
+      "why": "网络失败与业务失败分别由谁通知？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": 1,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          39,
+          2
+        ],
+        "004": [
+          "接口实现",
+          "esp_openclaw_node_should_accept_callback_transport_id_locked",
+          321,
+          77,
+          16
+        ],
+        "009": [
+          "接口实现",
+          "esp_openclaw_node_transport_start_begin",
+          12,
+          21,
+          3
+        ],
+        "015": [
+          "直接调用",
+          "esp_openclaw_node_lock_state",
+          74,
+          45,
+          36
+        ],
+        "016": [
+          "直接调用",
+          "esp_openclaw_node_clear_connect_source_struct",
+          31,
+          109,
+          1
+        ],
+        "018": [
+          "直接调用",
+          "esp_openclaw_node_enqueue_work_message_from_callback",
+          160,
+          61,
+          5
+        ]
+      },
+      "loc": [],
+      "lines": [
+        474,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "esp_openclaw_node_transport_start_begin",
+          21,
+          24,
+          4,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_transport_start_end",
+          26,
+          30,
+          5,
+          0,
+          0
+        ],
+        [
+          "log_receive_failure",
+          64,
+          75,
+          12,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_should_accept_callback_transport_id_locked",
+          77,
+          85,
+          9,
+          0,
+          0
+        ],
+        [
+          "enqueue_fatal_message_error",
+          38,
+          62,
+          25,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_validate_tls_preflight",
+          87,
+          97,
+          11,
+          0,
+          0
+        ],
+        [
+          "clear_active_transport_fields_locked",
+          99,
+          110,
+          12,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_cleanup_transport_instance",
+          112,
+          148,
+          33,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_send_challenge_kick_ping",
+          291,
+          319,
+          21,
+          0,
+          0
+        ],
+        [
+          "local_err_from_ws_event",
+          321,
+          334,
+          14,
+          0,
+          0
+        ],
+        [
+          "websocket_event_handler",
+          336,
+          554,
+          204,
+          0,
+          0
+        ],
+        [
+          "esp_openclaw_node_start_transport_for_active_source",
+          150,
+          289,
+          124,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "esp_openclaw_node_transport_start_begin",
+          [
+            "role"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "esp_openclaw_node_transport_start_end",
+          [
+            "role",
+            "result"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "log_receive_failure",
+          [
+            "node",
+            "data",
+            "requested",
+            "error"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [
+        "websocket_event_handler"
+      ],
+      "soft": [
+        "client_stop",
+        "client_destroy",
+        "client_init",
+        "register_events",
+        "client_start",
+        "send_with_opcode"
+      ],
+      "ranges": [
+        [
+          14,
+          16
+        ],
+        [
+          212,
+          214
+        ]
+      ],
+      "branches": 2,
+      "context": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "把 GPIO 能力注册到示例节点，保留平台相关的条件分支。",
+        "让某项注册失败，核不会对外声明整套能力就绪。"
+      ],
+      "id": "020",
+      "path": "examples/esp32-node/main/esp_openclaw_node_example_cmd.c",
+      "role": "示例能力装配",
+      "why": "节点如何取得 GPIO 的处理器？",
+      "mode": "补看接口",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          18,
+          1
+        ],
+        "006": [
+          "接口实现",
+          "esp_openclaw_node_example_register_node_commands",
+          24,
+          18,
+          2
+        ],
+        "007": [
+          "包含",
+          "examples/esp32-node/main/esp_openclaw_node_example_gpio_node_cmd.h",
+          1,
+          13,
+          1
+        ],
+        "014": [
+          "直接调用",
+          "esp_openclaw_node_example_register_gpio_node_commands",
+          208,
+          36,
+          1
+        ]
+      },
+      "loc": [
+        [
+          "B09-02",
+          31,
+          38,
+          "接线",
+          "从节点装配找到 GPIO 工具",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          8,
+          "",
+          "",
+          [],
+          ""
+        ]
+      ],
+      "lines": [
+        14,
+        0,
+        0,
+        0,
+        8
+      ],
+      "functions": [
+        [
+          "esp_openclaw_node_example_register_node_commands",
+          18,
+          47,
+          14,
+          8,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "esp_openclaw_node_example_register_node_commands",
+          [
+            "node"
+          ],
+          [
+            "ESP_OK"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          20,
+          28
+        ],
+        [
+          39,
+          44
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [
+        "节点配置、工具登记和重连的顺序影响第一条命令能看到的状态。",
+        "标出平台启动、注册成功与可接受首条命令的不同证据。"
+      ],
+      "id": "021",
+      "path": "examples/esp32-node/main/app_main.c",
+      "role": "板级入口",
+      "why": "驱动、命令登记和连接按什么次序完成？",
+      "mode": "补看接口",
+      "selected": false,
+      "kind": "核心",
+      "section": "节点生命周期与 GPIO 命令",
+      "group": null,
+      "deps": {
+        "001": [
+          "类型",
+          "esp_openclaw_node_handle_t",
+          33,
+          25,
+          6
+        ],
+        "006": [
+          "包含",
+          "examples/esp32-node/main/esp_openclaw_node_example_cmd.h",
+          1,
+          7,
+          1
+        ],
+        "015": [
+          "直接调用",
+          "esp_openclaw_node_config_init_default",
+          358,
+          116,
+          2
+        ],
+        "020": [
+          "直接调用",
+          "esp_openclaw_node_example_register_node_commands",
+          18,
+          132,
+          1
+        ]
+      },
+      "loc": [
+        [
+          "B09-01",
+          115,
+          138,
+          "接线",
+          "看注册发生在何时，硬件初始化另验",
+          "8.3 补读，未据此提高 8.2 覆盖等级。",
+          12,
+          "",
+          "",
+          [],
+          ""
+        ]
+      ],
+      "lines": [
+        63,
+        0,
+        0,
+        0,
+        12
+      ],
+      "functions": [
+        [
+          "handle_node_event",
+          53,
+          87,
+          33,
+          0,
+          0
+        ],
+        [
+          "app_main",
+          93,
+          145,
+          30,
+          12,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "app_main",
+          [],
+          [],
+          [
+            "event_cb",
+            "event_user_ctx"
+          ],
+          [
+            "esp_openclaw_node_config_init_default",
+            "esp_openclaw_node_create"
+          ],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          18,
+          20
+        ],
+        [
+          28,
+          51
+        ],
+        [
+          97,
+          100
+        ],
+        [
+          109,
+          111
+        ],
+        [
+          117,
+          128
+        ]
+      ],
+      "branches": 5,
+      "context": []
+    }
+  ]
+}

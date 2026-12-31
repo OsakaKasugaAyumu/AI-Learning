@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 import json
 import shutil
+from part1 import pages as volume_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / 'content'
@@ -152,17 +153,20 @@ def page(path,title,active,body,wide=False):
 def index():
     intro=hero('纯 C 学习手册　 /　 从一次工具调用开始','没说是哪台设备，能直接查温度吗？',
       '桌上有两台温度计。用户问“现在几度”，模型建议读取 A。先想一想，程序该采纳这个建议、先问一句，还是直接回答？',
-      links([a('tasks/01.html','从练习 01 开始 →','primary'),a('cases.html','对照十种请求'),a('tasks.html','浏览 32 张任务卡'),link('#paths','按用途找内容 ↓')]))
+      links([a('part-1/index.html','第一篇 · Agent Harness 与 AI 应用工程 →','primary'),a('tasks/01.html','从练习 01 开始'),a('cases.html','对照十种请求'),a('tasks.html','浏览 32 张任务卡'),link('#paths','按用途找内容 ↓')]))
     start=pair([card('01　/　先判断','读三条请求，在纸上写明什么时候可以查、什么时候需要问。','tasks/01.html','判断模型该做什么'),
       card('02　/　再跟踪','跟着一个调用号走到 C 回调，查清读数究竟属于哪次请求。','tasks/02.html','追踪一次工具回合'),
       card('05　/　查出假成功','让程序报告成功，却不创建工单。看你的测试能不能发现。','tasks/05.html','检验你的测试')])
-    body=intro+section('start','第一次阅读　/　行动与证据','先从同一件小事学三招',start+
+    volume = section('part-1','第一篇　/　从底向上读源码','沿一笔工单，找到程序真正做了什么',
+        '<p>先查证据，再准许动作。回执丢了，就到接收方确认结果。沿同一项任务看九个纯 C 项目的指定调用链和局部机制，最后独立设计自己的宿主。</p>'+
+        links([a('part-1/index.html#guides','九份源码阅读指南'),a('part-1/route.html','阶梯学习路线'),a('part-1/engineering.html','工程设计与验收'),a('part-1/abilities.html','112 项能力索引')]))
+    body=intro+volume+section('start','第一次阅读　/　行动与证据','先从同一件小事学三招',start+
         '<p class="note">第一题只用纸笔。之后可以先练回归，再接真实模型。编号是查找位置，阅读顺序会根据前置条件调整。</p>')
     body+=section('paths','学习路线　/　四种用途','你想解决什么问题？',dl([(x[0],a(f'road.html#p{i}',x[1])+'<br>'+e(x[2])) for i,x in enumerate(ROUTES,1)]))
     body+=section('links','阅读与实践','卡住时，从这里继续',dl([
        ('查一个概念',a('notes.html','阅读学习笔记')+'　从丢失回执、检索证据到 KV 缓存，每篇解决一个具体问题。'),
        ('找验证依据',a('checks.html','按问题查 95 项验证方法')+'　先读条件和反例，再看论文、规范与固定版本源码。'),
-       ('对读开源实现',a('repos.html','按用途查 71 个仓库')+'　对照同一职责下的不同做法。源码定位只供选读。'),
+       ('历史源码索引',a('repos.html','按用途查首批 71 个仓库')+'　对照同一职责下的不同做法。源码定位只供选读。'),
        ('对照工作要求',a('skills.html','查 15 类企业技能')+'　分清什么能通过小实验验证，什么还需要真实环境。'),
        ('保存一次练习',a('record.html','写一份学习记录')+'　可下载离线网页，或保存可编辑副本。')]))
     page('index.html','总览','index.html',body)
@@ -360,7 +364,7 @@ def check_pages():
         page('checks/'+key+'.html',x['title'],'checks.html',layout(crumb('checks.html#'+key[0],name,key),side,body),True)
 
 def source_pages():
-    intro=hero('源码索引　/　固定版本选读','先问要找什么，再打开源码','71 个项目按主要学习用途归类。每个项目列出阅读范围、值得复核的反例和源码位置。可以只读一个函数或一个模块。')
+    intro=hero('源码索引　/　首批固定版本选读','先问要找什么，再打开源码','这里保留首批 71 个项目的历史检索入口。第一篇指南单列，按实际文件依赖排序，提供选段范围和阅读量。',links([a('part-1/index.html#guides','查看第一篇九份指南 →')]))
     intro+='<p class="note">本页保留固定提交的静态线索。项目顺序不表示推荐强度。编译路径、运行结果、许可与个人掌握仍需分开核对。</p>'
     intro+=search('找源码','比如“janas”、“重试”或“G01”')
     intro+=jump([('p'+str(i),r[0]) for i,r in enumerate(ROUTES,1)])
@@ -419,6 +423,7 @@ def record_page():
 def about():
     body=hero('版本与来源　/　阅读说明','如何使用这份手册','课堂上可以照着例子走一遍。等到独立复测，再换一份没有见过的输入，保存版本、操作和真实结果。')
     body+=section('source','资料范围','哪些内容经过核对？',dl([
+      ('第一篇',a('part-1/index.html','Agent Harness 与 AI 应用工程')+' 使用九个固定版本的业务源码。按任务、证据及独立验收查阅。旧资料中的项目分组与练习编号保持原貌，第一篇任务另有编号。'),
       ('练习与笔记','首版以 2026 年 12 月 29 日整理的 32 张学习任务卡为基础。案例、选项、交付物和练习顺序属于教学设计，示例数据没有充当真实运行结果。'),
       ('研究依据',a('checks.html','95 项验证方法')+' 分别列出研究、标准或工程资料。不同版本的协议不能拼接成同一项强制要求。'),
       ('源码选读',a('repos.html','71 个候选仓库')+' 采用 2026 年 12 月 28 日名册中的固定提交。部分实现同源。源码与测试只提供阅读线索，使用前需核对上游许可、依赖与实测条件。'),
@@ -440,6 +445,9 @@ def build():
     source_pages()
     record_page()
     about()
+    additional = volume_pages()
+    assert not set(PAGES).intersection(additional)
+    PAGES.update(additional)
     OUT.mkdir(exist_ok=True)
     for rel,html in PAGES.items():
         destination=OUT/rel
@@ -448,6 +456,6 @@ def build():
     for file in ('reader.css','study.css','study.js'):
         shutil.copyfile(THEME/file,OUT/file)
     (OUT/'.nojekyll').write_bytes(b'')
-    print(f'{len(PAGES)} pages | {len(tasks)} tasks | {len(notes)} notes | {len(checks)} checks | {len(repos)} repos')
+    print(f'{len(PAGES)} pages | {len(tasks)} tasks | {len(notes)} notes | {len(checks)} checks | {len(repos)} historical repos | 9 source guides')
 if __name__=='__main__':
     build()

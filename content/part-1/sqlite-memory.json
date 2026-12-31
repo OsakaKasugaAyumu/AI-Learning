@@ -1,0 +1,3168 @@
+{
+  "key": "12",
+  "slug": "sqlite-memory",
+  "name": "sqlite-memory",
+  "repo": "sqliteai/sqlite-memory",
+  "sha": "67716690f44cc3a7b1207ea33b936c7fb26860fe",
+  "group": "1.2",
+  "priority": 2,
+  "mode": "局部精读",
+  "purpose": "补充",
+  "license": "Apache-2.0。SQLite、外给向量与关闭的推理后端单列。",
+  "boundary": "make extension 关闭两类内置引擎，SQLite 与外给向量。只计 C 中的查询、上下文、融合与撤回。",
+  "prior": "SQLite、FTS、资料标识和可见上下文。无需预学数据库内推理。",
+  "title": "替换一份资料，旧答案还会出现吗",
+  "summary": {
+    "导语": "同一个手册路径昨天标注 70 度，今天改为 65 度。重新打开数据库后，旧片段是否还会被两条检索通路召回？",
+    "链": "确定资料身份 → 切片和偏移 → 存储 → 按上下文检索 → 替换或撤回 → 重开后复查",
+    "底层": "先区分路径、内容、片段和上下文的身份。再拿同一个查询对照词项与向量过滤实际生效的时点。",
+    "线索": "Q03 Q01 Q04 Q05 Q02",
+    "难点": "结果包含来源名称仍可能缺少准确位置。索引更新、缓存失效与调用方筛选分开验证，不能由一个可选条件推出租户隔离。",
+    "所有权": "区分数据库持有的原文、游标正在读取的片段、编码器返回的向量和调用方复制的文本。对照查询结束、资料撤回、连接关闭三个边界。",
+    "例子": "已有局部观察涉及版本替换、撤回及重开重查。中文切片和跨上下文冲突仍有限制。保留一条旧查询，在每次变更后重复它。",
+    "独立": "用两份同路径不同版本资料和一个无关上下文，记录创建、修改、删除、重启后的命中标识与引用范围。两个召回通路分别不得泄露已撤回版本。",
+    "跳过": "SQLite 内核和远端表征模型仅看接口。比较名次和原始分数时再读合并段，完整排序机制交给 Graft。"
+  },
+  "profile": [
+    "Make · SQLite 扩展 · C11 · 外置表征",
+    "Makefile",
+    "4-8,270-301",
+    "DBMEM_OMIT_LOCAL_ENGINE=1"
+  ],
+  "scope": "扩展注册、资料解析和存储、全文与向量两路查询、上下文筛选与资料失效。",
+  "stat": [
+    36,
+    19,
+    1,
+    12,
+    261,
+    5725,
+    4,
+    258,
+    5592,
+    5,
+    5,
+    244,
+    5218,
+    0,
+    18,
+    18,
+    59,
+    73
+  ],
+  "uncertain": "",
+  "amount": {
+    "全表": 10,
+    "选定文件": 3,
+    "独立接线文件": 0,
+    "未定": 0,
+    "业务净行": 5218,
+    "主读": 377,
+    "按需对照": 69,
+    "上游测试": 0,
+    "补读接线": 0,
+    "选定业务净行": 446,
+    "首次路径主读与接线": 377,
+    "计划净行含对照与接线": 446,
+    "业务未取": 4772
+  },
+  "cycles": [
+    "扩展持有上下文与错误，表征接口会回写上下文，搜索模块又在扩展加载时登记。先看所有权，再回看注册与撤回后的重查。"
+  ],
+  "files": [
+    {
+      "tests": [],
+      "note": [],
+      "id": "001",
+      "path": "src/sqlite-memory.h",
+      "role": "知识身份与版本",
+      "why": "相同路径替换内容后旧记录还能否命中？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "dbmem_embedding_result_t",
+        "dbmem_provider_t",
+        "dbmem_context"
+      ],
+      "structs": 2,
+      "macro": [
+        "__SQLITE_DBMEMORY__",
+        "SQLITE_DBMEMORY_API",
+        "SQLITE_DBMEMORY_VERSION"
+      ],
+      "prot": [
+        "sqlite3_memory_init",
+        "sqlite3_memory_register_provider",
+        "dbmem_context_engine",
+        "dbmem_context_ensure_engine",
+        "dbmem_context_is_custom",
+        "dbmem_context_load_vector",
+        "dbmem_context_sync_available",
+        "dbmem_context_perform_fts",
+        "dbmem_context_max_results",
+        "dbmem_context_vector_weight",
+        "dbmem_context_text_weight",
+        "dbmem_context_min_score",
+        "dbmem_context_update_access",
+        "dbmem_context_search_oversample",
+        "dbmem_context_errmsg",
+        "dbmem_context_apikey",
+        "dbmem_context_set_error",
+        "dbmem_context_set_errorf"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          13,
+          15
+        ],
+        [
+          19,
+          21
+        ],
+        [
+          25,
+          27
+        ],
+        [
+          87,
+          89
+        ]
+      ],
+      "branches": 4,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "002",
+      "path": "src/dbmem-utils.h",
+      "role": "资料与上下文辅助逻辑",
+      "why": "标识、路径与失败清理由谁负责？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "dir_scan_callback"
+      ],
+      "structs": 0,
+      "macro": [
+        "__DBMEM_UTILS__",
+        "UNUSED_PARAM",
+        "ENABLE_DBMEM_DEBUG",
+        "ENABLE_DBMEM_DEBUG_EMBEDDING",
+        "DEBUG_DBMEM_ALWAYS",
+        "DEBUG_EMBEDDING",
+        "DEBUG_DBMEM",
+        "DBMEM_ERRBUF_SIZE",
+        "DBMEM_UUID_STR_MAXLEN",
+        "DBMEM_HASH_HEX_LEN",
+        "DBMEM_HASH_STR_MAXLEN"
+      ],
+      "prot": [
+        "dbmemory_alloc",
+        "dbmemory_zeroalloc",
+        "dbmemory_realloc",
+        "dbmemory_free",
+        "dbmemory_size",
+        "dbmem_strdup",
+        "dbmem_dir_scan",
+        "dbmem_dir_exists",
+        "dbmem_file_read",
+        "dbmem_file_exists",
+        "dbmem_file_has_extension",
+        "dbmem_hash_compute",
+        "dbmem_hash_to_hex",
+        "dbmem_hash_from_hex",
+        "dbmem_uuid_v7"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          21,
+          23
+        ],
+        [
+          27,
+          29
+        ]
+      ],
+      "branches": 2,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "003",
+      "path": "src/dbmem-embed.h",
+      "role": "表征提供方契约",
+      "why": "查询向量和文档向量怎样约定维数及版本？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": null,
+      "deps": {
+        "002": [
+          "宏",
+          "DBMEM_ERRBUF_SIZE",
+          34,
+          25,
+          2
+        ]
+      },
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "embedding_result_t",
+        "dbmem_local_engine_t",
+        "dbmem_remote_engine_t",
+        "dbmem_context"
+      ],
+      "structs": 1,
+      "macro": [
+        "__DBMEM_EMBED__"
+      ],
+      "prot": [
+        "dbmem_local_engine_init",
+        "dbmem_local_compute_embedding",
+        "dbmem_local_engine_warmup",
+        "dbmem_local_engine_free",
+        "dbmem_remote_engine_init",
+        "dbmem_remote_compute_embedding",
+        "dbmem_remote_engine_set_apikey",
+        "dbmem_remote_engine_free",
+        "dbmem_context_custom_compute"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "004",
+      "path": "src/dbmem-parser.h",
+      "role": "切片与原文偏移",
+      "why": "片段转成展示文本后能否还原来源位置？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [
+        "dbmem_parse_settings"
+      ],
+      "structs": 1,
+      "macro": [
+        "__DBMEM_PARSER__"
+      ],
+      "prot": [
+        "dbmem_parse"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 0,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "005",
+      "path": "src/dbmem-search.h",
+      "role": "两路过滤与合并",
+      "why": "词项和语义检索在何处约束上下文，分值是否可比？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": null,
+      "deps": {},
+      "loc": [],
+      "lines": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [],
+      "signals": [],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "__DBMEM_SEARCH__"
+      ],
+      "prot": [
+        "dbmem_register_search"
+      ],
+      "soft": [],
+      "ranges": [
+        [
+          13,
+          15
+        ]
+      ],
+      "branches": 1,
+      "context": []
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "006",
+      "path": "src/dbmem-utils.c",
+      "role": "资料与上下文辅助逻辑",
+      "why": "标识、路径与失败清理由谁负责？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": null,
+      "deps": {
+        "002": [
+          "接口实现",
+          "dbmem_hash_compute",
+          56,
+          103,
+          21
+        ]
+      },
+      "loc": [],
+      "lines": [
+        259,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "rotl64",
+          53,
+          57,
+          4,
+          0,
+          0
+        ],
+        [
+          "load64_le",
+          61,
+          74,
+          4,
+          0,
+          0
+        ],
+        [
+          "mix64",
+          94,
+          101,
+          8,
+          0,
+          0
+        ],
+        [
+          "dbmem_hash_compute",
+          103,
+          139,
+          29,
+          0,
+          0
+        ],
+        [
+          "dbmem_hash_to_hex",
+          141,
+          144,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_hash_from_hex",
+          146,
+          162,
+          14,
+          0,
+          0
+        ],
+        [
+          "dbmem_compute_uuid_v7",
+          180,
+          217,
+          15,
+          0,
+          0
+        ],
+        [
+          "dbmem_uuid_v7_stringify",
+          219,
+          233,
+          14,
+          0,
+          0
+        ],
+        [
+          "dbmem_uuid_v7",
+          235,
+          240,
+          5,
+          0,
+          0
+        ],
+        [
+          "dbmemory_alloc",
+          243,
+          245,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmemory_zeroalloc",
+          247,
+          253,
+          6,
+          0,
+          0
+        ],
+        [
+          "dbmemory_realloc",
+          255,
+          257,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmemory_free",
+          259,
+          261,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmemory_size",
+          263,
+          265,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_strdup",
+          267,
+          276,
+          8,
+          0,
+          0
+        ],
+        [
+          "dbmem_file_read_all",
+          280,
+          300,
+          13,
+          0,
+          0
+        ],
+        [
+          "dbmem_file_read",
+          302,
+          356,
+          32,
+          0,
+          0
+        ],
+        [
+          "dbmem_file_exists",
+          358,
+          368,
+          5,
+          0,
+          0
+        ],
+        [
+          "dbmem_file_has_extension",
+          370,
+          420,
+          34,
+          0,
+          0
+        ],
+        [
+          "dbmem_dir_exists",
+          422,
+          435,
+          6,
+          0,
+          0
+        ],
+        [
+          "dbmem_dir_scan",
+          437,
+          551,
+          46,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "rotl64",
+          [
+            "x",
+            "r"
+          ],
+          [
+            "x"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "load64_le",
+          [
+            "p"
+          ],
+          [
+            "v"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "mix64",
+          [
+            "x"
+          ],
+          [
+            "x"
+          ],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [],
+      "structs": 0,
+      "macro": [
+        "file_close",
+        "MAX_PATH",
+        "DBMEM_UUID_LEN"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [],
+      "branches": 14,
+      "context": [
+        "stdlib.h",
+        "stdio.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "原文偏移与加入重叠后的展示文本需要分开。中文切片还应检查多字节边界。",
+        "为已知原文标出期望区间，试切重叠、空段和中文标点，逐条回定位。"
+      ],
+      "id": "007",
+      "path": "src/dbmem-parser.c",
+      "role": "切片与原文偏移",
+      "why": "片段转成展示文本后能否还原来源位置？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": null,
+      "deps": {
+        "002": [
+          "宏",
+          "UNUSED_PARAM",
+          15,
+          819,
+          2
+        ],
+        "004": [
+          "接口实现",
+          "dbmem_parse",
+          26,
+          1051,
+          3
+        ],
+        "006": [
+          "直接调用",
+          "dbmemory_realloc",
+          255,
+          129,
+          18
+        ]
+      },
+      "loc": [
+        [
+          "Q03",
+          966,
+          1076,
+          "主读",
+          "切片时按段、偏移、上限推进，保留对照中文边界的入口。",
+          "不能把字符估计当真实 token 数，须比对原文字节和切片。",
+          85,
+          "D-03",
+          "D-05、R-12",
+          [
+            "parse_ctx_t",
+            "raw_chunk_t",
+            "dbmem_parse_settings"
+          ],
+          "build_raw_chunks (966)、find_split (988)、raw_chunk_t (966)、max_chars (966)"
+        ]
+      ],
+      "lines": [
+        814,
+        85,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "tokens_to_chars",
+          87,
+          89,
+          3,
+          0,
+          0
+        ],
+        [
+          "line_start_of",
+          91,
+          94,
+          4,
+          0,
+          0
+        ],
+        [
+          "line_end_of",
+          96,
+          100,
+          5,
+          0,
+          0
+        ],
+        [
+          "is_table_separator",
+          103,
+          113,
+          9,
+          0,
+          0
+        ],
+        [
+          "find_split",
+          116,
+          123,
+          6,
+          0,
+          0
+        ],
+        [
+          "section_push",
+          126,
+          143,
+          16,
+          0,
+          0
+        ],
+        [
+          "skip_leading_spaces",
+          148,
+          153,
+          5,
+          0,
+          0
+        ],
+        [
+          "find_bracket_end",
+          156,
+          167,
+          10,
+          0,
+          0
+        ],
+        [
+          "skip_until",
+          170,
+          173,
+          4,
+          0,
+          0
+        ],
+        [
+          "skip_spaces_tabs",
+          175,
+          178,
+          4,
+          0,
+          0
+        ],
+        [
+          "is_ident_continue",
+          180,
+          182,
+          3,
+          0,
+          0
+        ],
+        [
+          "starts_keyword",
+          184,
+          189,
+          6,
+          0,
+          0
+        ],
+        [
+          "skip_identifier",
+          191,
+          195,
+          5,
+          0,
+          0
+        ],
+        [
+          "mdx_top_level_start",
+          197,
+          202,
+          6,
+          0,
+          0
+        ],
+        [
+          "mdx_has_from_keyword",
+          204,
+          251,
+          41,
+          0,
+          0
+        ],
+        [
+          "mdx_line_starts_esm",
+          253,
+          300,
+          42,
+          0,
+          0
+        ],
+        [
+          "mdx_update_esm_state",
+          302,
+          356,
+          47,
+          0,
+          0
+        ],
+        [
+          "mdx_skip_expression",
+          358,
+          422,
+          57,
+          0,
+          0
+        ],
+        [
+          "check_fence_start",
+          425,
+          438,
+          12,
+          0,
+          0
+        ],
+        [
+          "check_fence_end",
+          441,
+          452,
+          11,
+          0,
+          0
+        ],
+        [
+          "is_thematic_break",
+          455,
+          467,
+          13,
+          0,
+          0
+        ],
+        [
+          "skip_blockquote_markers",
+          470,
+          477,
+          8,
+          0,
+          0
+        ],
+        [
+          "try_parse_atx_heading",
+          480,
+          500,
+          15,
+          0,
+          0
+        ],
+        [
+          "try_parse_unordered_list",
+          503,
+          511,
+          9,
+          0,
+          0
+        ],
+        [
+          "try_parse_ordered_list",
+          514,
+          525,
+          10,
+          0,
+          0
+        ],
+        [
+          "process_bracket_construct",
+          529,
+          553,
+          17,
+          0,
+          0
+        ],
+        [
+          "process_inline_code",
+          556,
+          580,
+          22,
+          0,
+          0
+        ],
+        [
+          "process_inline",
+          583,
+          665,
+          60,
+          0,
+          0
+        ],
+        [
+          "strip_markdown",
+          668,
+          814,
+          117,
+          0,
+          0
+        ],
+        [
+          "cb_enter_block",
+          818,
+          828,
+          11,
+          0,
+          0
+        ],
+        [
+          "cb_leave_block",
+          830,
+          841,
+          12,
+          0,
+          0
+        ],
+        [
+          "cb_enter_span",
+          843,
+          848,
+          6,
+          0,
+          0
+        ],
+        [
+          "cb_leave_span",
+          849,
+          854,
+          6,
+          0,
+          0
+        ],
+        [
+          "cb_text",
+          856,
+          872,
+          17,
+          0,
+          0
+        ],
+        [
+          "parse_sections",
+          877,
+          932,
+          42,
+          0,
+          0
+        ],
+        [
+          "strip_sections",
+          935,
+          949,
+          14,
+          0,
+          0
+        ],
+        [
+          "free_sections",
+          952,
+          961,
+          10,
+          0,
+          0
+        ],
+        [
+          "build_raw_chunks",
+          966,
+          1004,
+          34,
+          34,
+          0
+        ],
+        [
+          "build_chunk_text",
+          1007,
+          1047,
+          32,
+          32,
+          0
+        ],
+        [
+          "dbmem_parse",
+          1051,
+          1135,
+          63,
+          19,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "build_raw_chunks",
+          [
+            "ctx",
+            "max_chars",
+            "out_chunks",
+            "out_count"
+          ],
+          [
+            "-1",
+            "0"
+          ],
+          [],
+          [
+            "dbmemory_alloc",
+            "dbmemory_realloc",
+            "dbmemory_free"
+          ],
+          []
+        ],
+        [
+          "build_chunk_text",
+          [
+            "ctx",
+            "raw",
+            "prev_text",
+            "prev_len",
+            "overlay_chars",
+            "out_len"
+          ],
+          [
+            "NULL",
+            "text"
+          ],
+          [],
+          [
+            "dbmemory_alloc"
+          ],
+          []
+        ],
+        [
+          "dbmem_parse",
+          [
+            "md",
+            "md_len",
+            "settings"
+          ],
+          [
+            "-1",
+            "0",
+            "rc"
+          ],
+          [],
+          [
+            "free_sections"
+          ],
+          [
+            "callback"
+          ]
+        ]
+      ],
+      "symbols": [
+        "section_t",
+        "parse_ctx_t",
+        "raw_chunk_t",
+        "strip_ctx_t"
+      ],
+      "structs": 4,
+      "macro": [],
+      "prot": [],
+      "soft": [
+        "callback"
+      ],
+      "ranges": [],
+      "branches": 0,
+      "context": [
+        "stdio.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [],
+      "id": "008",
+      "path": "src/dbmem-rembed.c",
+      "role": "外部表征交接",
+      "why": "提供方失败时响应缓冲区和错误归谁？",
+      "mode": "先跳过",
+      "selected": false,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": 1,
+      "deps": {
+        "001": [
+          "包含",
+          "src/sqlite-memory.h",
+          1,
+          9,
+          1
+        ],
+        "002": [
+          "宏",
+          "UNUSED_PARAM",
+          15,
+          132,
+          2
+        ],
+        "003": [
+          "接口实现",
+          "dbmem_remote_engine_init",
+          30,
+          294,
+          7
+        ],
+        "006": [
+          "直接调用",
+          "dbmemory_zeroalloc",
+          247,
+          301,
+          34
+        ],
+        "009": [
+          "直接调用",
+          "dbmem_context_set_error",
+          1304,
+          213,
+          17
+        ]
+      },
+      "loc": [],
+      "lines": [
+        432,
+        0,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "dbmem_remote_build_headers",
+          76,
+          93,
+          15,
+          0,
+          0
+        ],
+        [
+          "text_needs_json_escape",
+          96,
+          128,
+          29,
+          0,
+          0
+        ],
+        [
+          "text_encode_json",
+          130,
+          193,
+          51,
+          0,
+          0
+        ],
+        [
+          "set_json_error_message",
+          195,
+          215,
+          17,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_skip_token",
+          225,
+          250,
+          22,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_token_equals",
+          252,
+          256,
+          5,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_object_find",
+          260,
+          278,
+          15,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_parse_bool",
+          280,
+          283,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_remote_receive_data",
+          418,
+          439,
+          18,
+          0,
+          0
+        ],
+        [
+          "dbmem_remote_compute_embedding",
+          442,
+          679,
+          150,
+          0,
+          0
+        ],
+        [
+          "dbmem_remote_engine_set_apikey",
+          681,
+          709,
+          15,
+          0,
+          0
+        ],
+        [
+          "dbmem_remote_engine_free",
+          711,
+          727,
+          12,
+          0,
+          0
+        ],
+        [
+          "dbmem_remote_engine_init",
+          294,
+          415,
+          79,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "dbmem_remote_build_headers",
+          [
+            "api_key"
+          ],
+          [
+            "NULL",
+            "headers"
+          ],
+          [],
+          [
+            "curl_slist_free_all"
+          ],
+          []
+        ],
+        [
+          "text_needs_json_escape",
+          [
+            "text",
+            "len"
+          ],
+          [
+            "needs_escape"
+          ],
+          [],
+          [],
+          []
+        ],
+        [
+          "text_encode_json",
+          [
+            "buffer",
+            "buffer_size",
+            "text",
+            "text_len"
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      ],
+      "symbols": [
+        "dbmem_remote_engine_t"
+      ],
+      "structs": 1,
+      "macro": [
+        "API_URL",
+        "DEFAULT_BUFFER_SIZE",
+        "DBMEM_JSON_MAX_DEPTH"
+      ],
+      "prot": [
+        "dbmem_remote_receive_data",
+        "dbmem_remote_build_headers"
+      ],
+      "soft": [],
+      "ranges": [],
+      "branches": 10,
+      "context": [
+        "curl/curl.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "路径、版本、内容与片段各有身份。更新后要单独检查旧版本是否仍可见。",
+        "同路径替换并撤回，再重开查询。核每一处命中和引用均属于当前有效版本。"
+      ],
+      "id": "009",
+      "path": "src/sqlite-memory.c",
+      "role": "知识身份与版本",
+      "why": "相同路径替换内容后旧记录还能否命中？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": 1,
+      "deps": {
+        "001": [
+          "接口实现",
+          "dbmem_context_engine",
+          70,
+          1148,
+          22
+        ],
+        "002": [
+          "宏",
+          "DBMEM_ERRBUF_SIZE",
+          34,
+          147,
+          8
+        ],
+        "003": [
+          "接口实现",
+          "dbmem_context_custom_compute",
+          37,
+          1211,
+          5
+        ],
+        "004": [
+          "类型",
+          "dbmem_parse_settings",
+          14,
+          3012,
+          2
+        ],
+        "005": [
+          "包含",
+          "src/dbmem-search.h",
+          1,
+          33,
+          1
+        ],
+        "006": [
+          "直接调用",
+          "dbmem_hash_to_hex",
+          141,
+          173,
+          155
+        ],
+        "007": [
+          "业务对照",
+          "Q03→Q01 按片段偏移理解内容和路径标识",
+          966,
+          2948,
+          2
+        ],
+        "008": [
+          "直接调用",
+          "dbmem_remote_engine_free",
+          711,
+          1132,
+          8
+        ],
+        "010": [
+          "业务对照",
+          "Q04→Q02 用双路过滤条件检查撤回后的可见性",
+          330,
+          1394,
+          2
+        ]
+      },
+      "loc": [
+        [
+          "Q01",
+          2948,
+          3052,
+          "主读",
+          "按内容和路径处理旧数据，设定切片回调，在事务边界处理失败。",
+          "同一路径与同一业务对象不必然等价，外部缓存另验。",
+          84,
+          "C-02、D-01",
+          "B-03、B-08、D-03",
+          [
+            "dbmem_context"
+          ],
+          "dbmem_database_add_chunk (2948)、dbmem_database_delete_stale_path (2995)、dbmem_process_callback (3016)、dbmem_parse (3012)、dbmem_database_rollback_transaction (3049)"
+        ],
+        [
+          "Q02",
+          1394,
+          1454,
+          "主读",
+          "按上下文撤回资料与事务收尾。",
+          "检索不可见、备份擦除、跨租户授权分别核。",
+          49,
+          "C-02、D-01、D-04",
+          "E-08、R-11、S-08",
+          [
+            "sqlite3_context",
+            "sqlite3_stmt"
+          ],
+          "dbmem_delete_context (1394)、dbmem_database_rollback_transaction (1452)"
+        ]
+      ],
+      "lines": [
+        3232,
+        133,
+        0,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "dbmem_bind_hash",
+          171,
+          175,
+          5,
+          0,
+          0
+        ],
+        [
+          "dbmem_column_hash",
+          177,
+          180,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_value_hash",
+          182,
+          194,
+          12,
+          0,
+          0
+        ],
+        [
+          "dbmem_storage_hash_compute",
+          196,
+          204,
+          8,
+          0,
+          0
+        ],
+        [
+          "dbmem_settings_write",
+          208,
+          232,
+          20,
+          0,
+          0
+        ],
+        [
+          "dbmem_settings_write_text",
+          234,
+          236,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_settings_write_int",
+          238,
+          240,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_settings_write_value",
+          242,
+          244,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_settings_sync",
+          246,
+          391,
+          123,
+          0,
+          0
+        ],
+        [
+          "dbmem_settings_load",
+          393,
+          413,
+          16,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_column_exists",
+          417,
+          441,
+          22,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_add_column_if_missing",
+          443,
+          448,
+          6,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_table_exists",
+          450,
+          474,
+          21,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_schema_version",
+          476,
+          499,
+          19,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_is_enabled",
+          501,
+          524,
+          22,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_set_schema_version",
+          526,
+          528,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_migrate_v1_to_v2",
+          530,
+          545,
+          13,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_create_source_table",
+          547,
+          554,
+          8,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_migrate_v2_to_v3",
+          556,
+          558,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_check_if_stored",
+          691,
+          713,
+          19,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_path_for_hash_copy",
+          715,
+          730,
+          14,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_delete_hash",
+          732,
+          754,
+          21,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_delete_index_hash",
+          756,
+          782,
+          24,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_hash_has_vault",
+          784,
+          797,
+          12,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_update_content_hash",
+          799,
+          813,
+          14,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_path_exists",
+          815,
+          833,
+          18,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_delete_stale_path",
+          835,
+          854,
+          18,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_add_chunk",
+          989,
+          1024,
+          26,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_add_fts5",
+          1026,
+          1052,
+          20,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_add_vault_sentinel",
+          1054,
+          1073,
+          14,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_begin_transaction",
+          1075,
+          1077,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_commit_transaction",
+          1079,
+          1081,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_rollback_transaction",
+          1083,
+          1085,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_migrate_v3_to_v4",
+          560,
+          613,
+          47,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_migrate",
+          615,
+          649,
+          30,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_init",
+          651,
+          689,
+          25,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_create",
+          1089,
+          1111,
+          20,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_free",
+          1113,
+          1136,
+          13,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_reset_temp_values",
+          1138,
+          1146,
+          9,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_engine",
+          1148,
+          1155,
+          8,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_is_custom",
+          1207,
+          1209,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_custom_compute",
+          1211,
+          1220,
+          10,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_sync_available",
+          1253,
+          1265,
+          9,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_perform_fts",
+          1267,
+          1270,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_max_results",
+          1272,
+          1274,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_vector_weight",
+          1276,
+          1278,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_text_weight",
+          1280,
+          1282,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_min_score",
+          1284,
+          1286,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_update_access",
+          1288,
+          1290,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_search_oversample",
+          1292,
+          1294,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_errmsg",
+          1296,
+          1298,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_apikey",
+          1300,
+          1302,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_set_error",
+          1304,
+          1306,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_ensure_engine",
+          1157,
+          1205,
+          23,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_load_vector",
+          1222,
+          1251,
+          20,
+          0,
+          0
+        ],
+        [
+          "dbmem_context_set_errorf",
+          1308,
+          1313,
+          6,
+          0,
+          0
+        ],
+        [
+          "dbmem_is_enabled",
+          1317,
+          1329,
+          11,
+          0,
+          0
+        ],
+        [
+          "dbmem_delete",
+          1333,
+          1392,
+          49,
+          0,
+          0
+        ],
+        [
+          "dbmem_delete_context",
+          1394,
+          1454,
+          49,
+          49,
+          0
+        ],
+        [
+          "dbmem_clear",
+          1578,
+          1613,
+          25,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_separator",
+          1820,
+          1822,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_has_trailing_separator",
+          1824,
+          1827,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_is_directory_marker",
+          1829,
+          1831,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_char_equal",
+          1833,
+          1840,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_is_absolute",
+          1842,
+          1852,
+          6,
+          0,
+          0
+        ],
+        [
+          "dbmem_string_list_free",
+          1854,
+          1861,
+          8,
+          0,
+          0
+        ],
+        [
+          "dbmem_string_list_add",
+          1863,
+          1879,
+          15,
+          0,
+          0
+        ],
+        [
+          "dbmem_common_directory_prefix_len",
+          1881,
+          1911,
+          26,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_copy_normalized",
+          1913,
+          1927,
+          13,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_normalized_copy",
+          1929,
+          1941,
+          11,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_delete_stale_source_path",
+          856,
+          887,
+          29,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_set_source_path",
+          889,
+          913,
+          20,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_add_entry",
+          915,
+          957,
+          32,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_add_directory_marker",
+          959,
+          987,
+          25,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_buffer_reserve",
+          1943,
+          1963,
+          18,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_buffer_append_len",
+          1965,
+          1973,
+          8,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_buffer_append",
+          1975,
+          1977,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_buffer_append_char",
+          1979,
+          1981,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_buffer_append_escaped_len",
+          1983,
+          2017,
+          33,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_buffer_append_escaped",
+          2019,
+          2021,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_segment_start",
+          2023,
+          2026,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_segment_end",
+          2028,
+          2031,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_has_more_segments",
+          2033,
+          2035,
+          3,
+          0,
+          0
+        ],
+        [
+          "dbmem_segment_compare",
+          2037,
+          2043,
+          7,
+          0,
+          0
+        ],
+        [
+          "dbmem_same_segment",
+          2045,
+          2049,
+          5,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_tree_compare",
+          2051,
+          2083,
+          28,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_group_end",
+          2085,
+          2100,
+          14,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_group_has_child",
+          2102,
+          2111,
+          10,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_group_file_index",
+          2113,
+          2121,
+          9,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_append_file_node",
+          2123,
+          2135,
+          13,
+          0,
+          0
+        ],
+        [
+          "dbmem_json_append_directory_node",
+          2137,
+          2155,
+          18,
+          0,
+          1
+        ],
+        [
+          "dbmem_json_append_tree_children",
+          2157,
+          2201,
+          39,
+          0,
+          1
+        ],
+        [
+          "dbmem_path_entry_compare",
+          2208,
+          2212,
+          5,
+          0,
+          0
+        ],
+        [
+          "dbmem_paths_to_json",
+          2214,
+          2256,
+          36,
+          0,
+          0
+        ],
+        [
+          "dbmem_list_files",
+          2258,
+          2307,
+          44,
+          0,
+          0
+        ],
+        [
+          "dbmem_cache_clear_provider_model",
+          2311,
+          2331,
+          16,
+          0,
+          0
+        ],
+        [
+          "dbmem_cache_clear",
+          2333,
+          2359,
+          23,
+          0,
+          0
+        ],
+        [
+          "dbmem_version",
+          2363,
+          2366,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_set_apikey",
+          2589,
+          2620,
+          23,
+          0,
+          0
+        ],
+        [
+          "dbmem_is_local_context_option",
+          2624,
+          2627,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_rebuild_local_engine_for_context_options",
+          2629,
+          2658,
+          4,
+          0,
+          0
+        ],
+        [
+          "dbmem_set_option",
+          2660,
+          2712,
+          40,
+          0,
+          0
+        ],
+        [
+          "dbmem_get_option",
+          2714,
+          2750,
+          30,
+          0,
+          0
+        ],
+        [
+          "dbmem_cache_lookup",
+          2775,
+          2816,
+          32,
+          0,
+          0
+        ],
+        [
+          "dbmem_cache_evict",
+          2818,
+          2843,
+          19,
+          0,
+          0
+        ],
+        [
+          "dbmem_cache_store",
+          2845,
+          2871,
+          20,
+          0,
+          0
+        ],
+        [
+          "dbmem_process_callback",
+          2875,
+          2966,
+          62,
+          16,
+          0
+        ],
+        [
+          "dbmem_path_trimmed_len",
+          3057,
+          3061,
+          5,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_basename_ptr",
+          3063,
+          3070,
+          8,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_suffix_copy",
+          3072,
+          3096,
+          21,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_component_count",
+          3098,
+          3113,
+          13,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_relative_ptr",
+          3115,
+          3138,
+          21,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_storage_copy",
+          3140,
+          3168,
+          25,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_directory_marker_storage_copy",
+          3170,
+          3186,
+          16,
+          0,
+          0
+        ],
+        [
+          "dbmem_resolve_content_hash_for_path",
+          1456,
+          1498,
+          36,
+          0,
+          0
+        ],
+        [
+          "dbmem_delete_file",
+          1500,
+          1576,
+          64,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_directory_file_storage_copy",
+          3188,
+          3203,
+          15,
+          0,
+          0
+        ],
+        [
+          "dbmem_rename_file",
+          1617,
+          1804,
+          166,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_path_conflicts",
+          3205,
+          3227,
+          20,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_disambiguated_copy",
+          3229,
+          3248,
+          18,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_unique_storage_copy",
+          3250,
+          3285,
+          32,
+          0,
+          0
+        ],
+        [
+          "dbmem_process_buffer",
+          2968,
+          3055,
+          71,
+          68,
+          0
+        ],
+        [
+          "dbmem_process_file",
+          3287,
+          3321,
+          28,
+          0,
+          0
+        ],
+        [
+          "dbmem_reindex",
+          3323,
+          3422,
+          79,
+          0,
+          0
+        ],
+        [
+          "dbmem_set_model",
+          2368,
+          2587,
+          116,
+          0,
+          0
+        ],
+        [
+          "dbmem_add_text",
+          3424,
+          3447,
+          16,
+          0,
+          0
+        ],
+        [
+          "dbmem_add_content",
+          3449,
+          3529,
+          68,
+          0,
+          0
+        ],
+        [
+          "dbmem_scan_callback",
+          3532,
+          3539,
+          6,
+          0,
+          0
+        ],
+        [
+          "dbmem_add_file",
+          3541,
+          3566,
+          18,
+          0,
+          0
+        ],
+        [
+          "dbmem_dir_exists_nofollow",
+          3571,
+          3583,
+          6,
+          0,
+          0
+        ],
+        [
+          "dbmem_make_directory",
+          3588,
+          3600,
+          7,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_root_len",
+          3602,
+          3619,
+          15,
+          0,
+          0
+        ],
+        [
+          "dbmem_ensure_directory",
+          3624,
+          3652,
+          23,
+          0,
+          0
+        ],
+        [
+          "dbmem_ensure_parent_directory",
+          3654,
+          3676,
+          20,
+          0,
+          0
+        ],
+        [
+          "dbmem_write_file_bytes",
+          3678,
+          3720,
+          24,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_join_root",
+          3722,
+          3745,
+          17,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_has_parent_segment",
+          3747,
+          3759,
+          11,
+          0,
+          0
+        ],
+        [
+          "dbmem_materialize_path_copy",
+          3761,
+          3795,
+          24,
+          0,
+          0
+        ],
+        [
+          "dbmem_materialize_files",
+          3797,
+          3861,
+          55,
+          0,
+          0
+        ],
+        [
+          "dbmem_path_is_under_directory",
+          3863,
+          3885,
+          18,
+          0,
+          0
+        ],
+        [
+          "dbmem_database_delete_missing_files",
+          3887,
+          3932,
+          39,
+          0,
+          0
+        ],
+        [
+          "dbmem_add_directory",
+          3934,
+          3966,
+          21,
+          0,
+          0
+        ],
+        [
+          "dbmem_sql_reindex",
+          3971,
+          4104,
+          113,
+          0,
+          0
+        ],
+        [
+          "dbmem_embed_pending",
+          4111,
+          4225,
+          92,
+          0,
+          0
+        ],
+        [
+          "dbmem_pending_count",
+          4227,
+          4244,
+          16,
+          0,
+          0
+        ],
+        [
+          "dbmem_enable_sync",
+          4248,
+          4309,
+          53,
+          0,
+          0
+        ],
+        [
+          "dbmem_disable_sync",
+          4311,
+          4329,
+          16,
+          0,
+          0
+        ],
+        [
+          "dbmem_ctx_ptr",
+          4336,
+          4341,
+          6,
+          0,
+          0
+        ],
+        [
+          "sqlite3_memory_register_provider",
+          4343,
+          4370,
+          20,
+          0,
+          0
+        ],
+        [
+          "sqlite3_memory_init",
+          4372,
+          4494,
+          80,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "dbmem_delete_context",
+          [
+            "context",
+            "argc",
+            "argv"
+          ],
+          [],
+          [],
+          [],
+          []
+        ],
+        [
+          "dbmem_process_callback",
+          [
+            "text",
+            "len",
+            "offset",
+            "length",
+            "xdata",
+            "index"
+          ],
+          [
+            "SQLITE_ERROR",
+            "rc",
+            "1"
+          ],
+          [
+            "dimension",
+            "chunks_added"
+          ],
+          [],
+          []
+        ],
+        [
+          "dbmem_process_buffer",
+          [
+            "ctx",
+            "buffer",
+            "len"
+          ],
+          [
+            "SQLITE_ERROR",
+            "SQLITE_NOMEM",
+            "rc"
+          ],
+          [
+            "path",
+            "hash",
+            "xdata",
+            "callback"
+          ],
+          [
+            "dbmem_path_unique_storage_copy",
+            "dbmem_database_path_for_hash_copy",
+            "dbmemory_free"
+          ],
+          []
+        ]
+      ],
+      "symbols": [
+        "dbmem_context",
+        "dbmem_string_list",
+        "dbmem_json_buffer",
+        "dbmem_path_entry"
+      ],
+      "structs": 4,
+      "macro": [
+        "DBMEM_TYPE_VALUE",
+        "DBMEM_LOCAL_PROVIDER",
+        "DBMEM_SAVEPOINT_NAME",
+        "DBMEM_SETTINGS_KEY_PROVIDER",
+        "DBMEM_SETTINGS_KEY_MODEL",
+        "DBMEM_SETTINGS_KEY_DIMENSION",
+        "DBMEM_SETTINGS_KEY_MAX_TOKENS",
+        "DBMEM_SETTINGS_KEY_OVERLAY_TOKENS",
+        "DBMEM_SETTINGS_KEY_CHARS_PER_TOKENS",
+        "DBMEM_SETTINGS_KEY_SAVE_CONTEXT",
+        "DBMEM_SETTINGS_KEY_SKIP_SEMANTIC",
+        "DBMEM_SETTINGS_KEY_SKIP_HTML",
+        "DBMEM_SETTINGS_KEY_EXTENSIONS",
+        "DBMEM_SETTINGS_KEY_ENGINE_WARMUP",
+        "DBMEM_SETTINGS_KEY_MAX_RESULTS",
+        "DBMEM_SETTINGS_KEY_FTS_ENABLED",
+        "DBMEM_SETTINGS_KEY_VECTOR_WEIGHT",
+        "DBMEM_SETTINGS_KEY_TEXT_WEIGHT",
+        "DBMEM_SETTINGS_KEY_MIN_SCORE",
+        "DBMEM_SETTINGS_KEY_UPDATE_ACCESS",
+        "DBMEM_SETTINGS_KEY_EMBEDDING_CACHE",
+        "DBMEM_SETTINGS_KEY_CACHE_MAX_ENTRIES",
+        "DBMEM_SETTINGS_KEY_SEARCH_OVERSAMPLE",
+        "DBMEM_SETTINGS_KEY_PRESERVE_DUP_PATHS",
+        "DBMEM_SETTINGS_KEY_DEFER_EMBEDDINGS",
+        "DBMEM_SETTINGS_KEY_SCHEMA_VERSION",
+        "DBMEM_SCHEMA_VERSION",
+        "DEFAULT_CHARS_PER_TOKEN",
+        "DEFAULT_MAX_TOKENS",
+        "DEFAULT_OVERLAY_TOKENS",
+        "DEFAULT_MAX_SNIPPET_CHARS",
+        "DEFAULT_MAX_RESULTS",
+        "DEFAULT_VECTOR_WEIGHT",
+        "DEFAULT_TEXT_WEIGHT",
+        "DEFAULT_MIN_SCORE",
+        "DBMEM_PENDING_PREDICATE",
+        "DBMEM_CTX_POINTER_TYPE"
+      ],
+      "prot": [
+        "dbmem_database_begin_transaction",
+        "dbmem_database_commit_transaction",
+        "dbmem_database_rollback_transaction",
+        "dbmem_json_append_tree_children",
+        "dbmem_path_normalized_copy",
+        "dbmem_path_storage_copy",
+        "dbmem_path_unique_storage_copy",
+        "dbmem_path_directory_marker_storage_copy",
+        "dbmem_path_directory_file_storage_copy",
+        "dbmem_path_is_directory_marker",
+        "dbmem_path_has_trailing_separator",
+        "dbmem_database_add_directory_marker",
+        "dbmem_reindex"
+      ],
+      "soft": [
+        "free",
+        "init",
+        "compute"
+      ],
+      "ranges": [],
+      "branches": 20,
+      "context": [
+        "stdio.h",
+        "stdlib.h"
+      ]
+    },
+    {
+      "tests": [],
+      "note": [
+        "全文和语义查询各自产生候选，在各自通路检查上下文，再看汇合位置。",
+        "构造两个上下文的相同短语和相似向量，逐路检查未授权候选不会泄入最终结果。"
+      ],
+      "id": "010",
+      "path": "src/dbmem-search.c",
+      "role": "两路过滤与合并",
+      "why": "词项和语义检索在何处约束上下文，分值是否可比？",
+      "mode": "精读",
+      "selected": true,
+      "kind": "核心",
+      "section": "资料处理、表征接口与检索",
+      "group": 1,
+      "deps": {
+        "001": [
+          "包含",
+          "src/sqlite-memory.h",
+          1,
+          11,
+          1
+        ],
+        "002": [
+          "宏",
+          "DBMEM_HASH_STR_MAXLEN",
+          37,
+          84,
+          4
+        ],
+        "003": [
+          "类型",
+          "embedding_result_t",
+          18,
+          695,
+          3
+        ],
+        "005": [
+          "接口实现",
+          "dbmem_register_search",
+          17,
+          807,
+          2
+        ],
+        "006": [
+          "直接调用",
+          "dbmem_hash_to_hex",
+          141,
+          85,
+          11
+        ],
+        "008": [
+          "直接调用",
+          "dbmem_remote_compute_embedding",
+          442,
+          718,
+          1
+        ],
+        "009": [
+          "直接调用",
+          "dbmem_context_load_vector",
+          1222,
+          468,
+          16
+        ]
+      },
+      "loc": [
+        [
+          "Q04",
+          330,
+          419,
+          "主读",
+          "全文与语义查询分别施加上下文过滤。",
+          "客户端可选筛选条件不是服务端权限证明。",
+          65,
+          "C-01、D-04",
+          "T-03",
+          [
+            "vMemorySearchCursor"
+          ],
+          "dbmem_fts_search (330)、dbmem_semantic_search (407)、INSTR (336)"
+        ],
+        [
+          "Q05",
+          623,
+          760,
+          "主读",
+          "游标依配置选择向量提供者、扩大候选并汇合文本与向量结果。",
+          "将外部向量和本地检索分列，融合不重复作为主教材。",
+          94,
+          "D-04、R-01",
+          "",
+          [
+            "vMemorySearchTable",
+            "vMemorySearchCursor",
+            "dbmem_context"
+          ],
+          "vMemorySearchCursorFilter (623)、dbmem_context_custom_compute (699)、dbmem_semantic_search (732)、dbmem_fts_search (741)、vMemorySearchCursorMerge (756)"
+        ],
+        [
+          "Q06",
+          193,
+          282,
+          "按需对照",
+          "按分值和权重汇合两条结果，适合与按名次融合对照。",
+          "分值尺度与业务权重均需真实标签。",
+          69,
+          "R-04",
+          "C-03",
+          [
+            "vMemorySearchCursor"
+          ],
+          "vMemorySearchCursorMerge (193)、vectorWeight (193)、textWeight (193)、min_score (193)"
+        ]
+      ],
+      "lines": [
+        481,
+        159,
+        69,
+        0,
+        0
+      ],
+      "functions": [
+        [
+          "dbmem_search_bind_hash",
+          83,
+          87,
+          5,
+          0,
+          0
+        ],
+        [
+          "dbmem_search_column_hash",
+          89,
+          92,
+          4,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorReset",
+          96,
+          100,
+          5,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorAllocate",
+          102,
+          191,
+          64,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorMerge",
+          193,
+          284,
+          71,
+          69,
+          0
+        ],
+        [
+          "vMemorySearchUpdateAccess",
+          286,
+          303,
+          14,
+          0,
+          0
+        ],
+        [
+          "dbmem_fts_query_normalize",
+          307,
+          328,
+          15,
+          0,
+          0
+        ],
+        [
+          "dbmem_fts_search",
+          330,
+          401,
+          54,
+          54,
+          0
+        ],
+        [
+          "dbmem_semantic_search",
+          407,
+          460,
+          41,
+          11,
+          0
+        ],
+        [
+          "vMemorySearchConnect",
+          464,
+          485,
+          15,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchDisconnect",
+          487,
+          491,
+          5,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchBestIndex",
+          503,
+          547,
+          29,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorOpen",
+          549,
+          555,
+          6,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorClose",
+          557,
+          562,
+          6,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorNext",
+          564,
+          568,
+          5,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorEof",
+          571,
+          574,
+          4,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorColumn",
+          576,
+          614,
+          33,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorRowid",
+          616,
+          621,
+          5,
+          0,
+          0
+        ],
+        [
+          "vMemorySearchCursorFilter",
+          623,
+          775,
+          97,
+          94,
+          0
+        ],
+        [
+          "dbmem_register_search",
+          807,
+          810,
+          3,
+          0,
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "vMemorySearchCursorMerge",
+          [
+            "c",
+            "vectorWeight",
+            "textWeight",
+            "min_score",
+            "max_results"
+          ],
+          [],
+          [
+            "count"
+          ],
+          [],
+          []
+        ],
+        [
+          "dbmem_fts_search",
+          [
+            "db",
+            "c",
+            "input_query",
+            "context",
+            "max_entries"
+          ],
+          [
+            "SQLITE_NOMEM",
+            "rc"
+          ],
+          [
+            "count"
+          ],
+          [
+            "dbmemory_free"
+          ],
+          []
+        ],
+        [
+          "dbmem_semantic_search",
+          [
+            "db",
+            "c",
+            "embedding",
+            "embedding_size",
+            "context",
+            "max_entries"
+          ],
+          [
+            "rc"
+          ],
+          [
+            "rowid",
+            "hash",
+            "count"
+          ],
+          [],
+          []
+        ],
+        [
+          "vMemorySearchCursorFilter",
+          [
+            "cur",
+            "idxNum",
+            "idxStr",
+            "argc",
+            "argv"
+          ],
+          [
+            "SQLITE_ERROR",
+            "SQLITE_TOOBIG",
+            "SQLITE_OK"
+          ],
+          [
+            "zErrMsg",
+            "count"
+          ],
+          [],
+          []
+        ]
+      ],
+      "symbols": [
+        "vMemorySearchTable",
+        "vMemorySearchCursor"
+      ],
+      "structs": 5,
+      "macro": [
+        "SEARCH_COLUMN_QUERY",
+        "SEARCH_COLUMN_MAXITEMS",
+        "SEARCH_COLUMN_CONTEXT",
+        "SEARCH_COLUMN_HASH",
+        "SEARCH_COLUMN_SEQ",
+        "SEARCH_COLUMN_RANKING",
+        "SEARCH_COLUMN_PATH",
+        "SEARCH_COLUMN_SNIPPET",
+        "SEARCH_IDX_SHIFT_QUERY",
+        "SEARCH_IDX_SHIFT_MAXITEMS",
+        "SEARCH_IDX_SHIFT_CONTEXT",
+        "SEARCH_IDX_POS_MAX",
+        "SEARCH_IDX_POS"
+      ],
+      "prot": [],
+      "soft": [],
+      "ranges": [
+        [
+          14,
+          16
+        ],
+        [
+          706,
+          714
+        ],
+        [
+          763,
+          772
+        ]
+      ],
+      "branches": 3,
+      "context": [
+        "stdio.h"
+      ]
+    }
+  ]
+}
