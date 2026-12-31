@@ -2,6 +2,10 @@
 
 ## [第一篇 · Agent Harness 与 AI 应用工程 →](https://osakakasugaayumu.github.io/AI-Learning/part-1/)
 
+**[第一次读源码，先看 hax 的 5 处实现 →](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax.html#first-read)**
+
+工具已禁用，为什么会话里仍然有结果？用 3 个 C 文件、100 个有效行追踪一次请求。点函数名看指南，点行号看固定版本。也可查看[九个项目分别适合查什么](https://osakakasugaayumu.github.io/AI-Learning/part-1/#first-project)。
+
 **[8.3A · 不去重8.2版本与新旧代码量对照 →](https://osakakasugaayumu.github.io/AI-Learning/part-1/#expansion)　·　[按 21 个问题对读](https://osakakasugaayumu.github.io/AI-Learning/part-1/contrast.html)**
 
 **[九份源码阅读指南](https://osakakasugaayumu.github.io/AI-Learning/part-1/#guides)　·　[阶梯学习路线](https://osakakasugaayumu.github.io/AI-Learning/part-1/route.html)　·　[纯 C 综合工程与验收](https://osakakasugaayumu.github.io/AI-Learning/part-1/engineering.html)　·　[112 项能力索引](https://osakakasugaayumu.github.io/AI-Learning/part-1/abilities.html)**
@@ -16,7 +20,7 @@
 
 每份指南支持三种查看方式。默认的 **全部业务逻辑代码** 保留原 441 份文件和 97,413 净行。**8.2 选定代码** 保留原 63 份文件的 105 个区段。**不去重8.2版本** 独立保留各仓第一篇实现，1,127 份文件中 620 份含选读实现，507 份查接口。9,507 个函数分为 9,597 个区段，共 218,085 行。其中静态条件可见 212,264 行，另计其他分支或待核条件 5,821 行。
 
-试着从 [ds4 的行动循环](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html#expanded) 搜索 `worker_run_turn`。打开函数能看到 10 段决策、601 净行和依赖。也可以按星级、知识点和职责筛选。星级表示区段对第一篇的技术重要性。查看[独立补法与未决边界](https://osakakasugaayumu.github.io/AI-Learning/part-1/contrast.html#missing)。
+试着从 [ds4 的行动循环](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html#expanded) 搜索 `worker_run_turn`。打开函数能看到 10 段决策、601 净行和依赖。也可以按星级、知识点和职责筛选。输入 `=worker_run_turn` 可精确查函数。8.2 选定代码按原定位区分目标和相邻对照，扩充范围保留同题实现。星级表示区段对第一篇的技术重要性。查看[独立补法与未决边界](https://osakakasugaayumu.github.io/AI-Learning/part-1/contrast.html#missing)。
 
 三种范围使用同一套新编号，原目录和旧链接可独立查阅。原主读 4,964 行及后补衔接 579 行均已保留。不同项目的相同技术分别计量，同一项目按文件和物理行查重。可在[第一篇入口](https://osakakasugaayumu.github.io/AI-Learning/part-1/)保存单份离线 HTML。外部源码需要联网。工程页提供设计与验收条件，实际结果和个人掌握另行验证。
 
@@ -63,7 +67,7 @@ python tools/check.py
 
 第二条命令会重新生成页面，检查任务先修关系、源码版本与定位格式、样式文件、公开文件范围、站内路径与锚点、首页可达性。外部网址只做格式检查。
 
-- 第一篇发布用的选读数据在 `content/part-1/`。用 `tools/part1.py` 生成 13 个独立页面，原版 `reader.css`、补充样式与本地交互随页内嵌。整站生成命令会更新第一篇。核对脚本检查依赖、选段、阅读量、能力和验收关系。
+- 第一篇发布用的选读数据在 `content/part-1/`。扩充索引和首读说明在 `content/part-1a/`。用 `tools/part1.py` 生成九份指南、统一入口、对读、路线、综合工程与能力索引，原版 `reader.css`、补充样式与本地交互随页内嵌。整站生成命令会更新第一篇。核对脚本检查依赖、选段、阅读量、能力和验收关系。
 - `content/tasks.json` 保存每题的目标、前置和验收条件，`guides.json` 提供场景与自测，`practice.json` 提供概念说明、学习理由与三步练习。
 - 新增公开笔记时，可以参考 [第一篇笔记](content/notes/01-model-tool.json)。在 `content/notes/` 中按同样结构新建一份 UTF-8 JSON，文件名使用数字、小写字母和连字符。填入问题、正文、反例、关联练习和验证方法，重新生成即可更新目录和相邻页。
 - `content/part-1a/` 保留公开的函数索引、净行位置与对读问题，原 `content/part-1/` 独立保存。`tools/expand.py` 和 `theme/expand.js` 将筛选器与本地数据嵌入指南。

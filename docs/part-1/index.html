@@ -417,12 +417,39 @@ html{scroll-padding-top:1rem}
   .chapter .x-file>summary,.chapter .x-fn>summary{break-after:avoid}
   .chapter .x-file,.chapter .x-fn{break-inside:auto}
 }
+.chapter .x-split{font-size:.86rem;color:var(--green);padding-top:.08rem}
+.chapter #xrel-wrap[hidden]{display:none!important}
+.chapter #xrel-wrap:not([hidden]),.chapter .x-filters label:nth-of-type(5){grid-column:1/-1}
+.chapter #xrel-wrap select{margin-left:.86rem}
+.chapter #xsearch-help{font:.82rem/1.58 var(--ui);margin:.4rem 0}
+.chapter #first-project h2,.chapter #first-read h2{margin-top:.25rem}
+.chapter .x-choice,.chapter .x-path{padding-left:0;list-style:none;margin:.9rem 0}
+.chapter .x-choice li,.chapter .x-path li{border-top:1px solid var(--line);margin:0;padding:.7rem 0 .78rem;overflow-wrap:anywhere}
+.chapter .x-choice p,.chapter .x-path p{margin:.14rem 0 .28rem;line-height:1.75}
+.chapter .x-choice .hint{margin:.1rem 0}
+.chapter .x-choice code,.chapter .x-path code,.chapter .x-place{overflow-wrap:anywhere}
+.chapter .x-path{counter-reset:reading}
+.chapter .x-path li{counter-increment:reading;position:relative;padding-left:2.55rem}
+.chapter .x-path li::before{position:absolute;left:.09rem;top:.76rem;content:counter(reading,decimal-leading-zero);font:600 1.05rem/1.75 var(--serif);color:var(--terra)}
+.chapter .x-path h3{margin:0 0 .16rem;color:var(--ink);line-height:1.58}
+.chapter .x-path li>a{font:.95rem/1.55 var(--code);overflow-wrap:anywhere}
+.chapter .x-place{font:.83rem/1.65 var(--ui);color:var(--muted);margin:.06rem 0 .3rem}
+.chapter .x-boundary b{color:var(--terra)}
+.chapter .x-piece .x-links a{min-width:0;overflow-wrap:anywhere}
+@media(min-width:67rem){.chapter #xrel-wrap:not([hidden]){grid-column:1/-1}}
+@media(max-width:36rem){
+ .chapter .x-path li{padding-left:0}
+ .chapter .x-path li::before{position:static;float:left;margin:.04rem .75rem 0 0;line-height:1.55}
+ .chapter .x-path li>a{display:block;clear:both}
+ .chapter .x-path li>a code{font-size:.91rem}
+}
+@media print{.chapter .x-path li{break-inside:avoid}}
 .chapter .x-question{font-size:1.12rem;line-height:1.7;color:var(--green);font-weight:650;letter-spacing:.01em;margin:.48rem 0}
 .chapter .x-file .x-links{overflow-wrap:anywhere}
 .chapter .x-body>button[data-pop],.chapter .x-piece>button[data-pop]{padding:.2rem .5rem;background:var(--tint);font-weight:bold}
 @media(min-width:67rem){.chapter .x-filters{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.chapter .x-filters label:nth-of-type(3),.chapter .x-filters label:nth-of-type(4){grid-column:auto}}
 .chapter .x-fn>summary{position:relative}
-.chapter .x-fn>summary>span[id^="fn-"]{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;scroll-margin-top:1rem}</style></head><body><a class="part-skip" href="#reading">跳到正文</a><header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b>　纯 C 学 AI</a><nav class="nav" aria-label="第一篇导航"><a href="index.html" aria-current="page">第一篇</a><a href="route.html">学习路线</a><a href="index.html#guides">九份指南</a><a href="contrast.html">同题对读</a><a href="engineering.html">综合工程</a><a href="abilities.html">能力索引</a></nav></div></header><main class="chapter"><div class="hero" id="top"><div class="eyebrow">第一篇　/　从底向上读纯 C 源码</div><h1>Agent Harness 与 AI 应用工程</h1><p class="lead">模型说“工单已经建好”。你能沿着源码找到实际执行的位置，再从接收端核实它只提交了一次吗？先用一条只读查询看清行动循环，随后加入资料、权限、恢复与设备。</p><div class="links"><a class="primary" href="route.html#step-01">从第一项任务开始 →</a><a class="" href="#expansion">不去重8.2版本 ↓</a><a class="" href="#guides">打开九份指南 ↓</a><a class="" href="contrast.html">21 个同题对读</a><a class="" href="engineering.html#decision">试一次业务对账</a></div></div><div class="layout"><aside aria-label="本页目录"><div class="aside-title">这一页</div><button type="button" id="openMenu" aria-controls="partmenu" aria-expanded="true" hidden>本页目录</button><div id="partmenu"><a class="" href="#expansion">8.3A · 新旧对比</a><a class="" href="#start">从哪里开始</a><a class="" href="#guides">九份源码指南</a><a class="" href="#book-03">hax</a><a class="" href="#book-08">openvelaAgent</a><a class="" href="#book-07">TClaw</a><a class="" href="#book-13">vdb</a><a class="" href="#book-12">sqlite-memory</a><a class="" href="#book-72">Graft</a><a class="" href="#book-36">janas</a><a class="" href="#book-34">ds4</a><a class="" href="#book-09">esp-openclaw-node</a><a class="" href="#compare">读多少代码</a><a class="" href="#method">版本与计量</a><a class="" href="#verify">怎样确认掌握</a></div></aside><article id="reading"><section id="expansion"><div class="eyebrow">8.3A　/　三种阅读范围</div><h2>不去重8.2版本</h2><p>现在能在每个项目里独立追踪同一种职责。选项目打开扩充范围，用星级、知识点和函数名定位到需要的区段。读到跨篇调用时，先看请求、状态、结果与出错约定。</p><div class="links"><a href="contrast.html">按 21 个问题对读 →</a><a href="ds4.html#expanded">看 ds4 的宿主与服务</a><a href="contrast.html#missing">查仍需独立实现的能力</a></div><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">项目</th><th scope="col">原业务净行</th><th scope="col">原主读与衔接</th><th scope="col">扩充净行</th><th scope="col">扩充文件</th><th scope="col">函数</th></tr></thead><tbody><tr><td><a href="hax.html#expanded">hax</a></td><td>17,567</td><td>1,115</td><td>26,966</td><td>244</td><td>1,630</td></tr><tr><td><a href="openvela-agent.html#expanded">openvelaAgent</a></td><td>13,492</td><td>1,157</td><td>27,738</td><td>174</td><td>1,114</td></tr><tr><td><a href="tclaw.html#expanded">TClaw</a></td><td>4,916</td><td>424</td><td>14,413</td><td>74</td><td>501</td></tr><tr><td><a href="vdb.html#expanded">vdb</a></td><td>294</td><td>294</td><td>325</td><td>1</td><td>17</td></tr><tr><td><a href="sqlite-memory.html#expanded">sqlite-memory</a></td><td>5,218</td><td>377</td><td>5,725</td><td>12</td><td>259</td></tr><tr><td><a href="graft.html#expanded">Graft</a></td><td>5,950</td><td>213</td><td>14,828</td><td>86</td><td>688</td></tr><tr><td><a href="janas.html#expanded">janas</a></td><td>28,888</td><td>1,136</td><td>71,792</td><td>347</td><td>2,856</td></tr><tr><td><a href="ds4.html#expanded">ds4</a></td><td>16,086</td><td>330</td><td>35,185</td><td>27</td><td>1,450</td></tr><tr><td><a href="esp-openclaw-node.html#expanded">esp-openclaw-node</a></td><td>5,002</td><td>497</td><td>21,113</td><td>162</td><td>992</td></tr><tr><td>合计</td><td>97,413</td><td>5,543</td><td>218,085</td><td>1,127</td><td>9,507</td></tr></tbody></table></div><p class="hint">每仓各计。原业务与本轮共有 96,069 行，本轮增加 122,016 行，原口径独有 1,344 行。原主读与衔接逐行保留。扩充的 218,085 行含 212,264 行静态条件可见、5,821 行其他分支或待核条件。文件中有 507 份接口只查声明、类型或宏。</p><p>在每份指南里，“全部业务逻辑代码”保留原 441 份文件，“8.2 选定代码”保留原 63 份文件和 105 个区段，“不去重8.2版本”按第一篇业务职责重新划定。切换只改变显示范围，共用新编号，历史书签仍可查。</p><p class="note">星级用于辨认每段在当前职责中的重要性。工程质量、实证和学习者能否独立交付需分开验证。范围扩大不代表这些代码都要按同一深度学习。</p></section><section id="start"><h2>按你手上的问题进入</h2><div class="mini-grid"><div><h3><a class="" href="route.html">查任务、先修和首读位置</a></h3><p class="">24 项主干任务。按目标岗位选择额外分支，看看要增加多少阅读量。</p></div><div><h3><a class="" href="abilities.html">按能力找依据</a></h3><p class="">查 112 项能力的知识依赖、岗位线索、论文与规范、技术范围和独立验收。</p></div><div><h3><a class="" href="engineering.html">读工程与验收设计</a></h3><p class="">跟踪同一笔任务，辨认哪些事需要接收流水、真实模型和设备反馈才能证明。</p></div><div><h3><a class="" href="hax.html#first">找第一条调用链</a></h3><p class="">从 hax 看模型怎样提出工具请求，宿主怎样放行、拒绝、回填和停止。</p></div></div><p class="note">先应用后算法。第一篇以独立设计和交付纯 C Agent Harness 为目标。先用受控提议或外部模型与向量接口，第二篇再实现自己的简化推理引擎并接回。</p></section><section id="guides"><h2>九份独立源码阅读指南</h2><p class="">每份指南从一个业务问题进入。下方数字与选段沿用原 8.3 口径。打开指南后，从 001 开始按文件依赖对照三种范围。</p><p class="hint">优先级反映技术与目标工作的关系。仓内读法看文件编号，跨仓学习顺序请看路线。一次只取需要的实现。</p><h3><span class="letter">1.1</span>谁决定能不能做</h3><ol class="index-list books"><li id="book-03"><div class="line-head"><a class="" href="hax.html">hax</a><span class="flag">完整限定链　·　优先级 1</span></div><p class="question">一轮提议怎样变成受控动作？</p><p class="compact">一次输入 → 响应分帧 → 工具字段合并 → 宿主决定 → 只读处理器 → 回填或拒绝 → 有界停止</p><p class="meta">121 份文件　·　8.2 选定 14 份　·　主读与衔接 1,115 净行</p><div class="strip"><a class="" href="hax.html">打开指南 →</a><a class="" href="hax.html#catalog">文件目录</a><a class="" href="route.html#repo-03">对应任务</a><a href="hax.html" download="hax.html">保存离线页 ↓</a></div></li><li id="book-08"><div class="line-head"><a class="" href="openvela-agent.html">openvelaAgent</a><span class="flag">局部精读　·　优先级 1</span></div><p class="question">工具被看见以后，谁决定它能否执行？</p><p class="compact">技能目录 → 提示组装 → 模型路由 → 执行前守卫 → 回调 → 汇合与记录 → 答后更新</p><p class="meta">82 份文件　·　8.2 选定 12 份　·　主读与衔接 1,157 净行</p><div class="strip"><a class="" href="openvela-agent.html">打开指南 →</a><a class="" href="openvela-agent.html#catalog">文件目录</a><a class="" href="route.html#repo-08">对应任务</a><a href="openvela-agent.html" download="openvela-agent.html">保存离线页 ↓</a></div></li><li id="book-07"><div class="line-head"><a class="" href="tclaw.html">TClaw</a><span class="flag">局部精读　·　优先级 2</span></div><p class="question">先发出的工具请求，为什么后回来？</p><p class="compact">登记属性 → 参数校验与复制 → 入队 → 异步执行 → 按调用号回填 → 释放 → 历史摘要</p><p class="meta">39 份文件　·　8.2 选定 5 份　·　主读与衔接 424 净行</p><div class="strip"><a class="" href="tclaw.html">打开指南 →</a><a class="" href="tclaw.html#catalog">文件目录</a><a class="" href="route.html#repo-07">对应任务</a><a href="tclaw.html" download="tclaw.html">保存离线页 ↓</a></div></li></ol><h3><span class="letter">1.2</span>根据什么回答，怎样调用外部工具</h3><ol class="index-list books"><li id="book-13"><div class="line-head"><a class="" href="vdb.html">vdb</a><span class="flag">完整限定链　·　优先级 1</span></div><p class="question">算对了距离，为什么还会漏掉证据？</p><p class="compact">维度与度量 → 插入副本 → 逐条算距离 → 排序截取 → 读回与删除 → 保存和重载 → 两类释放</p><p class="meta">1 份文件　·　8.2 选定 1 份　·　主读与衔接 294 净行</p><div class="strip"><a class="" href="vdb.html">打开指南 →</a><a class="" href="vdb.html#catalog">文件目录</a><a class="" href="route.html#repo-13">对应任务</a><a href="vdb.html" download="vdb.html">保存离线页 ↓</a></div></li><li id="book-12"><div class="line-head"><a class="" href="sqlite-memory.html">sqlite-memory</a><span class="flag">局部精读　·　优先级 2</span></div><p class="question">替换一份资料，旧答案还会出现吗？</p><p class="compact">确定资料身份 → 切片和偏移 → 存储 → 按上下文检索 → 替换或撤回 → 重开后复查</p><p class="meta">10 份文件　·　8.2 选定 3 份　·　主读与衔接 377 净行</p><div class="strip"><a class="" href="sqlite-memory.html">打开指南 →</a><a class="" href="sqlite-memory.html#catalog">文件目录</a><a class="" href="route.html#repo-12">对应任务</a><a href="sqlite-memory.html" download="sqlite-memory.html">保存离线页 ↓</a></div></li><li id="book-72"><div class="line-head"><a class="" href="graft.html">Graft</a><span class="flag">局部精读　·　优先级 2</span></div><p class="question">缺了一路评分，还能相信排序吗？</p><p class="compact">收集候选 → 按身份去重 → 合并名次 → 选择重排窗口 → 合成有效分数 → 保序降级</p><p class="meta">39 份文件　·　8.2 选定 8 份　·　主读与衔接 213 净行</p><div class="strip"><a class="" href="graft.html">打开指南 →</a><a class="" href="graft.html#catalog">文件目录</a><a class="" href="route.html#repo-72">对应任务</a><a href="graft.html" download="graft.html">保存离线页 ↓</a></div></li><li id="book-36"><div class="line-head"><a class="" href="janas.html">janas</a><span class="flag">局部精读　·　优先级 1</span></div><p class="question">工具、资料和批准怎样对应到同一项请求？</p><p class="compact">建立协议会话 → 发现与分页 → 查资料 → 关联出处 → 核批准与参数 → 调用 → 按号回填</p><p class="meta">113 份文件　·　8.2 选定 14 份　·　主读与衔接 1,136 净行</p><div class="strip"><a class="" href="janas.html">打开指南 →</a><a class="" href="janas.html#catalog">文件目录</a><a class="" href="route.html#repo-36">对应任务</a><a href="janas.html" download="janas.html">保存离线页 ↓</a></div></li></ol><h3><span class="letter">1.3</span>怎样对外服务，怎样确认设备生效</h3><ol class="index-list books"><li id="book-34"><div class="line-head"><a class="" href="ds4.html">ds4</a><span class="flag">局部精读　·　优先级 2</span></div><p class="question">客户端走了，工作线程还在做什么？</p><p class="compact">解析请求 → 补系统提示 → 渲染 → 排队 → 工作方接手 → 分段输出 → 用量与唯一结束</p><p class="meta">15 份文件　·　8.2 选定 2 份　·　主读与衔接 330 净行</p><div class="strip"><a class="" href="ds4.html">打开指南 →</a><a class="" href="ds4.html#catalog">文件目录</a><a class="" href="route.html#repo-34">对应任务</a><a href="ds4.html" download="ds4.html">保存离线页 ↓</a></div></li><li id="book-09"><div class="line-head"><a class="" href="esp-openclaw-node.html">esp-openclaw-node</a><span class="flag">完整限定模拟链　·　优先级 3</span></div><p class="question">设备已动作，回复却丢了。</p><p class="compact">登记能力 → 校验命令与引脚 → 映射回调 → 驱动写入 → 构造应答 → 独立读回 → 断连核对</p><p class="meta">21 份文件　·　8.2 选定 4 份　·　主读与衔接 497 净行</p><div class="strip"><a class="" href="esp-openclaw-node.html">打开指南 →</a><a class="" href="esp-openclaw-node.html#catalog">文件目录</a><a class="" href="route.html#repo-09">对应任务</a><a href="esp-openclaw-node.html" download="esp-openclaw-node.html">保存离线页 ↓</a></div></li></ol><p class="hint">保存单页后，正文、文件筛选、页内定位和展开功能可离线使用。要从一份指南离线跳到其他章节，请保持整个 docs 目录结构。上游链接和资料原文需要联网。</p></section><section id="compare"><h2>原 8.3 阅读量与学习路径</h2><div class="figures"><div><b>439</b>核心文件</div><div><b>63</b>8.2 选定文件</div><div><b>5,445</b>主干主读与衔接</div><div><b>6,906</b>含所有分支和对照</div></div><p class="hint">按业务范围共 439 份生产文件。目录另列 hax 和 Graft 各一份测试文件，共 441 行。ds4 的指定测试与生产代码同文件、分配置计。</p><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">项目</th><th scope="col">.c / .h</th><th scope="col">函数</th><th scope="col">核心净行</th><th scope="col">主读</th><th scope="col">衔接</th><th scope="col">按需</th><th scope="col">测试</th></tr></thead><tbody><tr><td><a class="" href="hax.html#scope">hax</a></td><td>61 / 59</td><td>1115</td><td>17,567</td><td>725</td><td>390</td><td>171</td><td>51</td></tr><tr><td><a class="" href="openvela-agent.html#scope">openvelaAgent</a></td><td>41 / 41</td><td>544</td><td>13,492</td><td>1157</td><td>0</td><td>151</td><td>0</td></tr><tr><td><a class="" href="tclaw.html#scope">TClaw</a></td><td>19 / 20</td><td>206</td><td>4,916</td><td>424</td><td>0</td><td>12</td><td>0</td></tr><tr><td><a class="" href="vdb.html#scope">vdb</a></td><td>0 / 1</td><td>17</td><td>294</td><td>247</td><td>47</td><td>0</td><td>0</td></tr><tr><td><a class="" href="sqlite-memory.html#scope">sqlite-memory</a></td><td>5 / 5</td><td>244</td><td>5,218</td><td>377</td><td>0</td><td>69</td><td>0</td></tr><tr><td><a class="" href="graft.html#scope">Graft</a></td><td>21 / 17</td><td>259</td><td>5,950</td><td>213</td><td>0</td><td>332</td><td>85</td></tr><tr><td><a class="" href="janas.html#scope">janas</a></td><td>73 / 40</td><td>1123</td><td>28,888</td><td>1136</td><td>0</td><td>361</td><td>0</td></tr><tr><td><a class="" href="ds4.html#scope">ds4</a></td><td>6 / 9</td><td>678</td><td>16,086</td><td>330</td><td>0</td><td>19</td><td>112</td></tr><tr><td><a class="" href="esp-openclaw-node.html#scope">esp-openclaw-node</a></td><td>12 / 9</td><td>196</td><td>5,002</td><td>355</td><td>142</td><td>0</td><td>0</td></tr><tr><td>九仓合计</td><td>238 / 201</td><td>4,382</td><td>97,413</td><td>4,964</td><td>579</td><td>1,115</td><td>248</td></tr></tbody></table></div><p class="">8.2 选定 63 份文件中的 105 个区段，8.3 为三条完整限定链补看 33 段，另涉及 5 份文件。主读与衔接合计 5,543 行，其中 98 行为按岗启用的定时投递。只取主干的主读与衔接是 5,445 行。全取再加按需和测试对照为 6,906 行。</p><p class="links"><a class="" href="route.html#cost">勾选分支，试算阅读量 →</a></p></section><section id="method"><h2>原目录与版本口径</h2><dl><div><dt>项目边界</dt><dd>九仓按第一篇业务责任取范围。hax、vdb 与 esp-openclaw-node 阅读完整的限定调用链，设备链只保留已证的模拟边界。其余六仓按问题局部读。ESP-Claw 只作工业设计参照。</dd></div><div><dt>固定版本</dt><dd>每仓沿用 8.2 核过的完整提交，链接直达原文件和行段。版本、平台、入口、宏条件与许可见各指南文末。上游发生变化时重新核对位置。</dd></div><div><dt>代码量</dt><dd>用 Clang 在选定配置下标出条件分支，结合 C 语法树和独立行计数。按物理文件与行号合并，保留头文件实现、函数签名和括号。剔除空行、纯注释、预处理指令、第三方与无关生成内容。类型、声明和宏的阅读负担另列。</dd></div><div><dt>依赖顺序</dt><dd>先看类型、真实调用和数据流，再核回调、状态、生命周期和业务交接。循环关系合读，回看接口和实现。文件号只在本项目内有效。单文件继续按内部符号依赖拆开。</dd></div><div><dt>取读规则</dt><dd>精读看本题的机制。衔接查指定调用链的入口、对象交接和收尾。按需看差异，测试对照查上游意图。暂未选中仍能查依赖。每个区段在学习路线中只首次分配一次。</dd></div><div><dt>未决范围</dt><dd>全仓多配置定义在 janas、ds4 各有两份文件存在语法恢复区。所列自有总量为已识别值。外部 SDK、条件宏和动态绑定还需目标环境验证。文件数和行数都不直接表示质量或耗时。</dd></div></dl></section><section id="verify"><h2>读完以后，怎样确认会了</h2><p class="">顺着源码解释一遍，只是第一步。合上源码独立设计，在同一笔业务上核实宿主动作、幂等执行、对账、断点恢复与真实终态。换一个未见过的任务，记录独立排错和延迟复测结果。</p><p class="note">这里提供学习路线、源码指南和工程验收设计。参考实现、历史局部观察和个人达成情况分开记录。缺少独立证据的结果保留 U。</p><p class="links"><a class="" href="engineering.html#p5">看五项 P5 目标</a>　<a class="" href="abilities.html#find">查能力缺口</a>　<a class="" href="../record.html">写一份本地记录</a>　<a class="" href="../tasks.html">旧版练习索引</a></p></section><div class="pager reading-nav"><a class="" href="../index.html">← 学习手册</a><a class="" href="route.html">学习路线 →</a><a class="" href="#top">返回页首 ↑</a></div></article></div></main><footer>第一篇　·　Agent Harness 与 AI 应用工程　　<a class="" href="index.html">第一篇目录</a>　·　<a class="" href="../about.html">版本与来源</a><br>静态阅读页。正文和交互可离线使用。仓库源码与外部资料需联网查阅。</footer><script>(() => {
+.chapter .x-fn>summary>span[id^="fn-"]{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;scroll-margin-top:1rem}</style></head><body><a class="part-skip" href="#reading">跳到正文</a><header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b>　纯 C 学 AI</a><nav class="nav" aria-label="第一篇导航"><a href="index.html" aria-current="page">第一篇</a><a href="route.html">学习路线</a><a href="index.html#guides">九份指南</a><a href="contrast.html">同题对读</a><a href="engineering.html">综合工程</a><a href="abilities.html">能力索引</a></nav></div></header><main class="chapter"><div class="hero" id="top"><div class="eyebrow">第一篇　/　从底向上读纯 C 源码</div><h1>Agent Harness 与 AI 应用工程</h1><p class="lead">模型说“工单已经建好”。你能沿着源码找到实际执行的位置，再从接收端核实它只提交了一次吗？先用一条只读查询看清行动循环，随后加入资料、权限、恢复与设备。</p><div class="links"><a class="primary" href="hax.html#first-read">首读 hax · 100 行 →</a><a class="" href="route.html#step-01">从第一项任务开始</a><a class="" href="#expansion">不去重8.2版本 ↓</a><a class="" href="#guides">打开九份指南 ↓</a><a class="" href="contrast.html">21 个同题对读</a><a class="" href="engineering.html#decision">试一次业务对账</a></div></div><div class="layout"><aside aria-label="本页目录"><div class="aside-title">这一页</div><button type="button" id="openMenu" aria-controls="partmenu" aria-expanded="true" hidden>本页目录</button><div id="partmenu"><a class="" href="#first-project">第一站选什么</a><a class="" href="#expansion">8.3A · 新旧对比</a><a class="" href="#start">从哪里开始</a><a class="" href="#guides">九份源码指南</a><a class="" href="#book-03">hax</a><a class="" href="#book-08">openvelaAgent</a><a class="" href="#book-07">TClaw</a><a class="" href="#book-13">vdb</a><a class="" href="#book-12">sqlite-memory</a><a class="" href="#book-72">Graft</a><a class="" href="#book-36">janas</a><a class="" href="#book-34">ds4</a><a class="" href="#book-09">esp-openclaw-node</a><a class="" href="#compare">读多少代码</a><a class="" href="#method">版本与计量</a><a class="" href="#verify">怎样确认掌握</a></div></aside><article id="reading"><section id="first-project"><div class="eyebrow">首读建议　/　先看宿主如何决定</div><h2>从 hax 看一次工具请求</h2><p>模型提出“查询温度”。如果宿主禁用了这个工具，为什么会话里依然有一条结果？沿着同一个调用号，读出模型提议、宿主决定和结果回填。先读 3 个 C 文件里的 5 处实现，共 100 净行。</p><p class="links"><a class="primary" href="hax.html#first-read">打开五处源码 →</a><a href="contrast.html#case-01">比较五种行动循环</a><a href="abilities.html#T-09">查行动闭环的依据</a></p><details class="x-key"><summary>为什么从这里开始？九个项目分别适合查什么？</summary><p>以能解释一次受控行动为目标，先看关键决定是否容易找到、要同时跟多少状态、能否设计反例，以及后面可复用什么。下列行数仅描述单个入口。不同函数承担的职责不同，不能按长度评定工程质量。</p><ol class="x-choice"><li><a href="hax.html#fn-03f0001">hax</a>　谁能把模型提议变成行动<div class="hint"><code>loop_run_active</code> · 整个函数 141 净行</div><p>可从传入的轮结果开始，先读状态归属和动作分派，再回到外层控制。提供方、渲染和压缩可以暂留接口。挂钩与默认实现不能混作同一条运行路径。</p></li><li><a href="openvela-agent.html#fn-08f0001">openvelaAgent</a>　同一次提议如何经过守卫、路由和判题<div class="hint"><code>run_react_loop</code> · 整个函数 304 净行</div><p>模型选择、重复检测与执行限制集中，可比较守卫实际放置的时点。先知道提议与执行边界，才能解释开关、权限和恢复时的重复提交。</p></li><li><a href="tclaw.html#fn-07f0001">TClaw</a>　回调乱序时哪次结果属于当前轮<div class="hint"><code>agent_loop_task</code> · 整个函数 80 净行</div><p>锁、信号量与回调便于对接嵌入式经验。任务等待和消息 ID 属于两条链。只有知道一个同步回填应保证什么，才容易判断后到的回调会改变什么。</p></li><li><a href="vdb.html#fn-13f0007">vdb</a>　为什么最近的向量排在这里<div class="hint"><code>vdb_search</code> · 整个函数 45 净行</div><p>单头文件，比较器和精确排序可手算。输入与输出容易独立核对。没有展示宿主对模型提议的控制，也不负责生成向量或核齐证据。</p></li><li><a href="sqlite-memory.html#fn-12f0150">sqlite-memory</a>　旧知识撤回后能否继续命中<div class="hint"><code>vMemorySearchCursorFilter</code> · 整个函数 112 净行</div><p>可沿 SQLite 游标、候选范围和知识身份追到更新与撤回。已有精确候选与资料身份概念后，才能分开诊断撤回、过滤、命中和生成错误。</p></li><li><a href="graft.html#fn-72f0170">Graft</a>　多路候选怎样融合、重排与回退<div class="hint"><code>mg_retrieve_run_rrf</code> · 整个函数 150 净行</div><p>候选身份、名次融合、窗口和降级可对着固定榜单验证。此段处理检索结果，尚不能交代模型为何行动、怎样给出有据答复。</p></li><li><a href="janas.html#fn-36f0053">janas</a>　一批工具怎样获得批准并回传<div class="hint"><code>run_calls</code> · 整个函数 127 净行</div><p>工具批次、审批、协议端与检索可以跨模块联读。run_calls 主责是一批调用。若先进入协议和传输，很容易把返回消息当成业务终态。</p></li><li><a href="ds4.html#fn-34f0292">ds4</a>　执行完工具为什么还可能无法提交观察<div class="hint"><code>worker_run_turn</code> · 整个函数 601 净行</div><p>生成、容量、工具调用、提交分开，能追出动作已发生而会话尚未更新的窗口。先建立短链，才容易分清调用成功、观察装入、服务终止和最终对账。</p></li><li><a href="esp-openclaw-node.html#fn-09f0007">esp-openclaw-node</a>　设备回执能否代表实际状态<div class="hint"><code>esp_openclaw_node_dispatch_command</code> · 整个函数 44 净行</div><p>注册表与驱动分派非常适合衔接 C 经验。能分开命令、动作、回执和读回。设备端是行动链的接收者。无法单独解释模型为何提出请求和何时停止。</p></li></ol></details></section><section id="expansion"><div class="eyebrow">8.3A　/　三种阅读范围</div><h2>不去重8.2版本</h2><p>现在能在每个项目里独立追踪同一种职责。选项目打开扩充范围，用星级、知识点和函数名定位到需要的区段。读到跨篇调用时，先看请求、状态、结果与出错约定。</p><div class="links"><a href="contrast.html">按 21 个问题对读 →</a><a href="ds4.html#expanded">看 ds4 的宿主与服务</a><a href="contrast.html#missing">查仍需独立实现的能力</a></div><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">项目</th><th scope="col">原业务净行</th><th scope="col">原主读与衔接</th><th scope="col">扩充净行</th><th scope="col">扩充文件</th><th scope="col">函数</th></tr></thead><tbody><tr><td><a href="hax.html#expanded">hax</a></td><td>17,567</td><td>1,115</td><td>26,966</td><td>244</td><td>1,630</td></tr><tr><td><a href="openvela-agent.html#expanded">openvelaAgent</a></td><td>13,492</td><td>1,157</td><td>27,738</td><td>174</td><td>1,114</td></tr><tr><td><a href="tclaw.html#expanded">TClaw</a></td><td>4,916</td><td>424</td><td>14,413</td><td>74</td><td>501</td></tr><tr><td><a href="vdb.html#expanded">vdb</a></td><td>294</td><td>294</td><td>325</td><td>1</td><td>17</td></tr><tr><td><a href="sqlite-memory.html#expanded">sqlite-memory</a></td><td>5,218</td><td>377</td><td>5,725</td><td>12</td><td>259</td></tr><tr><td><a href="graft.html#expanded">Graft</a></td><td>5,950</td><td>213</td><td>14,828</td><td>86</td><td>688</td></tr><tr><td><a href="janas.html#expanded">janas</a></td><td>28,888</td><td>1,136</td><td>71,792</td><td>347</td><td>2,856</td></tr><tr><td><a href="ds4.html#expanded">ds4</a></td><td>16,086</td><td>330</td><td>35,185</td><td>27</td><td>1,450</td></tr><tr><td><a href="esp-openclaw-node.html#expanded">esp-openclaw-node</a></td><td>5,002</td><td>497</td><td>21,113</td><td>162</td><td>992</td></tr><tr><td>合计</td><td>97,413</td><td>5,543</td><td>218,085</td><td>1,127</td><td>9,507</td></tr></tbody></table></div><p class="hint">每仓各计。原业务与本轮共有 96,069 行，本轮增加 122,016 行，原口径独有 1,344 行。原主读与衔接逐行保留。扩充的 218,085 行含 212,264 行静态条件可见、5,821 行其他分支或待核条件。文件中有 507 份接口只查声明、类型或宏。</p><p>在每份指南里，“全部业务逻辑代码”保留原 441 份文件，“8.2 选定代码”保留原 63 份文件和 105 个区段，“不去重8.2版本”按第一篇业务职责重新划定。切换只改变显示范围，共用新编号，历史书签仍可查。</p><p class="note">星级用于辨认每段在当前职责中的重要性。工程质量、实证和学习者能否独立交付需分开验证。范围扩大不代表这些代码都要按同一深度学习。</p></section><section id="start"><h2>按你手上的问题进入</h2><div class="mini-grid"><div><h3><a class="" href="route.html">查任务、先修和首读位置</a></h3><p class="">24 项主干任务。按目标岗位选择额外分支，看看要增加多少阅读量。</p></div><div><h3><a class="" href="abilities.html">按能力找依据</a></h3><p class="">查 112 项能力的知识依赖、岗位线索、论文与规范、技术范围和独立验收。</p></div><div><h3><a class="" href="engineering.html">读工程与验收设计</a></h3><p class="">跟踪同一笔任务，辨认哪些事需要接收流水、真实模型和设备反馈才能证明。</p></div><div><h3><a class="" href="hax.html#first">找第一条调用链</a></h3><p class="">从 hax 看模型怎样提出工具请求，宿主怎样放行、拒绝、回填和停止。</p></div></div><p class="note">先应用后算法。第一篇以独立设计和交付纯 C Agent Harness 为目标。先用受控提议或外部模型与向量接口，第二篇再实现自己的简化推理引擎并接回。</p></section><section id="guides"><h2>九份独立源码阅读指南</h2><p class="">每份指南从一个业务问题进入。下方数字与选段沿用原 8.3 口径。查全目录可从 001 依次看文件依赖。只想先看行动决策时，可直接打开 hax 首读。</p><p class="hint">优先级反映技术与目标工作的关系。仓内读法看文件编号，跨仓学习顺序请看路线。一次只取需要的实现。</p><h3><span class="letter">1.1</span>谁决定能不能做</h3><ol class="index-list books"><li id="book-03"><div class="line-head"><a class="" href="hax.html">hax</a><span class="flag">完整限定链　·　优先级 1</span></div><p class="question">一轮提议怎样变成受控动作？</p><p class="compact">一次输入 → 响应分帧 → 工具字段合并 → 宿主决定 → 只读处理器 → 回填或拒绝 → 有界停止</p><p class="meta">121 份文件　·　8.2 选定 14 份　·　主读与衔接 1,115 净行</p><div class="strip"><a class="" href="hax.html">打开指南 →</a><a class="" href="hax.html#catalog">文件目录</a><a class="" href="route.html#repo-03">对应任务</a><a href="hax.html" download="hax.html">保存离线页 ↓</a></div></li><li id="book-08"><div class="line-head"><a class="" href="openvela-agent.html">openvelaAgent</a><span class="flag">局部精读　·　优先级 1</span></div><p class="question">工具被看见以后，谁决定它能否执行？</p><p class="compact">技能目录 → 提示组装 → 模型路由 → 执行前守卫 → 回调 → 汇合与记录 → 答后更新</p><p class="meta">82 份文件　·　8.2 选定 12 份　·　主读与衔接 1,157 净行</p><div class="strip"><a class="" href="openvela-agent.html">打开指南 →</a><a class="" href="openvela-agent.html#catalog">文件目录</a><a class="" href="route.html#repo-08">对应任务</a><a href="openvela-agent.html" download="openvela-agent.html">保存离线页 ↓</a></div></li><li id="book-07"><div class="line-head"><a class="" href="tclaw.html">TClaw</a><span class="flag">局部精读　·　优先级 2</span></div><p class="question">先发出的工具请求，为什么后回来？</p><p class="compact">登记属性 → 参数校验与复制 → 入队 → 异步执行 → 按调用号回填 → 释放 → 历史摘要</p><p class="meta">39 份文件　·　8.2 选定 5 份　·　主读与衔接 424 净行</p><div class="strip"><a class="" href="tclaw.html">打开指南 →</a><a class="" href="tclaw.html#catalog">文件目录</a><a class="" href="route.html#repo-07">对应任务</a><a href="tclaw.html" download="tclaw.html">保存离线页 ↓</a></div></li></ol><h3><span class="letter">1.2</span>根据什么回答，怎样调用外部工具</h3><ol class="index-list books"><li id="book-13"><div class="line-head"><a class="" href="vdb.html">vdb</a><span class="flag">完整限定链　·　优先级 1</span></div><p class="question">算对了距离，为什么还会漏掉证据？</p><p class="compact">维度与度量 → 插入副本 → 逐条算距离 → 排序截取 → 读回与删除 → 保存和重载 → 两类释放</p><p class="meta">1 份文件　·　8.2 选定 1 份　·　主读与衔接 294 净行</p><div class="strip"><a class="" href="vdb.html">打开指南 →</a><a class="" href="vdb.html#catalog">文件目录</a><a class="" href="route.html#repo-13">对应任务</a><a href="vdb.html" download="vdb.html">保存离线页 ↓</a></div></li><li id="book-12"><div class="line-head"><a class="" href="sqlite-memory.html">sqlite-memory</a><span class="flag">局部精读　·　优先级 2</span></div><p class="question">替换一份资料，旧答案还会出现吗？</p><p class="compact">确定资料身份 → 切片和偏移 → 存储 → 按上下文检索 → 替换或撤回 → 重开后复查</p><p class="meta">10 份文件　·　8.2 选定 3 份　·　主读与衔接 377 净行</p><div class="strip"><a class="" href="sqlite-memory.html">打开指南 →</a><a class="" href="sqlite-memory.html#catalog">文件目录</a><a class="" href="route.html#repo-12">对应任务</a><a href="sqlite-memory.html" download="sqlite-memory.html">保存离线页 ↓</a></div></li><li id="book-72"><div class="line-head"><a class="" href="graft.html">Graft</a><span class="flag">局部精读　·　优先级 2</span></div><p class="question">缺了一路评分，还能相信排序吗？</p><p class="compact">收集候选 → 按身份去重 → 合并名次 → 选择重排窗口 → 合成有效分数 → 保序降级</p><p class="meta">39 份文件　·　8.2 选定 8 份　·　主读与衔接 213 净行</p><div class="strip"><a class="" href="graft.html">打开指南 →</a><a class="" href="graft.html#catalog">文件目录</a><a class="" href="route.html#repo-72">对应任务</a><a href="graft.html" download="graft.html">保存离线页 ↓</a></div></li><li id="book-36"><div class="line-head"><a class="" href="janas.html">janas</a><span class="flag">局部精读　·　优先级 1</span></div><p class="question">工具、资料和批准怎样对应到同一项请求？</p><p class="compact">建立协议会话 → 发现与分页 → 查资料 → 关联出处 → 核批准与参数 → 调用 → 按号回填</p><p class="meta">113 份文件　·　8.2 选定 14 份　·　主读与衔接 1,136 净行</p><div class="strip"><a class="" href="janas.html">打开指南 →</a><a class="" href="janas.html#catalog">文件目录</a><a class="" href="route.html#repo-36">对应任务</a><a href="janas.html" download="janas.html">保存离线页 ↓</a></div></li></ol><h3><span class="letter">1.3</span>怎样对外服务，怎样确认设备生效</h3><ol class="index-list books"><li id="book-34"><div class="line-head"><a class="" href="ds4.html">ds4</a><span class="flag">局部精读　·　优先级 2</span></div><p class="question">客户端走了，工作线程还在做什么？</p><p class="compact">解析请求 → 补系统提示 → 渲染 → 排队 → 工作方接手 → 分段输出 → 用量与唯一结束</p><p class="meta">15 份文件　·　8.2 选定 2 份　·　主读与衔接 330 净行</p><div class="strip"><a class="" href="ds4.html">打开指南 →</a><a class="" href="ds4.html#catalog">文件目录</a><a class="" href="route.html#repo-34">对应任务</a><a href="ds4.html" download="ds4.html">保存离线页 ↓</a></div></li><li id="book-09"><div class="line-head"><a class="" href="esp-openclaw-node.html">esp-openclaw-node</a><span class="flag">完整限定模拟链　·　优先级 3</span></div><p class="question">设备已动作，回复却丢了。</p><p class="compact">登记能力 → 校验命令与引脚 → 映射回调 → 驱动写入 → 构造应答 → 独立读回 → 断连核对</p><p class="meta">21 份文件　·　8.2 选定 4 份　·　主读与衔接 497 净行</p><div class="strip"><a class="" href="esp-openclaw-node.html">打开指南 →</a><a class="" href="esp-openclaw-node.html#catalog">文件目录</a><a class="" href="route.html#repo-09">对应任务</a><a href="esp-openclaw-node.html" download="esp-openclaw-node.html">保存离线页 ↓</a></div></li></ol><p class="hint">保存单页后，正文、文件筛选、页内定位和展开功能可离线使用。要从一份指南离线跳到其他章节，请保持整个 docs 目录结构。上游链接和资料原文需要联网。</p></section><section id="compare"><h2>原 8.3 阅读量与学习路径</h2><div class="figures"><div><b>439</b>核心文件</div><div><b>63</b>8.2 选定文件</div><div><b>5,445</b>主干主读与衔接</div><div><b>6,906</b>含所有分支和对照</div></div><p class="hint">按业务范围共 439 份生产文件。目录另列 hax 和 Graft 各一份测试文件，共 441 行。ds4 的指定测试与生产代码同文件、分配置计。</p><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">项目</th><th scope="col">.c / .h</th><th scope="col">函数</th><th scope="col">核心净行</th><th scope="col">主读</th><th scope="col">衔接</th><th scope="col">按需</th><th scope="col">测试</th></tr></thead><tbody><tr><td><a class="" href="hax.html#scope">hax</a></td><td>61 / 59</td><td>1115</td><td>17,567</td><td>725</td><td>390</td><td>171</td><td>51</td></tr><tr><td><a class="" href="openvela-agent.html#scope">openvelaAgent</a></td><td>41 / 41</td><td>544</td><td>13,492</td><td>1157</td><td>0</td><td>151</td><td>0</td></tr><tr><td><a class="" href="tclaw.html#scope">TClaw</a></td><td>19 / 20</td><td>206</td><td>4,916</td><td>424</td><td>0</td><td>12</td><td>0</td></tr><tr><td><a class="" href="vdb.html#scope">vdb</a></td><td>0 / 1</td><td>17</td><td>294</td><td>247</td><td>47</td><td>0</td><td>0</td></tr><tr><td><a class="" href="sqlite-memory.html#scope">sqlite-memory</a></td><td>5 / 5</td><td>244</td><td>5,218</td><td>377</td><td>0</td><td>69</td><td>0</td></tr><tr><td><a class="" href="graft.html#scope">Graft</a></td><td>21 / 17</td><td>259</td><td>5,950</td><td>213</td><td>0</td><td>332</td><td>85</td></tr><tr><td><a class="" href="janas.html#scope">janas</a></td><td>73 / 40</td><td>1123</td><td>28,888</td><td>1136</td><td>0</td><td>361</td><td>0</td></tr><tr><td><a class="" href="ds4.html#scope">ds4</a></td><td>6 / 9</td><td>678</td><td>16,086</td><td>330</td><td>0</td><td>19</td><td>112</td></tr><tr><td><a class="" href="esp-openclaw-node.html#scope">esp-openclaw-node</a></td><td>12 / 9</td><td>196</td><td>5,002</td><td>355</td><td>142</td><td>0</td><td>0</td></tr><tr><td>九仓合计</td><td>238 / 201</td><td>4,382</td><td>97,413</td><td>4,964</td><td>579</td><td>1,115</td><td>248</td></tr></tbody></table></div><p class="">8.2 选定 63 份文件中的 105 个区段，8.3 为三条完整限定链补看 33 段，另涉及 5 份文件。主读与衔接合计 5,543 行，其中 98 行为按岗启用的定时投递。只取主干的主读与衔接是 5,445 行。全取再加按需和测试对照为 6,906 行。</p><p class="links"><a class="" href="route.html#cost">勾选分支，试算阅读量 →</a></p></section><section id="method"><h2>原目录与版本口径</h2><dl><div><dt>项目边界</dt><dd>九仓按第一篇业务责任取范围。hax、vdb 与 esp-openclaw-node 阅读完整的限定调用链，设备链只保留已证的模拟边界。其余六仓按问题局部读。ESP-Claw 只作工业设计参照。</dd></div><div><dt>固定版本</dt><dd>每仓沿用 8.2 核过的完整提交，链接直达原文件和行段。版本、平台、入口、宏条件与许可见各指南文末。上游发生变化时重新核对位置。</dd></div><div><dt>代码量</dt><dd>用 Clang 在选定配置下标出条件分支，结合 C 语法树和独立行计数。按物理文件与行号合并，保留头文件实现、函数签名和括号。剔除空行、纯注释、预处理指令、第三方与无关生成内容。类型、声明和宏的阅读负担另列。</dd></div><div><dt>依赖顺序</dt><dd>先看类型、真实调用和数据流，再核回调、状态、生命周期和业务交接。循环关系合读，回看接口和实现。文件号只在本项目内有效。单文件继续按内部符号依赖拆开。</dd></div><div><dt>取读规则</dt><dd>精读看本题的机制。衔接查指定调用链的入口、对象交接和收尾。按需看差异，测试对照查上游意图。暂未选中仍能查依赖。每个区段在学习路线中只首次分配一次。</dd></div><div><dt>未决范围</dt><dd>全仓多配置定义在 janas、ds4 各有两份文件存在语法恢复区。所列自有总量为已识别值。外部 SDK、条件宏和动态绑定还需目标环境验证。文件数和行数都不直接表示质量或耗时。</dd></div></dl></section><section id="verify"><h2>读完以后，怎样确认会了</h2><p class="">顺着源码解释一遍，只是第一步。合上源码独立设计，在同一笔业务上核实宿主动作、幂等执行、对账、断点恢复与真实终态。换一个未见过的任务，记录独立排错和延迟复测结果。</p><p class="note">这里提供学习路线、源码指南和工程验收设计。参考实现、历史局部观察和个人达成情况分开记录。缺少独立证据的结果保留 U。</p><p class="links"><a class="" href="engineering.html#p5">看五项 P5 目标</a>　<a class="" href="abilities.html#find">查能力缺口</a>　<a class="" href="../record.html">写一份本地记录</a>　<a class="" href="../tasks.html">旧版练习索引</a></p></section><div class="pager reading-nav"><a class="" href="../index.html">← 学习手册</a><a class="" href="route.html">学习路线 →</a><a class="" href="#top">返回页首 ↑</a></div></article></div></main><footer>第一篇　·　Agent Harness 与 AI 应用工程　　<a class="" href="index.html">第一篇目录</a>　·　<a class="" href="../about.html">版本与来源</a><br>静态阅读页。正文和交互可离线使用。仓库源码与外部资料需联网查阅。</footer><script>(() => {
   'use strict';
   const $ = s => document.querySelector(s);
   const rows = Array.from(document.querySelectorAll('.file'));
@@ -611,7 +638,7 @@ html{scroll-padding-top:1rem}
   const files = D.files, fn = D.fn, all = D.caps, ctx = D.labels;
   const names = ['全部业务逻辑代码', '8.2 选定代码', '不去重8.2版本'];
   const anchors = ['original', 'selected82', 'expanded'];
-  const fields = ['xquery', 'xstar', 'xcap', 'xgroup'].map($);
+  const fields = ['xquery', 'xstar', 'xcap', 'xgroup', 'xrelation'].map($);
   const views = Array.from($('xbar').querySelectorAll('[data-view]'));
   const catalogue = $('xlist'), guide = $('xguide'), counter = $('xcounts');
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -631,6 +658,38 @@ html{scroll-padding-top:1rem}
     const x = r.split('-').map(Number);
     return sum + 1 + (x[1] || x[0]) - x[0];
   },0);
+  // Only the archived, non-wiring intervals contribute to the 8.2 view.
+  // Intersect physical lines; a function may span unrelated old anchors.
+  function intervals(address) {
+    if (!address) return [];
+    return address.split(',').map(token => {
+      const [lo,hi] = token.split('-').map(Number);
+      return [lo,hi || lo];
+    });
+  }
+  function intersect(address, mask) {
+    if (!address || !mask.length) return '';
+    const ranges = [];
+    for (const [a,b] of intervals(address)) {
+      for (const [x,y] of mask) {
+        if (x>b) break;
+        if (a>y) continue;
+        const left=Math.max(a,x), right=Math.min(b,y);
+        const last=ranges[ranges.length-1];
+        if (last && left<=last[1]+1) last[1]=Math.max(last[1],right);
+        else ranges.push([left,right]);
+      }
+    }
+    return ranges.map(([a,b])=>a===b?String(a):a+'-'+b).join(',');
+  }
+  function selectedMask(f,cap,relation) {
+    const local=list(f.ranges).filter(r=>r[3]!=='接线');
+    const related=col=>local.filter(r=>r[col].includes(cap));
+    const toMask=rows=>rows.flatMap(r=>intervals(r[8])).sort((l,r)=>l[0]-r[0]);
+    const direct=related(6),near=related(7);
+    const included=relation==='target'?direct:relation==='near'?near:direct.concat(near);
+    return {all:toMask(included),target:toMask(direct),near:toMask(near),included};
+  }
   const lineName = (a,b) => 'L' + a + (b && a !== b ? '–' + b : '');
   const path = (f,a,b) => 'https://github.com/'+D.repo+'/blob/'+D.sha+'/'
     + f.p.split('/').map(encodeURIComponent).join('/') + (a ? '#L'+a+(b && b!==a ? '-L'+b : '') : '');
@@ -664,6 +723,7 @@ html{scroll-padding-top:1rem}
       const t=fn[k], g=D.groups[t.g];
       const base=[t.n,t.id,t.g,g.title,t.ask||'',...list(t.types), ...list(t.args), ...list(t.write)].join(' ');
       for (const p of t.parts) {
+        p.z = uniq(p.z);
         p.old = size(p.r); p.picked=size(p.e); p.alt=size(p.v);
         p.topicKeys = uniq([...p.c, ...list(t.notes).map(u=>u[0]), ...p.z.flatMap(z => {
           const h=historic[id][z]; return h ? h[6].concat(h[7]) : [];
@@ -711,7 +771,7 @@ html{scroll-padding-top:1rem}
     }).join('');
   }
   function fnDetails(t,parts) {
-    const g=D.groups[t.g],f=files[t.f], ckeys=uniq(parts.flatMap(p=>p.topicKeys));
+    const g=D.groups[t.g],f=files[t.f], ckeys=uniq(parts.flatMap(p=>p.only ? [p.only] : p.topicKeys));
     const draw=(nodes,reverse) => {
       const groups=new Map();
       for (const [k,l,tag] of nodes) {
@@ -739,10 +799,15 @@ html{scroll-padding-top:1rem}
       +row('写字段',terms(t.write))+row('返回符号',terms(t.returns));
     let out='<div class="x-links">'+esc(f.id+' · '+f.p)+'　'+source(f,t.a,t.b)+'　'+anchor('source-reader','筛选与返回')+'</div>';
     if(previous) out+='<button type="button" class="x-ref" data-pop>← 返回刚才的位置</button>';
+    if(t.first) out+='<p class="x-links">'+anchor('first-read','← 返回 hax 五处首读')+'</p>';
     out+='<p class="stamp">'+esc(t.g)+'　'+esc(g.title)+'</p>';
     if(t.ask)out+='<p class="x-question">'+esc(t.ask)+'</p>';
-    out+='<p>'+esc(g.job)+'</p>';
-    out+=tip('本组设计问题　'+esc(g.why)+'。'+esc(t.role)+'。函数内符号为静态线索，可能位于选段外。');
+    if(t.scopeNote) {
+      out+='<p>'+esc(t.scopeNote)+'</p>';
+      if(list(t.related).length) out+='<div class="x-links">联读　'+t.related.map(k=>anchor('fn-'+k,fn[k].n)).join('　')+'</div>';
+    }
+    out+=more('这组函数共同解决什么问题', '<p>'+esc(g.job)+'</p>'+tip('对读　'+esc(g.why)+'。'+esc(t.role)+'。各函数只承担其中一部分。'));
+    out+=tip('下列静态线索按完整函数列出，可能超出本次筛选。');
     if (t.ring) out+=tip('函数合读组 '+t.ring+'　先读相互调用的接口，再回查状态和退出条件。');
     if (symbols) out+=more('核对入参、字段、状态和返回值','<dl>'+symbols+'</dl>');
     for (const [c,q,n] of list(t.notes)) out+='<p class="note">'+esc(c+'　'+q+' '+n)+'</p>';
@@ -750,10 +815,17 @@ html{scroll-padding-top:1rem}
       const net=portion(p);
       const marks1=marks(f,p);
       const tag=ctx[p.topic];
-      const positions=scope===0?p.r:scope===1?p.e:p.s;
+      const positions=scope===0?p.r:scope===1?(p.matchRuns || p.e):p.s;
+      const seg=intervals(positions);
+      const shown=scope===1 && seg.length ? source(f,seg[0][0],seg[seg.length-1][1]) : source(f,p.a,p.b);
+      const reading=p.only ? '原定位相交　'+esc(p.only)+' · '+esc(p.relation) :
+        '职责主题　'+p.c.map(k=>esc(k+' '+D.titles[k])).join('、');
+      const weight=ctx[p.why].startsWith('该处直接决定')?'核对本段与关键决策的关系，区分委托入口、校验与实际执行':ctx[p.why];
       const lines=(scope!==2 ? '本范围实际计入 '+positions+'。' : '')+'扩充净行位置 '+p.s+'。'+(p.v ? '静态条件外或待核 '+p.v+'。':'');
-      return '<div class="x-band"><div class="x-pos">'+stars(p.star)+' '+source(f,p.a,p.b)+'　'+net+' 行　'+esc(p.note)+' · '+esc(p.role)+'</div>'
-        +'<p>'+esc(tag)+'</p>'+tip(esc(ctx[p.why])+'。'+esc(ctx[p.q])+'。')
+      return '<div class="x-band"><div class="x-pos">'+stars(p.star)+' '+shown+'　'+net+' 行　'+esc(p.note)+' · '+esc(p.role)+'</div>'
+        +tip(reading)
+        +'<p>'+esc(t.scopeNote && t.parts.length===1 ? ctx[p.q] : tag)+'</p>'
+        +tip(esc(weight)+'。'+(t.scopeNote && t.parts.length===1 ? '' : esc(ctx[p.q])+'。'))
         +tip('扩充 '+p.h+' · 原业务 '+p.old+' · 原选段 '+p.picked+' · 主读及衔接 '+(p.w+p.m)+' · 静态条件可见 '+(p.h-p.alt)+' 行。')
         +(p.z.length?tip('相交原定位　'+p.z.map(z=>anchor(z,z)).join(' · ')):'')
         +more('计量位置与分支线索',tip('区段跨度和净行有别。仅按下列有效物理地址计入。条件、唤醒与释放依据静态特征定位，需回到源码核理由。')+'<p class="x-address">'+esc(lines)+'</p>'+(marks1?'<dl>'+marks1+'</dl>':''))
@@ -770,7 +842,7 @@ html{scroll-padding-top:1rem}
   // Anchor the fragment at the actual heading while its record is visible.
   const locations = $('source-reader').querySelector('.x-targets');
   const locators = [...locations.querySelectorAll('span[id^="fn-"]')];
-  const portion = p=>[p.old,p.picked,p.h][scope];
+  const portion = p=>[p.old,p.matchRuns ? size(p.matchRuns) : p.picked,p.h][scope];
   const rescope = n => [D.count.旧目录,D.count.原选定,D.count.新版][n];
   function classify(f) {
     if(scope===1) return list(f.ranges).filter(a=>a[3]!=='接线').map(a=>a[0]+' '+a[3]).join(' · ');
@@ -781,15 +853,35 @@ html{scroll-padding-top:1rem}
     return f.caption || '原范围';
   }
   function match(f,words,star,cap,group) {
-    const query=words.filter(w=>!filters[f.id].includes(w));
+    const exact=words.filter(w=>w.startsWith('=')).map(w=>w.slice(1));
+    const query=words.filter(w=>!w.startsWith('=') && !filters[f.id].includes(w));
+    const mask=scope===1 && cap ? selectedMask(f,cap,fields[4].value) : null;
+    if(mask && !mask.all.length)return null;
     const parts=[], unmatched=[];
     const pass=s=>query.every(w=>s.includes(w));
     let total=0, different=0, historicTest=0,max=0,segments=0;
+    let direct=0, near=0;
+    function tally(pos) {
+      direct+=size(intersect(pos,mask.target));
+      near+=size(intersect(pos,mask.near));
+    }
     for (const k of list(f.k)) {
       const t=fn[k];
-      if (group && t.g!==group)continue;
-      const found=t.parts.filter(p=>portion(p)>0 && pass(p.terms) && (!star ||
-          (star.endsWith('+') ? p.star>=Number(star[0]):p.star===Number(star))) && (!cap||p.topicKeys.includes(cap)));
+      if ((group && t.g!==group) || !exact.every(word=>word===lower(t.n)||word===lower(k)))continue;
+      const found=[];
+      for (const p of t.parts) {
+        if (!portion(p) || !pass(p.terms))continue;
+        if (star && !(star.endsWith('+') ? p.star>=Number(star[0]):p.star===Number(star)))continue;
+        if (mask) {
+          const pos=intersect(p.e,mask.all);
+          if (!pos)continue;
+          tally(pos);
+          const directHit=intersect(pos,mask.target),nearHit=intersect(pos,mask.near);
+          const relation=directHit && nearHit?'目标与相邻对照':directHit?'目标机制':'相邻对照';
+          const z=uniq(mask.included.filter(r=>intersect(pos,intervals(r[8]))).map(r=>r[0]));
+          found.push({...p,matchRuns:pos,only:cap,relation,z});
+        } else if(!cap||p.topicKeys.includes(cap)) found.push(p);
+      }
       if (!found.length)continue;
       const h=found.reduce((n,p)=>n+portion(p),0);
       total+=h;
@@ -801,20 +893,25 @@ html{scroll-padding-top:1rem}
     if(!group && !star && scope<2) {
       for(const e of list(scope===0?f.extra:f.test)) {
         const hints=list(f.ranges).filter(r=>r[3]==='测试对照');
+        if(!exact.every(word=>word===lower(e[0])))continue;
         if (!pass(lower([e[0],...hints.flatMap(r=>[r[0],r[4],...r[6],...r[7]])].join(' '))))continue;
-        if (cap && (scope===0 || !hints.some(z=>z[6].concat(z[7]).includes(cap))))continue;
-        total+=size(e[3]); if(scope===1)historicTest+=size(e[3]); unmatched.push(e);
+        if (cap && scope===0)continue;
+        const pos=mask?intersect(e[3],mask.all):e[3];
+        if (!pos)continue;
+        if (mask)tally(pos);
+        total+=size(pos); if(scope===1)historicTest+=size(pos);
+        const clipped=e.slice();clipped[3]=pos;unmatched.push(clipped);
       }
     }
     let legend=classify(f);
     const searchFiles = !query.length || pass(lower([legend,...list(f.ranges).map(r=>r[4])].join(' ')));
-    const interfaceOnly = !f.tot[scope] && searchFiles && !star&&!cap&&!group;
+    const interfaceOnly = !f.tot[scope] && searchFiles && !star&&!cap&&!group&&!exact.length;
     if(!total&&!interfaceOnly)return null;
     if(parts.length && (star||cap||group||query.length)){
       const headings=uniq(parts.map(p=>D.groups[fn[p.k].g].title));
       legend=headings.slice(0,2).join('、')+(headings.length>2?' 等 '+headings.length+' 组':'');
     }
-    return {f,parts,unmatched,total,max,different,historicTest,legend,segments};
+    return {f,parts,unmatched,total,max,different,historicTest,legend,segments,direct,near};
   }
   function fileSummary(r) {
     const f=r.f;
@@ -894,9 +991,14 @@ html{scroll-padding-top:1rem}
     else if(el.classList.contains('x-fn'))openFn(el);
   },true);
   function display(){
-    const [raw,star,c,group]=fields.map(el=>el.value);
-    const parts=lower(raw.trim()).split(/\s+/).filter(Boolean);
-    const stats={lines:0,func:0,seg:0,newly:0,tests:0};
+    const [raw,star,chosen,group]=fields.map(el=>el.value);
+    const query=lower(raw.trim()).split(/\s+/).filter(Boolean);
+    const c=chosen||query.map(w=>w.toUpperCase()).find(w=>Object.hasOwn(all,w))||'';
+    const parts=query.filter(w=>w.toUpperCase()!==c);
+    const precise=scope===1 && !!c;
+    $('xrel-wrap').hidden=!precise;
+    if (!precise) fields[4].value='both';
+    const stats={lines:0,func:0,seg:0,newly:0,tests:0,direct:0,near:0};
     for (const marker of locators) if(marker.parentElement!==locations) locations.append(marker);
     live.clear();let text='';
     for (const id of order) {
@@ -905,18 +1007,25 @@ html{scroll-padding-top:1rem}
       const r=match(f,parts,star,c,group);
       if(!r)continue;
       live.set(id,r);
-      stats.lines+=r.total;stats.func+=r.parts.length;stats.seg+=r.segments;
+      stats.lines+=r.total;stats.direct+=r.direct;stats.near+=r.near;stats.func+=r.parts.length;stats.seg+=r.segments;
       stats.newly+=r.different;stats.tests+=r.historicTest;
       text+='<details class="x-file" id="path-'+id+'" data-index="'+id+'">'+fileSummary(r)+'</details>';
     }
     const n=live.size;
-    catalogue.innerHTML=text||'<p class="note">没有匹配的文件。可以清除筛选，或试试另一个范围。</p>';
+    const offer=precise && Object.values(fn).some(t=>t.parts.some(p=>p.topicKeys.includes(c)));
+    const empty=offer ? '在当前条件下没有 8.2 原定位。可改看扩充版的同题实现，近似主题不代表已经验证。'
+      : '没有匹配的文件。可以清除筛选，或试试另一个范围。';
+    catalogue.innerHTML=text||'<p class="note">'+empty+(offer?
+      ' <button class="x-ref" type="button" data-recover="'+esc(c)+'">查看 '+esc(c)+' 的扩充关联，清除其余筛选</button>':'')+'</p>';
     counter.dataset.net=stats.lines;
     counter.dataset.total=n;
+    counter.dataset.direct=stats.direct;
+    counter.dataset.near=stats.near;
     counter.dataset.defs=stats.func;
     counter.dataset.pieces=stats.seg;
     const extra=scope===2?'　·　其中 '+nums(stats.newly)+' 行在原业务范围外':scope===1?'　·　含测试 '+stats.tests+' 行':'　·　指定测试在原目录单列';
-    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope===2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra;
+    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope===2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra+
+      (precise?'<div class="x-split">'+esc(c)+'　原目标 '+nums(stats.direct)+' 行　·　相邻对照 '+nums(stats.near)+' 行</div>':'');
     views.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===scope)));
     $('xback').hidden=!previous;
     const modeGuide=[
@@ -925,9 +1034,11 @@ html{scroll-padding-top:1rem}
       '按本仓第一篇职责保留各分支。没有选中函数的接口文件只读约定。星级标在区段上，文件和函数显示当前最高等级。'
     ];
     const oldTests=c ? order.flatMap(id=>list(files[id].ranges).filter(x=>x[3]==='测试对照'&&x[6].concat(x[7]).includes(c)).map(x=>x[0])):[];
-    guide.innerHTML=tip(modeGuide[scope])+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
+    const rule=precise?'只计原定位中与当前知识点对应的有效行。相邻对照仅帮助理解边界，不能当作目标实现。':
+      c?'按职责主题、原定位相交或旁证查找。下列行数表示相关实现的阅读量。查原目标请切到 8.2 选定代码。':modeGuide[scope];
+    guide.innerHTML=tip(rule)+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
   }
-  function clear() {fields.forEach(el=>{el.value='';});}
+  function clear() {fields.forEach(el=>{el.value='';});fields[4].value='both';}
   function atTarget(id) {
     const k=fn[id],num=k?k.f:id;
     const el=$('path-'+num);
@@ -959,6 +1070,12 @@ html{scroll-padding-top:1rem}
     }
   }
   catalogue.addEventListener('click',ev=>{
+    const recover=ev.target.closest('[data-recover]');
+    if(recover){
+      previous=null;clear();scope=2;fields[2].value=recover.dataset.recover;
+      history.replaceState(null,'','#skill-'+fields[2].value);
+      display();scroll(fields[2],true);return;
+    }
     if(ev.target.closest('[data-pop]')) {$('xback').click();return;}
     const ref=ev.target.closest('button[data-jump]');
     if (!ref)return;
@@ -971,7 +1088,7 @@ html{scroll-padding-top:1rem}
     previous=back;scope=old;fields.forEach((e,i)=>{e.value=state[i];});display();atTarget(id);
   });
   $('xfold').addEventListener('click',()=>{display();scroll($('source-reader'));});
-  $('xreset').addEventListener('click',()=>{clear();display();});
+  $('xreset').addEventListener('click',()=>{previous=null;clear();display();history.replaceState(null,'','#'+anchors[scope]);});
   fields.forEach(el=>el.addEventListener('input',ev=>{
     if(!ev.isComposing) display();
   }));

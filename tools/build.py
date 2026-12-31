@@ -159,7 +159,7 @@ def index():
       card('05　/　查出假成功','让程序报告成功，却不创建工单。看你的测试能不能发现。','tasks/05.html','检验你的测试')])
     volume = section('part-1','第一篇　/　从底向上读源码','沿一笔工单，找到程序真正做了什么',
         '<p>先查证据，再准许动作。回执丢了，就到接收方确认结果。沿同一项任务看九个纯 C 项目的指定调用链和局部机制，最后独立设计自己的宿主。</p>'+
-        links([a('part-1/index.html#expansion','不去重8.2版本'),a('part-1/contrast.html','21 个同题对读'),a('part-1/index.html#guides','九份源码阅读指南'),a('part-1/route.html','阶梯学习路线'),a('part-1/engineering.html','工程设计与验收'),a('part-1/abilities.html','112 项能力索引')]))
+        links([a('part-1/hax.html#first-read','首读 hax · 五处源码'),a('part-1/index.html#expansion','不去重8.2版本'),a('part-1/contrast.html','21 个同题对读'),a('part-1/index.html#guides','九份源码阅读指南'),a('part-1/route.html','阶梯学习路线'),a('part-1/engineering.html','工程设计与验收'),a('part-1/abilities.html','112 项能力索引')]))
     body=intro+volume+section('start','第一次阅读　/　行动与证据','先从同一件小事学三招',start+
         '<p class="note">第一题只用纸笔。之后可以先练回归，再接真实模型。编号是查找位置，阅读顺序会根据前置条件调整。</p>')
     body+=section('paths','学习路线　/　四种用途','你想解决什么问题？',dl([(x[0],a(f'road.html#p{i}',x[1])+'<br>'+e(x[2])) for i,x in enumerate(ROUTES,1)]))

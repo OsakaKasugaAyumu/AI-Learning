@@ -417,6 +417,33 @@ html{scroll-padding-top:1rem}
   .chapter .x-file>summary,.chapter .x-fn>summary{break-after:avoid}
   .chapter .x-file,.chapter .x-fn{break-inside:auto}
 }
+.chapter .x-split{font-size:.86rem;color:var(--green);padding-top:.08rem}
+.chapter #xrel-wrap[hidden]{display:none!important}
+.chapter #xrel-wrap:not([hidden]),.chapter .x-filters label:nth-of-type(5){grid-column:1/-1}
+.chapter #xrel-wrap select{margin-left:.86rem}
+.chapter #xsearch-help{font:.82rem/1.58 var(--ui);margin:.4rem 0}
+.chapter #first-project h2,.chapter #first-read h2{margin-top:.25rem}
+.chapter .x-choice,.chapter .x-path{padding-left:0;list-style:none;margin:.9rem 0}
+.chapter .x-choice li,.chapter .x-path li{border-top:1px solid var(--line);margin:0;padding:.7rem 0 .78rem;overflow-wrap:anywhere}
+.chapter .x-choice p,.chapter .x-path p{margin:.14rem 0 .28rem;line-height:1.75}
+.chapter .x-choice .hint{margin:.1rem 0}
+.chapter .x-choice code,.chapter .x-path code,.chapter .x-place{overflow-wrap:anywhere}
+.chapter .x-path{counter-reset:reading}
+.chapter .x-path li{counter-increment:reading;position:relative;padding-left:2.55rem}
+.chapter .x-path li::before{position:absolute;left:.09rem;top:.76rem;content:counter(reading,decimal-leading-zero);font:600 1.05rem/1.75 var(--serif);color:var(--terra)}
+.chapter .x-path h3{margin:0 0 .16rem;color:var(--ink);line-height:1.58}
+.chapter .x-path li>a{font:.95rem/1.55 var(--code);overflow-wrap:anywhere}
+.chapter .x-place{font:.83rem/1.65 var(--ui);color:var(--muted);margin:.06rem 0 .3rem}
+.chapter .x-boundary b{color:var(--terra)}
+.chapter .x-piece .x-links a{min-width:0;overflow-wrap:anywhere}
+@media(min-width:67rem){.chapter #xrel-wrap:not([hidden]){grid-column:1/-1}}
+@media(max-width:36rem){
+ .chapter .x-path li{padding-left:0}
+ .chapter .x-path li::before{position:static;float:left;margin:.04rem .75rem 0 0;line-height:1.55}
+ .chapter .x-path li>a{display:block;clear:both}
+ .chapter .x-path li>a code{font-size:.91rem}
+}
+@media print{.chapter .x-path li{break-inside:avoid}}
 .chapter .x-question{font-size:1.12rem;line-height:1.7;color:var(--green);font-weight:650;letter-spacing:.01em;margin:.48rem 0}
 .chapter .x-file .x-links{overflow-wrap:anywhere}
 .chapter .x-body>button[data-pop],.chapter .x-piece>button[data-pop]{padding:.2rem .5rem;background:var(--tint);font-weight:bold}
@@ -611,7 +638,7 @@ html{scroll-padding-top:1rem}
   const files = D.files, fn = D.fn, all = D.caps, ctx = D.labels;
   const names = ['全部业务逻辑代码', '8.2 选定代码', '不去重8.2版本'];
   const anchors = ['original', 'selected82', 'expanded'];
-  const fields = ['xquery', 'xstar', 'xcap', 'xgroup'].map($);
+  const fields = ['xquery', 'xstar', 'xcap', 'xgroup', 'xrelation'].map($);
   const views = Array.from($('xbar').querySelectorAll('[data-view]'));
   const catalogue = $('xlist'), guide = $('xguide'), counter = $('xcounts');
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -631,6 +658,38 @@ html{scroll-padding-top:1rem}
     const x = r.split('-').map(Number);
     return sum + 1 + (x[1] || x[0]) - x[0];
   },0);
+  // Only the archived, non-wiring intervals contribute to the 8.2 view.
+  // Intersect physical lines; a function may span unrelated old anchors.
+  function intervals(address) {
+    if (!address) return [];
+    return address.split(',').map(token => {
+      const [lo,hi] = token.split('-').map(Number);
+      return [lo,hi || lo];
+    });
+  }
+  function intersect(address, mask) {
+    if (!address || !mask.length) return '';
+    const ranges = [];
+    for (const [a,b] of intervals(address)) {
+      for (const [x,y] of mask) {
+        if (x>b) break;
+        if (a>y) continue;
+        const left=Math.max(a,x), right=Math.min(b,y);
+        const last=ranges[ranges.length-1];
+        if (last && left<=last[1]+1) last[1]=Math.max(last[1],right);
+        else ranges.push([left,right]);
+      }
+    }
+    return ranges.map(([a,b])=>a===b?String(a):a+'-'+b).join(',');
+  }
+  function selectedMask(f,cap,relation) {
+    const local=list(f.ranges).filter(r=>r[3]!=='接线');
+    const related=col=>local.filter(r=>r[col].includes(cap));
+    const toMask=rows=>rows.flatMap(r=>intervals(r[8])).sort((l,r)=>l[0]-r[0]);
+    const direct=related(6),near=related(7);
+    const included=relation==='target'?direct:relation==='near'?near:direct.concat(near);
+    return {all:toMask(included),target:toMask(direct),near:toMask(near),included};
+  }
   const lineName = (a,b) => 'L' + a + (b && a !== b ? '–' + b : '');
   const path = (f,a,b) => 'https://github.com/'+D.repo+'/blob/'+D.sha+'/'
     + f.p.split('/').map(encodeURIComponent).join('/') + (a ? '#L'+a+(b && b!==a ? '-L'+b : '') : '');
@@ -664,6 +723,7 @@ html{scroll-padding-top:1rem}
       const t=fn[k], g=D.groups[t.g];
       const base=[t.n,t.id,t.g,g.title,t.ask||'',...list(t.types), ...list(t.args), ...list(t.write)].join(' ');
       for (const p of t.parts) {
+        p.z = uniq(p.z);
         p.old = size(p.r); p.picked=size(p.e); p.alt=size(p.v);
         p.topicKeys = uniq([...p.c, ...list(t.notes).map(u=>u[0]), ...p.z.flatMap(z => {
           const h=historic[id][z]; return h ? h[6].concat(h[7]) : [];
@@ -711,7 +771,7 @@ html{scroll-padding-top:1rem}
     }).join('');
   }
   function fnDetails(t,parts) {
-    const g=D.groups[t.g],f=files[t.f], ckeys=uniq(parts.flatMap(p=>p.topicKeys));
+    const g=D.groups[t.g],f=files[t.f], ckeys=uniq(parts.flatMap(p=>p.only ? [p.only] : p.topicKeys));
     const draw=(nodes,reverse) => {
       const groups=new Map();
       for (const [k,l,tag] of nodes) {
@@ -739,10 +799,15 @@ html{scroll-padding-top:1rem}
       +row('写字段',terms(t.write))+row('返回符号',terms(t.returns));
     let out='<div class="x-links">'+esc(f.id+' · '+f.p)+'　'+source(f,t.a,t.b)+'　'+anchor('source-reader','筛选与返回')+'</div>';
     if(previous) out+='<button type="button" class="x-ref" data-pop>← 返回刚才的位置</button>';
+    if(t.first) out+='<p class="x-links">'+anchor('first-read','← 返回 hax 五处首读')+'</p>';
     out+='<p class="stamp">'+esc(t.g)+'　'+esc(g.title)+'</p>';
     if(t.ask)out+='<p class="x-question">'+esc(t.ask)+'</p>';
-    out+='<p>'+esc(g.job)+'</p>';
-    out+=tip('本组设计问题　'+esc(g.why)+'。'+esc(t.role)+'。函数内符号为静态线索，可能位于选段外。');
+    if(t.scopeNote) {
+      out+='<p>'+esc(t.scopeNote)+'</p>';
+      if(list(t.related).length) out+='<div class="x-links">联读　'+t.related.map(k=>anchor('fn-'+k,fn[k].n)).join('　')+'</div>';
+    }
+    out+=more('这组函数共同解决什么问题', '<p>'+esc(g.job)+'</p>'+tip('对读　'+esc(g.why)+'。'+esc(t.role)+'。各函数只承担其中一部分。'));
+    out+=tip('下列静态线索按完整函数列出，可能超出本次筛选。');
     if (t.ring) out+=tip('函数合读组 '+t.ring+'　先读相互调用的接口，再回查状态和退出条件。');
     if (symbols) out+=more('核对入参、字段、状态和返回值','<dl>'+symbols+'</dl>');
     for (const [c,q,n] of list(t.notes)) out+='<p class="note">'+esc(c+'　'+q+' '+n)+'</p>';
@@ -750,10 +815,17 @@ html{scroll-padding-top:1rem}
       const net=portion(p);
       const marks1=marks(f,p);
       const tag=ctx[p.topic];
-      const positions=scope===0?p.r:scope===1?p.e:p.s;
+      const positions=scope===0?p.r:scope===1?(p.matchRuns || p.e):p.s;
+      const seg=intervals(positions);
+      const shown=scope===1 && seg.length ? source(f,seg[0][0],seg[seg.length-1][1]) : source(f,p.a,p.b);
+      const reading=p.only ? '原定位相交　'+esc(p.only)+' · '+esc(p.relation) :
+        '职责主题　'+p.c.map(k=>esc(k+' '+D.titles[k])).join('、');
+      const weight=ctx[p.why].startsWith('该处直接决定')?'核对本段与关键决策的关系，区分委托入口、校验与实际执行':ctx[p.why];
       const lines=(scope!==2 ? '本范围实际计入 '+positions+'。' : '')+'扩充净行位置 '+p.s+'。'+(p.v ? '静态条件外或待核 '+p.v+'。':'');
-      return '<div class="x-band"><div class="x-pos">'+stars(p.star)+' '+source(f,p.a,p.b)+'　'+net+' 行　'+esc(p.note)+' · '+esc(p.role)+'</div>'
-        +'<p>'+esc(tag)+'</p>'+tip(esc(ctx[p.why])+'。'+esc(ctx[p.q])+'。')
+      return '<div class="x-band"><div class="x-pos">'+stars(p.star)+' '+shown+'　'+net+' 行　'+esc(p.note)+' · '+esc(p.role)+'</div>'
+        +tip(reading)
+        +'<p>'+esc(t.scopeNote && t.parts.length===1 ? ctx[p.q] : tag)+'</p>'
+        +tip(esc(weight)+'。'+(t.scopeNote && t.parts.length===1 ? '' : esc(ctx[p.q])+'。'))
         +tip('扩充 '+p.h+' · 原业务 '+p.old+' · 原选段 '+p.picked+' · 主读及衔接 '+(p.w+p.m)+' · 静态条件可见 '+(p.h-p.alt)+' 行。')
         +(p.z.length?tip('相交原定位　'+p.z.map(z=>anchor(z,z)).join(' · ')):'')
         +more('计量位置与分支线索',tip('区段跨度和净行有别。仅按下列有效物理地址计入。条件、唤醒与释放依据静态特征定位，需回到源码核理由。')+'<p class="x-address">'+esc(lines)+'</p>'+(marks1?'<dl>'+marks1+'</dl>':''))
@@ -770,7 +842,7 @@ html{scroll-padding-top:1rem}
   // Anchor the fragment at the actual heading while its record is visible.
   const locations = $('source-reader').querySelector('.x-targets');
   const locators = [...locations.querySelectorAll('span[id^="fn-"]')];
-  const portion = p=>[p.old,p.picked,p.h][scope];
+  const portion = p=>[p.old,p.matchRuns ? size(p.matchRuns) : p.picked,p.h][scope];
   const rescope = n => [D.count.旧目录,D.count.原选定,D.count.新版][n];
   function classify(f) {
     if(scope===1) return list(f.ranges).filter(a=>a[3]!=='接线').map(a=>a[0]+' '+a[3]).join(' · ');
@@ -781,15 +853,35 @@ html{scroll-padding-top:1rem}
     return f.caption || '原范围';
   }
   function match(f,words,star,cap,group) {
-    const query=words.filter(w=>!filters[f.id].includes(w));
+    const exact=words.filter(w=>w.startsWith('=')).map(w=>w.slice(1));
+    const query=words.filter(w=>!w.startsWith('=') && !filters[f.id].includes(w));
+    const mask=scope===1 && cap ? selectedMask(f,cap,fields[4].value) : null;
+    if(mask && !mask.all.length)return null;
     const parts=[], unmatched=[];
     const pass=s=>query.every(w=>s.includes(w));
     let total=0, different=0, historicTest=0,max=0,segments=0;
+    let direct=0, near=0;
+    function tally(pos) {
+      direct+=size(intersect(pos,mask.target));
+      near+=size(intersect(pos,mask.near));
+    }
     for (const k of list(f.k)) {
       const t=fn[k];
-      if (group && t.g!==group)continue;
-      const found=t.parts.filter(p=>portion(p)>0 && pass(p.terms) && (!star ||
-          (star.endsWith('+') ? p.star>=Number(star[0]):p.star===Number(star))) && (!cap||p.topicKeys.includes(cap)));
+      if ((group && t.g!==group) || !exact.every(word=>word===lower(t.n)||word===lower(k)))continue;
+      const found=[];
+      for (const p of t.parts) {
+        if (!portion(p) || !pass(p.terms))continue;
+        if (star && !(star.endsWith('+') ? p.star>=Number(star[0]):p.star===Number(star)))continue;
+        if (mask) {
+          const pos=intersect(p.e,mask.all);
+          if (!pos)continue;
+          tally(pos);
+          const directHit=intersect(pos,mask.target),nearHit=intersect(pos,mask.near);
+          const relation=directHit && nearHit?'目标与相邻对照':directHit?'目标机制':'相邻对照';
+          const z=uniq(mask.included.filter(r=>intersect(pos,intervals(r[8]))).map(r=>r[0]));
+          found.push({...p,matchRuns:pos,only:cap,relation,z});
+        } else if(!cap||p.topicKeys.includes(cap)) found.push(p);
+      }
       if (!found.length)continue;
       const h=found.reduce((n,p)=>n+portion(p),0);
       total+=h;
@@ -801,20 +893,25 @@ html{scroll-padding-top:1rem}
     if(!group && !star && scope<2) {
       for(const e of list(scope===0?f.extra:f.test)) {
         const hints=list(f.ranges).filter(r=>r[3]==='测试对照');
+        if(!exact.every(word=>word===lower(e[0])))continue;
         if (!pass(lower([e[0],...hints.flatMap(r=>[r[0],r[4],...r[6],...r[7]])].join(' '))))continue;
-        if (cap && (scope===0 || !hints.some(z=>z[6].concat(z[7]).includes(cap))))continue;
-        total+=size(e[3]); if(scope===1)historicTest+=size(e[3]); unmatched.push(e);
+        if (cap && scope===0)continue;
+        const pos=mask?intersect(e[3],mask.all):e[3];
+        if (!pos)continue;
+        if (mask)tally(pos);
+        total+=size(pos); if(scope===1)historicTest+=size(pos);
+        const clipped=e.slice();clipped[3]=pos;unmatched.push(clipped);
       }
     }
     let legend=classify(f);
     const searchFiles = !query.length || pass(lower([legend,...list(f.ranges).map(r=>r[4])].join(' ')));
-    const interfaceOnly = !f.tot[scope] && searchFiles && !star&&!cap&&!group;
+    const interfaceOnly = !f.tot[scope] && searchFiles && !star&&!cap&&!group&&!exact.length;
     if(!total&&!interfaceOnly)return null;
     if(parts.length && (star||cap||group||query.length)){
       const headings=uniq(parts.map(p=>D.groups[fn[p.k].g].title));
       legend=headings.slice(0,2).join('、')+(headings.length>2?' 等 '+headings.length+' 组':'');
     }
-    return {f,parts,unmatched,total,max,different,historicTest,legend,segments};
+    return {f,parts,unmatched,total,max,different,historicTest,legend,segments,direct,near};
   }
   function fileSummary(r) {
     const f=r.f;
@@ -894,9 +991,14 @@ html{scroll-padding-top:1rem}
     else if(el.classList.contains('x-fn'))openFn(el);
   },true);
   function display(){
-    const [raw,star,c,group]=fields.map(el=>el.value);
-    const parts=lower(raw.trim()).split(/\s+/).filter(Boolean);
-    const stats={lines:0,func:0,seg:0,newly:0,tests:0};
+    const [raw,star,chosen,group]=fields.map(el=>el.value);
+    const query=lower(raw.trim()).split(/\s+/).filter(Boolean);
+    const c=chosen||query.map(w=>w.toUpperCase()).find(w=>Object.hasOwn(all,w))||'';
+    const parts=query.filter(w=>w.toUpperCase()!==c);
+    const precise=scope===1 && !!c;
+    $('xrel-wrap').hidden=!precise;
+    if (!precise) fields[4].value='both';
+    const stats={lines:0,func:0,seg:0,newly:0,tests:0,direct:0,near:0};
     for (const marker of locators) if(marker.parentElement!==locations) locations.append(marker);
     live.clear();let text='';
     for (const id of order) {
@@ -905,18 +1007,25 @@ html{scroll-padding-top:1rem}
       const r=match(f,parts,star,c,group);
       if(!r)continue;
       live.set(id,r);
-      stats.lines+=r.total;stats.func+=r.parts.length;stats.seg+=r.segments;
+      stats.lines+=r.total;stats.direct+=r.direct;stats.near+=r.near;stats.func+=r.parts.length;stats.seg+=r.segments;
       stats.newly+=r.different;stats.tests+=r.historicTest;
       text+='<details class="x-file" id="path-'+id+'" data-index="'+id+'">'+fileSummary(r)+'</details>';
     }
     const n=live.size;
-    catalogue.innerHTML=text||'<p class="note">没有匹配的文件。可以清除筛选，或试试另一个范围。</p>';
+    const offer=precise && Object.values(fn).some(t=>t.parts.some(p=>p.topicKeys.includes(c)));
+    const empty=offer ? '在当前条件下没有 8.2 原定位。可改看扩充版的同题实现，近似主题不代表已经验证。'
+      : '没有匹配的文件。可以清除筛选，或试试另一个范围。';
+    catalogue.innerHTML=text||'<p class="note">'+empty+(offer?
+      ' <button class="x-ref" type="button" data-recover="'+esc(c)+'">查看 '+esc(c)+' 的扩充关联，清除其余筛选</button>':'')+'</p>';
     counter.dataset.net=stats.lines;
     counter.dataset.total=n;
+    counter.dataset.direct=stats.direct;
+    counter.dataset.near=stats.near;
     counter.dataset.defs=stats.func;
     counter.dataset.pieces=stats.seg;
     const extra=scope===2?'　·　其中 '+nums(stats.newly)+' 行在原业务范围外':scope===1?'　·　含测试 '+stats.tests+' 行':'　·　指定测试在原目录单列';
-    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope===2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra;
+    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope===2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra+
+      (precise?'<div class="x-split">'+esc(c)+'　原目标 '+nums(stats.direct)+' 行　·　相邻对照 '+nums(stats.near)+' 行</div>':'');
     views.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===scope)));
     $('xback').hidden=!previous;
     const modeGuide=[
@@ -925,9 +1034,11 @@ html{scroll-padding-top:1rem}
       '按本仓第一篇职责保留各分支。没有选中函数的接口文件只读约定。星级标在区段上，文件和函数显示当前最高等级。'
     ];
     const oldTests=c ? order.flatMap(id=>list(files[id].ranges).filter(x=>x[3]==='测试对照'&&x[6].concat(x[7]).includes(c)).map(x=>x[0])):[];
-    guide.innerHTML=tip(modeGuide[scope])+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
+    const rule=precise?'只计原定位中与当前知识点对应的有效行。相邻对照仅帮助理解边界，不能当作目标实现。':
+      c?'按职责主题、原定位相交或旁证查找。下列行数表示相关实现的阅读量。查原目标请切到 8.2 选定代码。':modeGuide[scope];
+    guide.innerHTML=tip(rule)+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
   }
-  function clear() {fields.forEach(el=>{el.value='';});}
+  function clear() {fields.forEach(el=>{el.value='';});fields[4].value='both';}
   function atTarget(id) {
     const k=fn[id],num=k?k.f:id;
     const el=$('path-'+num);
@@ -959,6 +1070,12 @@ html{scroll-padding-top:1rem}
     }
   }
   catalogue.addEventListener('click',ev=>{
+    const recover=ev.target.closest('[data-recover]');
+    if(recover){
+      previous=null;clear();scope=2;fields[2].value=recover.dataset.recover;
+      history.replaceState(null,'','#skill-'+fields[2].value);
+      display();scroll(fields[2],true);return;
+    }
     if(ev.target.closest('[data-pop]')) {$('xback').click();return;}
     const ref=ev.target.closest('button[data-jump]');
     if (!ref)return;
@@ -971,7 +1088,7 @@ html{scroll-padding-top:1rem}
     previous=back;scope=old;fields.forEach((e,i)=>{e.value=state[i];});display();atTarget(id);
   });
   $('xfold').addEventListener('click',()=>{display();scroll($('source-reader'));});
-  $('xreset').addEventListener('click',()=>{clear();display();});
+  $('xreset').addEventListener('click',()=>{previous=null;clear();display();history.replaceState(null,'','#'+anchors[scope]);});
   fields.forEach(el=>el.addEventListener('input',ev=>{
     if(!ev.isComposing) display();
   }));

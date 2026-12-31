@@ -73,6 +73,33 @@
   .chapter .x-file>summary,.chapter .x-fn>summary{break-after:avoid}
   .chapter .x-file,.chapter .x-fn{break-inside:auto}
 }
+.chapter .x-split{font-size:.86rem;color:var(--green);padding-top:.08rem}
+.chapter #xrel-wrap[hidden]{display:none!important}
+.chapter #xrel-wrap:not([hidden]),.chapter .x-filters label:nth-of-type(5){grid-column:1/-1}
+.chapter #xrel-wrap select{margin-left:.86rem}
+.chapter #xsearch-help{font:.82rem/1.58 var(--ui);margin:.4rem 0}
+.chapter #first-project h2,.chapter #first-read h2{margin-top:.25rem}
+.chapter .x-choice,.chapter .x-path{padding-left:0;list-style:none;margin:.9rem 0}
+.chapter .x-choice li,.chapter .x-path li{border-top:1px solid var(--line);margin:0;padding:.7rem 0 .78rem;overflow-wrap:anywhere}
+.chapter .x-choice p,.chapter .x-path p{margin:.14rem 0 .28rem;line-height:1.75}
+.chapter .x-choice .hint{margin:.1rem 0}
+.chapter .x-choice code,.chapter .x-path code,.chapter .x-place{overflow-wrap:anywhere}
+.chapter .x-path{counter-reset:reading}
+.chapter .x-path li{counter-increment:reading;position:relative;padding-left:2.55rem}
+.chapter .x-path li::before{position:absolute;left:.09rem;top:.76rem;content:counter(reading,decimal-leading-zero);font:600 1.05rem/1.75 var(--serif);color:var(--terra)}
+.chapter .x-path h3{margin:0 0 .16rem;color:var(--ink);line-height:1.58}
+.chapter .x-path li>a{font:.95rem/1.55 var(--code);overflow-wrap:anywhere}
+.chapter .x-place{font:.83rem/1.65 var(--ui);color:var(--muted);margin:.06rem 0 .3rem}
+.chapter .x-boundary b{color:var(--terra)}
+.chapter .x-piece .x-links a{min-width:0;overflow-wrap:anywhere}
+@media(min-width:67rem){.chapter #xrel-wrap:not([hidden]){grid-column:1/-1}}
+@media(max-width:36rem){
+ .chapter .x-path li{padding-left:0}
+ .chapter .x-path li::before{position:static;float:left;margin:.04rem .75rem 0 0;line-height:1.55}
+ .chapter .x-path li>a{display:block;clear:both}
+ .chapter .x-path li>a code{font-size:.91rem}
+}
+@media print{.chapter .x-path li{break-inside:avoid}}
 .chapter .x-question{font-size:1.12rem;line-height:1.7;color:var(--green);font-weight:650;letter-spacing:.01em;margin:.48rem 0}
 .chapter .x-file .x-links{overflow-wrap:anywhere}
 .chapter .x-body>button[data-pop],.chapter .x-piece>button[data-pop]{padding:.2rem .5rem;background:var(--tint);font-weight:bold}

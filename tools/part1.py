@@ -520,7 +520,8 @@ def readpage(g):
         d["导语"],
         xread.hero(g["key"], grid)
         + '<div class="links">'
-        + a("#expanded", "不去重8.2版本 ↓", "primary")
+        + (a("#first-read", "先读五处 · 100 行 ↓", "primary") if g["key"] == "03" else "")
+        + a("#expanded", "不去重8.2版本 ↓", "" if g["key"] == "03" else "primary")
         + a("#source-reader", "三种范围与筛选")
         + a("#catalog", "查原目录")
         + a("#first", "原业务链")
@@ -536,6 +537,8 @@ def readpage(g):
         ("verify", "独立验收"),
         ("scope", "统计边界与版本"),
     ]
+    if g["key"] == "03":
+        slot.insert(0, ("first-read", "首读 · 五处源码"))
     side = (
         navlinks(slot)
         + '<div class="guide-nav"><div class="aside-title">8.2 选段 · 原编号</div>'
@@ -739,7 +742,7 @@ def readpage(g):
     return page(
         g["name"] + " · 从底向上源码阅读指南",
         hero,
-        (side, xread.focus(g["key"]) + xread.reader(g["key"])
+        (side, xread.first(g["key"]) + xread.focus(g["key"]) + xread.reader(g["key"])
          + xread.contrast_for(g["key"]) + xread.difference(g["key"], table)
          + '<details class="x-legacy"><summary>原 8.3 指南 · 按旧编号查业务链与全部区段</summary>'
          + numbers + first + catalog + "</details>" + verify + scope),
@@ -1787,7 +1790,8 @@ def landing():
         "第一篇　/　从底向上读纯 C 源码",
         "模型说“工单已经建好”。你能沿着源码找到实际执行的位置，再从接收端核实它只提交了一次吗？先用一条只读查询看清行动循环，随后加入资料、权限、恢复与设备。",
         '<div class="links">'
-        + a("route.html#step-01", "从第一项任务开始 →", "primary")
+        + a("hax.html#first-read", "首读 hax · 100 行 →", "primary")
+        + a("route.html#step-01", "从第一项任务开始")
         + a("#expansion", "不去重8.2版本 ↓")
         + a("#guides", "打开九份指南 ↓")
         + a("contrast.html", "21 个同题对读")
@@ -1796,7 +1800,7 @@ def landing():
     )
     order = list(guides.values())
     side = (
-        navlinks([("expansion", "8.3A · 新旧对比"), ("start", "从哪里开始"), ("guides", "九份源码指南")])
+        navlinks([("first-project", "第一站选什么"), ("expansion", "8.3A · 新旧对比"), ("start", "从哪里开始"), ("guides", "九份源码指南")])
         + "".join(a("#book-" + g["key"], g["name"]) for g in order)
         + navlinks([("compare", "读多少代码"), ("method", "版本与计量"), ("verify", "怎样确认掌握")])
     )
@@ -1831,9 +1835,9 @@ def landing():
         "先应用后算法。第一篇以独立设计和交付纯 C Agent Harness 为目标。先用受控提议或外部模型与向量接口，第二篇再实现自己的简化推理引擎并接回。",
         "note",
     )
-    out = xread.landing(table, grid) + section("start", "按你手上的问题进入", intro)
+    out = xread.entry() + xread.landing(table, grid) + section("start", "按你手上的问题进入", intro)
     t = p(
-        "每份指南从一个业务问题进入。下方数字与选段沿用原 8.3 口径。打开指南后，从 001 开始按文件依赖对照三种范围。"
+        "每份指南从一个业务问题进入。下方数字与选段沿用原 8.3 口径。查全目录可从 001 依次看文件依赖。只想先看行动决策时，可直接打开 hax 首读。"
     )
     t += p(
         "优先级反映技术与目标工作的关系。仓内读法看文件编号，跨仓学习顺序请看路线。一次只取需要的实现。",

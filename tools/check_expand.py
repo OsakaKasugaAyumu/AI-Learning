@@ -1,6 +1,7 @@
 """Recalculate the 8.3A public indexes and historical intersections, entirely offline."""
 from collections import Counter
 from pathlib import PurePosixPath
+from first_read import fn_anchors
 import re
 
 
@@ -18,7 +19,55 @@ def runs(address, require):
     return result
 
 
+def check_first_read(vol, require):
+    """Check editorial pointers against original ranges, without changing those ranges."""
+    chapter = vol.chapters["03"]
+    ordered = [s["key"] for s in vol.start]
+    require(len(ordered) == len(set(ordered)) == 5, "first reading sequence")
+    visited = set()
+    total = Counter()
+    addresses = set()
+    for step in vol.start:
+        k = step["key"]
+        t = chapter["fn"][k]
+        section, = [x for x in t["parts"] if (x["a"], x["b"]) == (step["a"], step["b"])]
+        current = {(t["f"], p) for p in runs(section["s"], require)}
+        require(current.isdisjoint(addresses) and len(current) == step["lines"], k)
+        addresses.update(current)
+        total.update(dict(complete=t["h"], picked=len(runs(section["e"], require)), wiring=section["w"]))
+        for dep, line, *unused in t.get("call", []):
+            if dep in ordered and (t["f"], line) in current:
+                require(dep in visited, (k, dep, "local prerequisite"))
+        visited.add(k)
+    require(len(addresses) == 100 and len({f for f, _ in addresses}) == 3, "five reading slices")
+    require(total == Counter(complete=215, picked=68, wiring=23), "first reading counts")
+    require({x["key"][:2] for x in vol.alternatives} == set(vol.chapters), "project comparison")
+    require(set(vol.observations) == {c["id"] for c in vol.cases}, "scope notes")
+    mappings = Counter()
+    for i, data in vol.chapters.items():
+        anchors = set(fn_anchors(vol, i))
+        require(anchors <= data["fn"].keys(), (i, "missing source anchor"))
+        for k in anchors.intersection(vol.notes):
+            f, note = data["fn"][k], vol.notes[k]
+            require(f["n"] == note["name"] and f["a"] <= note["at"] <= f["b"], (k, "anchor"))
+            require(set(f["related"]) <= anchors, (k, "related function"))
+        records = {r[0]: r for f in data["files"].values() for r in f.get("ranges", []) if r[3] != "接线"}
+        for cap, v in data["evidence"].items():
+            mappings["topics"] += 1
+            for j in (0, 1):
+                matched = {key for key, r in records.items() if cap in r[6+j]}
+                require(matched == set(v[j].split()), (i, cap, "target or comparison", j))
+                mappings[j] += len(matched)
+        for file in data["files"].values():
+            for r in file.get("ranges", []):
+                require(set(r[6]+r[7]) <= data["evidence"].keys(), (i, r[0]))
+    require(mappings == Counter({"topics": 398, 0: 209, 1: 152}), "original topic links")
+    require(["12f0143", 637, "数据契约"] in vol.chapters["12"]["fn"]["12f0150"]["call"], "index decode")
+    print("First read OK. Five source slices, nine alternatives and 361 original topic links.")
+
+
 def check_expansion(vol, require):
+    check_first_read(vol, require)
     tot = Counter()
     opened = set()
     require(len(vol.cases) == 21 and len(vol.data["plan"]) == 85, "concordance")

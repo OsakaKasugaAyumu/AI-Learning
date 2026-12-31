@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 from html import escape
+from first_read import decide, fn_anchors, first_read, prepare
 
 ROOT = Path(__file__).resolve().parents[1] / "content" / "part-1a"
 
@@ -37,6 +38,7 @@ class Expansion:
         self.chapters = {i: read(b["slug"]) for i, b in books.items()}
         self.repos = self.data["repos"]
         self.cases = self.data["cases"]
+        prepare(self, read("reading"))
         self.num = {i: v["counts"] for i, v in self.repos.items()}
         self.cases_for = {
             i: [c for c in self.cases if any(k[:2] == i for k in c["keys"])] for i in books
@@ -73,6 +75,17 @@ class Expansion:
         return grid([("不去重8.2版本 · 净行", m["本次净行"]), ("扩充范围文件", m["新版"]),
                      ("原业务净行", m["旧业务"]), ("原主读与衔接", m["旧主读及衔接"])])
 
+    def entry(self):
+        return decide(self)
+
+    def first(self, k):
+        return first_read(self) if k == "03" else ""
+
+    def comparison_notes(self, case):
+        note = self.observations[case["id"]]
+        return ('<p class="x-boundary"><b>读到哪里</b>　' + e(note["take"])
+                + '</p><p class="hint">交叉核对　' + e(note["check"]) + '</p>')
+
     def focus(self, k):
         d = self.repos[k]
         return (
@@ -91,7 +104,7 @@ class Expansion:
             out += (
                 '<details class="x-compare"><summary>' + e(c["title"]) + "</summary><p>" + e(c["read"])
                 + '</p><div class="x-focus">' + "".join(self.fnlink(k, k[:2] == i) for k in c["keys"])
-                + '</div><p class="note">独立验证　' + e(c["tryit"]) + "</p></details>"
+                + '</div>' + self.comparison_notes(c) + '<p class="note">独立验证　' + e(c["tryit"]) + "</p></details>"
             )
         return out + '<p class="links">' + a("contrast.html", "查 21 个对读问题和独立补法 →") + "</p></section>"
 
@@ -147,9 +160,7 @@ class Expansion:
         opts = "".join(f'<option value="{c}">{c}　{e(v["title"])}</option>' for c, v in chosen.items())
         opts2 = "".join('<option value="' + k + '">' + e(v["title"]) + "</option>" for k, v in d["groups"].items())
         anchors = ["expanded", "selected82", "original", *("skill-" + v for v in chosen)]
-        anchors += ["fn-" + k for k in dict.fromkeys(self.repos[i]["focus"] + [
-            key for case in self.cases_for[i] for key in case["keys"] if key[:2] == i
-        ])]
+        anchors += ["fn-" + k for k in fn_anchors(self, i)]
         buttons = "".join(
             f'<button type="button" data-view="{j}" aria-pressed="{str(j==0).lower()}">{s}</button>'
             for j, s in enumerate(("全部业务逻辑代码", "8.2 选定代码", "不去重8.2版本"))
@@ -159,20 +170,24 @@ class Expansion:
             '<p class="hint">三种范围沿用同一套新编号。点文件看依赖，再点函数看源码区段、判断理由和独立验收。旧号可回查原页内容。</p>'
             '<div class="x-targets">' + "".join('<span id="' + t + '"></span>' for t in anchors) + "</div>"
             '<div id="xbar"><div role="group" aria-label="阅读范围" class="x-views">' + buttons + '</div>'
-            '<div class="x-filters"><label class="x-search">函数搜索<input type="search" id="xquery" autocomplete="off" placeholder="函数名、文件名或技术"></label>'
+            '<div class="x-filters"><label class="x-search">函数搜索<input type="search" id="xquery" autocomplete="off" placeholder="函数名、路径或技术" aria-describedby="xsearch-help"></label>'
             '<label>星级<select id="xstar"><option value="">全部星级</option><option value="5">五星</option>'
             '<option value="4+">四星及以上</option><option value="4">四星</option><option value="3+">三星及以上</option>'
             '<option value="3">三星</option><option value="2">二星</option><option value="1">一星</option></select></label>'
             '<label>知识点<select id="xcap"><option value="">全部知识点</option>' + opts + '</select></label>'
+            '<label id="xrel-wrap" hidden>原关联<select id="xrelation">'
+            '<option value="both">原目标与相邻对照</option><option value="target">只看原目标</option>'
+            '<option value="near">只看相邻对照</option></select></label>'
             '<label>业务职责<select id="xgroup"><option value="">全部职责</option>' + opts2 + '</select></label></div>'
+            '<p class="hint" id="xsearch-help">用空格组合条件。精确查函数时，在名称前加 <code>=</code>。切换范围会保留关键词、星级和知识点。</p>'
             '<div class="x-mini"><button type="button" id="xreset">清除筛选</button>'
             '<button type="button" id="xfold">收起文件</button><button id="xback" type="button" hidden>返回刚才的位置</button>'
             + a("#scope-diff", "新旧差异") + a("#catalog", "查旧号") + '</div></div>'
             '<div id="xcounts" role="status" aria-live="polite"></div>'
             '<div id="xguide"></div>'
             '<details class="x-key"><summary>怎样看星级、净行和证据</summary>'
-            '<p>五星决定关键行为，四星守住正确性、边界或恢复，三星提供必要支撑或专项实现，二星用于适配，一星辅助查阅。等级由职责、决策点及源码特征判断，和行数、项目名气、招聘频率或实测通过率无关。</p>'
-            '<p>星级筛选到区段，同一函数可有不同等级。知识点包括职责主题、原有定位及相邻辨析。按定位借读时仅说明与该区段相交。保留原测试和纯接口，筛星后只计有星的实现。</p>'
+            '<p>五星标出理解关键行为的入口，四星守住正确性、边界或恢复，三星提供必要支撑或专项实现，二星用于适配，一星辅助查阅。等级由职责、决策点及源码特征判断，和行数、项目名气、招聘频率或实测通过率无关。</p>'
+            '<p>星级筛选到区段，同一函数可有不同等级。8.2 选定代码按知识点精确计原目标和相邻对照的物理行。其他两档按职责主题、原有定位或相邻辨析查相关实现。筛星后只计有星的实现，测试和纯接口另列。</p>'
             '<p>交付主干、岗位深化和专项的先修见每段末尾。岗位线索取自 2026 年 12 月 28 日京沪 72 个历史样本，不代表当前招聘。U 表示证据不足。未跑通、未获真实反馈或本人尚未复验的项目保留边界。</p>'
             '<p>同一文件中先读下层函数。编号是新目录中的固定位置，筛选时自然会跳号。追到循环，先约定双方输入、生命周期和出错责任，再回看实际回调。依赖中的调用位置是静态线索。</p></details>'
             '<div id="xlist"></div><p class="links">' + a("#source-reader", "返回阅读范围 ↑")
@@ -198,7 +213,8 @@ class Expansion:
             body += (
                 '<section class="x-case" id="' + x["id"] + '"><div class="eyebrow">问题　' + x["id"][-2:]
                 + "</div><h2>" + e(x["title"]) + "</h2><p>" + e(x["read"]) + '</p><div class="x-focus">'
-                + "".join(self.fnlink(k) for k in x["keys"]) + '</div><p class="note">独立验证　' + e(x["tryit"])
+                + "".join(self.fnlink(k) for k in x["keys"]) + '</div>' + self.comparison_notes(x)
+                + '<p class="note">独立验证　' + e(x["tryit"])
                 + '</p><div class="hint">相关问题　' + caplist(x["caps"]) + '</div><div class="links">'
                 + "　".join(a("engineering.html#step-" + s, "工程 " + s) for s in dict.fromkeys(self.skills[u]["step"] for u in x["caps"]))
                 + a("#use", "回到开头") + "</div></section>"
