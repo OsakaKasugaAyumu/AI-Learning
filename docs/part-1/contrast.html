@@ -1,0 +1,1002 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>同题对读与独立验收 · 纯 C 学 AI</title><style>:root {
+  color-scheme:light;
+  --paper:#faf7ee; --ink:#202c2a; --muted:#53625c; --line:#cbcdc0;
+  --green:#075d53; --terra:#863b27; --tint:#f1f2e8;
+  --serif:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;
+  --ui:system-ui,"Microsoft YaHei",sans-serif;
+  --code:Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1.05rem/1.85 var(--serif)}
+html{scroll-padding-top:1.2rem}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+a{color:var(--green);text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{color:var(--terra)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+[hidden]{display:none!important}
+header{border-top:5px solid var(--green);border-bottom:1px solid var(--line)}
+.wrap,main,footer{max-width:65rem;margin:auto;padding-inline:clamp(1rem,4vw,3.2rem)}
+.wrap,.nav,.links,.pair,.pager,.tools,.tagrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:.36rem 1.2rem}
+.wrap,.pager{justify-content:space-between}
+.wrap{padding-block:.7rem;font:600 .88rem/1.6 var(--ui)}
+.brand,.nav a{text-decoration:none;color:var(--ink)}
+.brand b{color:var(--green);letter-spacing:.055em}
+.nav{justify-content:start;gap:.15rem 1.5rem;padding-block:.12rem 0}
+.nav a{padding:.14rem 0 .52rem;border-bottom:3px solid transparent;color:var(--muted)}
+.nav a:hover,.nav a[aria-current]{color:var(--green);border-color:currentColor}
+.eyebrow,.stamp,.num{font:650 .76rem/1.65 var(--ui);letter-spacing:.075em;color:var(--terra)}
+.hero{padding:clamp(1.4rem,4vw,2.8rem) 0 1.15rem;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.9rem,4.2vw,3.05rem);letter-spacing:-.025em;line-height:1.26;margin:.35rem 0 .7rem}
+h2{font-size:clamp(1.28rem,2.8vw,1.7rem);line-height:1.45;margin:.15rem 0 .55rem}
+h3{font-size:clamp(1.18rem,2.45vw,1.53rem);line-height:1.45;margin:.26rem 0 .4rem}
+.lead{font-size:1.12rem;max-width:49rem}
+section{padding:1.35rem 0 .25rem}
+section+section{border-top:1px solid var(--line);margin-top:1.28rem}
+.pair,.entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.25rem;align-items:stretch;margin:.75rem 0}
+.choice{background:var(--tint);border-top:3px solid var(--green);padding:.85rem 1rem .95rem;font-size:.98rem}
+.links,.pager,.hint,.meta,.flag,footer,.tools,summary,.next{font:.9rem/1.75 var(--ui)}
+.links,.pager,.tools,.meta{margin-top:.63rem}
+.links a,.pager a,summary,.next a{font-weight:600}
+.hint,.meta,footer{color:var(--muted)}
+.note,.prompt{font:.92rem/1.75 var(--ui);border-left:3px solid var(--green);padding-left:.8rem;margin:.8rem 0}
+.prompt{background:var(--tint);padding:.65rem .9rem;margin:1.05rem 0}
+.prompt p+p{margin-top:.5rem}
+dl{margin:.8rem 0}
+dl>div{display:grid;grid-template-columns:minmax(11rem,1fr) minmax(0,3.15fr);gap:.2rem 1rem;border-top:1px solid var(--line);padding:.58rem 0}
+dt{color:var(--green);font:650 .94rem/1.8 var(--ui)}
+dd{font-size:.99rem}
+code,.mono{font: .9em/1.6 var(--code);overflow-wrap:anywhere}
+p,dd,h1,h2,h3,.pager,.entries,aside,.meta{overflow-wrap:anywhere}
+footer{margin-top:1.9rem;padding-block:1rem 2.35rem;border-top:1px solid var(--line)}
+summary{color:var(--green);cursor:pointer}
+details{margin-top:.8rem}
+.tools{gap:.5rem}
+button,input{font:inherit;color:var(--green);border:1px solid var(--line);background:transparent;padding:.26rem .7rem;border-radius:.23rem;cursor:pointer}
+input{min-width:0;width:min(100%,28rem);border-color:#899991;cursor:text;background:#fffdf7;color:var(--ink)}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.entries{gap:0 1.65rem;list-style:none;padding:0}
+.entries li{border-top:1px solid var(--line);padding:.65rem 0 .85rem}
+.tagrow{gap:.2rem .7rem;align-items:center}
+.flag{font-size:.77rem;color:var(--terra);font-weight:600}
+.entries li a{font:600 .99rem/1.55 var(--code)}
+.entries p{font-size:.98rem}
+.road{display:flex;gap:.25rem 1rem;flex-wrap:wrap;padding-top:.65rem;font:.89rem/1.7 var(--ui)}
+.lesson{max-width:75rem}
+.layout{display:grid;grid-template-columns:minmax(11.5rem,15rem) minmax(0,1fr);gap:clamp(1.8rem,4vw,3.5rem);padding-top:1.45rem;align-items:start}
+aside{position:sticky;top:1rem;border-top:2px solid var(--green);padding:.7rem 0;max-height:calc(100vh - 2rem);overflow:auto;font:.87rem/1.65 var(--ui)}
+aside h2{color:var(--green);font:650 .9rem/1.65 var(--ui)}
+aside a{display:block;text-decoration:none;padding:.23rem .16rem}
+aside a[aria-current]{font-weight:650;background:#e4ebdc;border-left:3px solid var(--green);padding-left:.48rem}
+aside a:hover{text-decoration:underline}
+aside details{border-top:1px solid var(--line);padding-top:.5rem}
+article{min-width:0}
+article h1{font-size:clamp(1.45rem,3.3vw,2.18rem)}
+article h2{font-size:1.26rem;margin-top:1.12rem}
+article .lead{font-size:1.03rem}
+.pager{border-block:1px solid var(--line);padding:.7rem 0}
+.pins{list-style:none;padding:0;margin:.5rem 0 1rem}
+.pins li{border-top:1px solid var(--line);padding:.3rem 0;font:.86rem/1.65 var(--code)}
+.pins a{display:grid;grid-template-columns:4.25rem minmax(0,1fr);text-decoration:none;gap:.2rem}
+.pins span{color:var(--terra)}
+.pins code{font-size:1em}
+.dep{font:.88rem/1.9 var(--ui);margin-top:.35rem}
+.dep a{white-space:normal;margin-right:.65rem;overflow-wrap:anywhere}
+.source{overflow-x:auto;background:#fffdf6;border-block:1px solid var(--line);margin:.8rem 0;font:.89rem/1.63 var(--code);tab-size:4}
+.row{display:flex;min-width:100%;width:max-content;white-space:pre;scroll-margin-top:4rem}
+.row:target{background:#f9e6b6;box-shadow:inset 3px 0 var(--terra)}
+.row:hover:not(:target){background:#eff2e9}
+.ln{display:inline-block;width:4.1rem;text-align:right;color:#65736b;border-right:1px solid #deded2;padding-right:.76rem;margin-right:.82rem;user-select:none;text-decoration:none;position:sticky;left:0;background:#f4f3e9}
+.row:target .ln{background:#f3dda5;color:var(--terra)}
+.srcbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;padding:.5rem 0;background:var(--paper);font:600 .83rem/1.6 var(--ui);gap:.3rem .65rem;border-bottom:1px solid var(--line)}
+.srcbar a{overflow-wrap:anywhere}
+.srcbar button{padding:.05rem .4rem}
+.source.soft .row{width:100%;white-space:pre-wrap}
+.source.soft .line{min-width:0;overflow-wrap:anywhere;padding-right:.45rem}
+.ln{flex:none}
+.c,.cm,.c1,.cs,.ch{color:#5a7064;font-style:italic}
+.k,.kd,.kr,.kn,.kt,.kc,.o+.k{color:#075d53;font-weight:600}
+.s,.s1,.s2,.sc,.se,.cpf{color:#943c24}
+.cp,.m,.mi,.mh,.mf{color:#734981}
+.nf{color:#145586;font-weight:600}
+@media(max-width:52rem){
+.layout{display:block}aside{position:static;max-height:none;margin:0 0 1.35rem;border-bottom:1px solid var(--line)}
+aside .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .5rem}
+.source{font-size:.82rem}.ln{width:3rem;padding-right:.5rem;margin-right:.5rem}
+}
+@media(max-width:44rem){
+.pair,.entries,dl>div{grid-template-columns:minmax(0,1fr)}.nav{column-gap:.9rem}.stamp{display:none}
+.wrap{font-size:.83rem}.lead{font-size:1.02rem}.pager{gap:.45rem}.hero{padding-top:1.3rem}
+}
+@media print{aside,.tools,.srcbar,.pager,.nav{display:none}.layout{display:block}.row{white-space:pre-wrap;width:100%}.source{font-size:9pt}.line{overflow-wrap:anywhere}.choice{break-inside:avoid}}
+
+@media(max-width:44rem){
+ .source.soft .line>.w:first-child{font-size:.22em}
+ .source.soft .line{line-height:1.65}
+ .source.soft .row{padding:.08rem 0}
+}
+
+.primary{color:#fff;background:var(--green);padding:.42rem .9rem;text-decoration:none;border-radius:.15rem}
+.primary:hover{color:#fff;background:var(--terra)}
+.step dd,.focus{font:.94rem/2 var(--code)}
+.step dd a{display:inline-block;max-width:100%}
+.step dl>div{grid-template-columns:5.5rem minmax(0,1fr)}
+.step:target h2{color:var(--green)}
+.focus{font:.9rem/1.9 var(--ui);padding:.6rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.focus div a:not(:first-child){font-family:var(--code);white-space:nowrap}
+.walk{border-top:1px solid var(--line);padding:.65rem 0 0}
+.walk summary{font-weight:600;font-size:1rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.9rem/1.7 var(--code);color:#153a35;background:var(--tint);padding:.85rem}
+#run h3{margin-top:1rem;font-size:1.12rem}
+#run h3 a{font:600 .86rem/1.7 var(--ui)}
+@media(max-width:44rem){.step dl>div{grid-template-columns:minmax(0,1fr)}.step dd{font-size:.87rem}}
+
+@media(min-width:55rem){.pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:44.01rem) and (max-width:54.99rem){.pair>.choice:last-child{grid-column:1/-1}}
+.path{display:block;line-height:2.1}
+.path a{display:inline-block}
+.choice h3{font-size:1.21rem}
+.choice summary{font-size:.88rem}
+.choice details{border-top:1px solid var(--line);padding-top:.55rem}
+.choice details p{margin-top:.4rem}
+.num{font:600 .84rem var(--code);margin-right:.45rem}
+.step .hint{margin:.2rem 0;color:var(--ink)}
+
+
+/* Only extensions for this volume. The original Harness reader is loaded first. */
+html{scroll-padding-top:1rem}
+.chapter{max-width:74rem}
+.chapter .lead{max-width:51rem}
+.chapter section{scroll-margin-top:.25rem}
+.chapter h1 b{color:var(--green)}
+.chapter .lead+.links{margin-top:1.05rem}
+.chapter .layout{grid-template-columns:minmax(10rem,13.2rem) minmax(0,1fr);gap:clamp(1.3rem,3.7vw,3rem)}
+.chapter .aside-title{font:650 .8rem/1.7 var(--ui);letter-spacing:.06em;color:var(--terra)}
+.chapter aside a{padding:.22rem .1rem}
+.chapter aside .aside-title:not(:first-child){margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}
+.chapter .diagram{padding:.85rem 1rem;border-block:1px solid var(--line);background:var(--tint);color:var(--green);font:600 .94rem/1.9 var(--ui);overflow-wrap:anywhere}
+.chapter article p+p{margin-top:.65rem}
+.chapter .figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:1.1rem 0 .55rem}
+.chapter .figures>div{border-top:1px solid var(--line);padding:.55rem .15rem 0;font:.85rem/1.55 var(--ui);color:var(--muted)}
+.chapter .figures b{display:block;font:normal 1.75rem/1.25 var(--serif);font-variant-numeric:tabular-nums;color:var(--green)}
+.chapter .figures>div:last-child b{color:var(--terra)}
+.chapter dl>div{grid-template-columns:minmax(8rem,1fr) minmax(0,3.6fr)}
+.chapter dd,.chapter dt{min-width:0;overflow-wrap:anywhere}
+.chapter .strip{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:.7rem 0}
+.chapter .strip a{color:var(--green);font:600 .88rem/1.75 var(--ui);text-decoration:underline;text-underline-offset:.2rem}
+.chapter .filterbar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--green);padding:.28rem 0 .42rem;z-index:3}
+.chapter .filterbar .tools{margin:.25rem 0;gap:.45rem}
+.chapter .filterbar button{font-weight:600;min-height:2.4rem}
+.chapter .filterbar input{flex:1 1 11.75rem;width:10rem;max-width:100%;height:2.4rem;min-width:0}
+.chapter .count{font:.83rem/1.45 var(--ui);color:var(--muted);margin-top:.28rem}
+.chapter .file{margin:0;border-bottom:1px solid var(--line);scroll-margin-top:9rem}
+.chapter .file:target,.chapter .file[open]{background:#fffcf3}
+.chapter .file>summary{display:grid;grid-template-columns:2.3rem minmax(0,1fr) auto 1rem;padding:.73rem .1rem;gap:.5rem;align-items:baseline;color:var(--ink)}
+.chapter .file>summary:hover{background:var(--tint)}
+.chapter .file>summary::-webkit-details-marker{display:none}
+.chapter .file>summary:after{content:'＋';color:var(--green);text-align:end;grid-column:4;grid-row:1}
+.chapter .file[open]>summary:after{content:'−'}
+.chapter .file .index{font:.91rem/1.5 var(--code);color:var(--terra)}
+.chapter .file summary code{font:600 .93rem/1.55 var(--code);color:var(--green)}
+.chapter .file .sub{display:block;color:var(--muted);font:normal .88rem/1.58 var(--ui);margin-top:.12rem}
+.chapter .reading{font:500 .8rem/1.55 var(--ui);color:var(--muted);text-align:right;white-space:nowrap}
+.chapter .file[data-chosen="1"] .reading{font-weight:650;color:var(--terra)}
+.chapter .file-body{padding:.2rem clamp(.25rem,2vw,1rem) 1.25rem}
+.chapter .file-body h3{font:600 1.08rem/1.65 var(--serif);color:var(--green)}
+.chapter .file-body dl>div{grid-template-columns:6.25rem minmax(0,1fr)}
+.chapter .file-body dd,.chapter .file-body dt{font-size:.92rem}
+.chapter .file-body details{margin:.6rem 0;border-top:1px dashed var(--line);padding-top:.45rem}
+.chapter .file-body .piece{margin:.65rem 0 1rem;padding:.22rem 0 .22rem .85rem;border-left:3px solid var(--green);scroll-margin-top:9rem}
+.chapter .file-body .piece[data-role="接线"],.chapter .file-body .piece[data-role="按需对照"]{border-color:var(--terra)}
+.chapter .piece:target{background:var(--tint)}
+.chapter .piece p{font-size:.97rem;margin:.23rem 0}
+.chapter .piece .meta,.chapter .piece .hint{font: .86rem/1.68 var(--ui)}
+.chapter .piece .meta a{font-weight:600}
+.chapter .dep{font:.87rem/1.7 var(--ui);border-top:1px dotted var(--line);margin:.25rem 0;padding:.26rem 0}
+.chapter .dep code{font:.84rem/1.6 var(--code)}
+.chapter .func{padding-left:1.85rem;color:var(--muted);font:.81rem/1.9 var(--ui);margin:.45rem 0}
+.chapter .func li{padding:.2rem 0;overflow-wrap:anywhere;border-bottom:1px dotted var(--line)}
+.chapter .func li::marker{color:var(--terra)}
+.chapter .func code{font-size:.85rem}
+.chapter .func .hot{background:var(--tint);color:var(--ink)}
+.chapter .stamp{color:var(--terra);font:.82rem/1.68 var(--ui)}
+.chapter a,.chapter span,.chapter li,.chapter summary{overflow-wrap:anywhere}
+.chapter .compact{font:.89rem/1.75 var(--ui)}
+.chapter .helpline{padding:.58rem 0}
+.chapter .back{margin:.62rem 0 .3rem;font:.86rem/1.8 var(--ui)}
+.chapter .index-list{list-style:none;padding:0}
+.chapter .index-list>li{margin:0;padding:.82rem 0;border-top:1px solid var(--line)}
+.chapter .index-list h3{margin-top:.15rem}
+.chapter .index-list p{margin:.25rem 0}
+.chapter .reading-nav{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:.8rem}
+.chapter .mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+.chapter .mini-grid>div{padding:.85rem;border-block-start:2px solid var(--green);background:var(--tint)}
+.chapter .mini-grid h3{margin:0 0 .4rem;font-size:1.1rem}
+.chapter .mini-grid p{font-size:.98rem}
+.chapter .targets{padding:.7rem 0;border-block-start:1px solid var(--line)}
+.chapter .targets>summary{font:600 1rem/1.65 var(--serif)}
+.chapter .targets:target{background:var(--tint)}
+.chapter .letter{font:600 .82rem/1.65 var(--code);color:var(--terra);margin-right:.45rem}
+.chapter .scroll{overflow-x:auto}
+.chapter table{border-collapse:collapse;width:100%;font:.87rem/1.72 var(--ui);font-variant-numeric:tabular-nums}
+.chapter th,.chapter td{text-align:left;padding:.43rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.chapter th{color:var(--green)}
+.chapter .tick{display:inline-block;color:var(--terra)}
+@media(max-width:56rem){
+ .chapter .layout{grid-template-columns:minmax(0,1fr);padding-top:.8rem;gap:.6rem}
+ .chapter aside{position:static;max-height:none;border:0;padding:0}
+ .chapter aside a{display:inline-block;margin-right:.76rem}
+ .chapter aside .guide-nav{display:none}
+ .chapter .layout article{min-width:0}
+ .chapter .layout article section:first-child{padding-top:.6rem}
+}
+@media(max-width:43rem){
+ .chapter .figures{grid-template-columns:1fr 1fr}
+ .chapter .figures b{font-size:1.55rem}
+ .chapter .filterbar .tools{flex-wrap:wrap}
+ .chapter .filterbar input{flex-basis:100%;font-size:1rem}
+ .chapter .filterbar button{font-size:.82rem;padding:.28rem .55rem}
+ .chapter .file,.chapter .file-body .piece{scroll-margin-top:11.5rem}
+ .chapter .file>summary{grid-template-columns:1.95rem minmax(0,1fr) .9rem;gap:.22rem .35rem;padding-block:.68rem}
+ .chapter .file>summary:after{grid-column:3}
+ .chapter .reading{grid-row:2;grid-column:2;text-align:left}
+ .chapter .file .sub{font-size:.84rem}
+ .chapter .file summary code{font-size:.85rem}
+ .chapter dl>div,.chapter .file-body dl>div,.chapter .mini-grid{grid-template-columns:minmax(0,1fr)}
+ .chapter .file-body .piece{padding-left:.65rem}
+ .chapter .file-body h3{font-size:1.03rem}
+ .chapter .hero h1{font-size:1.85rem}
+ .chapter .lead{font-size:1.02rem}
+}
+@media print{
+ .chapter .filterbar,.chapter .helpline,.chapter .back,.chapter aside,.chapter .reading-nav,.chapter button{display:none!important}
+ .chapter .layout,.chapter .file-body{display:block}
+ .chapter .file,.chapter .targets{break-inside:auto}
+ .chapter .file>summary{break-after:avoid}
+ .chapter .piece,.chapter dl>div{break-inside:avoid}
+ .chapter .file-body{padding-bottom:.5rem}
+ .chapter .file>summary:after{content:''}
+ .chapter .file[hidden]{display:none!important}
+ .chapter .file[open] .file-body details:not([open])>:not(summary){display:none!important}
+}
+.chapter .targets>summary{display:flex;align-items:baseline;gap:.3rem;list-style:none}
+.chapter .targets>summary::-webkit-details-marker{display:none}
+.chapter .targets>summary:after{content:'＋';margin-left:auto}
+.chapter .targets[open]>summary:after{content:'−'}
+.chapter .targets[open]>summary{margin-bottom:.65rem}
+.chapter .targets .flag{margin-left:auto;font-weight:500}
+.chapter .targets .letter,.chapter .targets .flag{flex-shrink:0}
+.chapter .targets>p,.chapter .targets>dl{margin-inline:.3rem}
+.chapter .targets>details{margin:.5rem .3rem}
+.chapter article>section>h2:first-child{margin-top:.1rem}
+.chapter .choices{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .65rem}
+.chapter .choices label{font:.88rem/1.7 var(--ui);padding:.33rem .15rem;cursor:pointer}
+.chapter .choices input{width:1rem;height:1rem;vertical-align:middle;accent-color:var(--green);cursor:pointer}
+.chapter .cost-pick{background:var(--tint);border-left:3px solid var(--green);padding:.5rem 1rem;margin:.8rem 0}
+.chapter .cost-pick details{margin:0}
+.chapter .cost-pick output{display:block;color:var(--terra);font:600 .94rem/1.7 var(--ui);margin:.6rem 0}
+.chapter [id^="step-"],.chapter [id^="repo-"]{scroll-margin-top:.5rem}
+@media(max-width:43rem){
+ .chapter .choices{grid-template-columns:1fr}
+ .chapter .ability>summary{display:block}
+ .chapter .ability>summary:after{float:right}
+ .chapter .ability>summary .flag{display:block;margin-left:2rem}
+ .chapter .task>summary{font-size:.96rem}
+ .chapter .targets>p,.chapter .targets>dl{margin-inline:0}
+ .chapter #words{width:100%;font-size:1rem}
+}
+@media print{
+ .chapter .choices,.chapter #filters,.chapter #words{display:none}
+ .chapter .targets>summary:after{content:''}
+}
+
+.chapter .process>div{display:grid;grid-template-columns:7em 1fr;gap:.3rem;padding:.65rem 0;border-top:1px solid var(--line)}
+.chapter .process{margin:1rem 0;font:.95rem/1.86 var(--ui)}
+.chapter .process b{color:var(--terra)}
+.chapter .decision-text{margin:.7rem 0}
+.chapter #decision h3{margin-top:.25rem}
+.chapter .targets summary{overflow-wrap:anywhere}
+.chapter .targets[open]{padding-bottom:1rem}
+@media(max-width:43rem){.chapter .process>div{grid-template-columns:1fr}}
+@media print{.chapter .decision-text[hidden]{display:block!important}}
+
+.chapter .links .primary{background:var(--green);color:white;text-decoration:none;border-radius:.24rem;padding:.36rem .8rem}
+.chapter .links .primary:hover{background:var(--terra)}
+.chapter .line-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.chapter .line-head>a{font:600 1.15rem/1.5 var(--code);overflow-wrap:anywhere}
+.chapter .books .question{font-size:1.12rem;font-weight:600;line-height:1.55}
+.chapter .books .compact{color:var(--muted)}
+.chapter .books .strip{margin-bottom:.2rem}
+.chapter #compare table{min-width:40rem}
+.chapter #compare td{white-space:nowrap;text-align:right}
+.chapter #compare td:first-child{text-align:left}
+.chapter #compare th{text-align:right}
+.chapter #compare th:first-child{text-align:left}
+.chapter #compare tr:last-child td{color:var(--terra);font-weight:600}
+.chapter #compare .scroll{margin:.9rem 0}
+.chapter #guides>h3{color:var(--green);font-size:1.1rem;margin-top:1.4rem}
+@media(max-width:43rem){
+ .chapter .books .strip{gap:.5rem .95rem}
+ .chapter .line-head{gap:.25rem}
+ .chapter .mini-grid{gap:.64rem}
+}
+
+.part-skip{position:absolute;inset-inline-start:-100vw}
+.part-skip:focus{position:fixed;inset-inline-start:.5rem;top:.3rem;padding:.4rem .7rem;background:var(--paper);z-index:9}
+.chapter h1{text-wrap:balance}
+.chapter .line-head,.chapter .books .meta,.chapter .count{text-wrap:pretty}
+.chapter .has-menu>.aside-title{display:none}
+.chapter .has-menu #openMenu{font:600 .9rem/1.7 var(--ui);border:0;padding:.25rem 0}
+.chapter .has-menu #partmenu{margin:.2rem 0 .35rem}
+.chapter .has-menu .guide-nav{display:block}
+.chapter .has-menu #partmenu .aside-title{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.3rem}
+.chapter .layout>.has-menu{padding:.1rem 0}
+@media(max-width:43rem){
+ .chapter .ability>summary{display:grid;grid-template-columns:3rem minmax(0,1fr) 1rem;gap:.3rem;align-items:baseline}
+ .chapter .ability>summary:after{float:none;grid-row:1;grid-column:3}
+ .chapter .ability>summary .flag{grid-row:2;grid-column:2;margin:0;text-indent:-1em}
+ .chapter .ability>summary .letter{margin:0}
+ .chapter .task .meta a,.chapter .piece .hint>a{display:inline-block;max-width:100%}
+ .chapter .file,.chapter .file-body .piece{scroll-margin-top:12rem}
+ .chapter .file .sub{line-height:1.68}
+ .chapter .books .meta{font-size:.83rem}
+}
+@media(max-height:35rem){.chapter .filterbar{position:static}.chapter .file,.chapter .file-body .piece{scroll-margin-top:.6rem}}
+
+/* Inline extension. Type, ink, paper and margins are inherited from reader.css. */
+.chapter .x-focus,.chapter .x-views,.chapter .x-mini,.chapter .x-stars,.chapter .x-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .9rem;margin:.65rem 0}
+.chapter .x-focus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.28rem 1.2rem}
+.chapter .x-focus a{font:.9rem/1.65 var(--code);overflow-wrap:anywhere;border-top:1px solid var(--line);padding:.42rem .16rem}
+.chapter .x-case h2{margin-top:.3rem}
+.chapter .x-views{gap:.4rem;margin-bottom:.7rem}
+.chapter .x-views button,.chapter .x-mini button{font:600 .9rem/1.5 var(--ui);background:transparent;border:1px solid var(--line);color:var(--green);padding:.5rem .83rem;cursor:pointer;border-radius:.26rem}
+.chapter .x-views [aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--paper)}
+.chapter .x-views button:hover,.chapter .x-mini button:hover{border-color:var(--green)}
+.chapter .x-mini,.chapter .x-links,.chapter .x-stars{font:.84rem/1.6 var(--ui)}
+.chapter .x-mini button{font-size:.82rem;padding:.25rem .48rem}
+.chapter .x-filters{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(8.2rem,1fr);gap:.45rem .8rem}
+.chapter .x-filters label{display:flex;align-items:center;gap:.65rem;font:600 .86rem/1.55 var(--ui);color:var(--green);min-width:0}
+.chapter .x-filters input,.chapter .x-filters select{box-sizing:border-box;flex:1;min-width:0;width:1rem;max-width:100%;font:.91rem/1.52 var(--ui);border-radius:.22rem;padding:.48rem .48rem;color:var(--ink);background:#fffdf7;border:1px solid #a6b1a8;min-height:2.65rem}
+.chapter .x-filters select:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+.chapter .x-filters label:nth-of-type(4){grid-column:1/-1}
+.chapter .x-filters label:nth-of-type(3){grid-column:1/-1}
+.chapter .x-filters label:nth-of-type(3) select{margin-left:.86rem}
+.chapter #xbar{padding:.13rem 0 .3rem}
+.chapter #xcounts{font:.9rem/1.7 var(--ui);font-variant-numeric:tabular-nums;background:var(--tint);border-top:2px solid var(--green);padding:.5rem .75rem;margin:.16rem 0 .45rem}
+.chapter #xcounts b{color:var(--green);font-size:1rem}
+.chapter .x-id,.chapter .x-sub,.chapter .x-meters,.chapter .x-pos,.chapter .x-banner,.chapter .x-ref{font:.83rem/1.57 var(--ui)}
+.chapter .x-banner{color:var(--green);font-weight:650;padding:.7rem .05rem;border-bottom:1px solid var(--green);margin-top:.7rem}
+.chapter .x-rank{font:normal .87rem/1.4 var(--serif);letter-spacing:.025em;color:var(--terra)}
+.chapter .x-id{font-family:var(--code);color:var(--terra)}
+.chapter .x-sub{display:block;color:var(--muted);margin-top:.15rem}
+.chapter .x-meters{text-align:right;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chapter .x-meters .x-sub{font-size:.78rem}
+.chapter .x-meters .x-rank{display:inline-block;min-width:4.6rem;text-align:left}
+.chapter .x-file,.chapter .x-fn,.chapter .x-key,.chapter .x-compare,.chapter .x-legacy{border-bottom:1px solid var(--line);margin:0;scroll-margin-top:1rem}
+.chapter .x-file>summary,.chapter .x-fn>summary{display:grid;grid-template-columns:2rem minmax(0,1fr) auto 1rem;align-items:baseline;gap:.16rem .55rem;padding:.7rem .12rem;color:var(--ink);list-style:none}
+.chapter .x-file>summary:hover,.chapter .x-fn>summary:hover{background:var(--tint)}
+.chapter .x-file>summary::-webkit-details-marker,.chapter .x-fn>summary::-webkit-details-marker{display:none}
+.chapter .x-file>summary::after,.chapter .x-fn>summary::after{content:"＋";display:inline;color:var(--green);grid-column:4;grid-row:1}
+.chapter .x-file[open]>summary::after,.chapter .x-fn[open]>summary::after{content:"−"}
+.chapter .x-file[open]>summary,.chapter .x-fn[open]>summary{background:var(--tint)}
+.chapter .x-file span,.chapter .x-file code,.chapter .x-case a,.chapter .x-compare a{overflow-wrap:anywhere;min-width:0}
+.chapter .x-file summary code{font:600 .92rem/1.5 var(--code);color:var(--green)}
+.chapter .x-body,.chapter .x-piece{padding:.6rem .8rem 1rem;border-left:2px solid var(--line);overflow-wrap:anywhere;min-width:0}
+.chapter .x-piece{background:#fffcf3;border-color:var(--green)}
+.chapter .x-file dl,.chapter .x-ability dl{font-size:.96rem}
+.chapter .x-ability dl>div,.chapter .x-file dl>div{grid-template-columns:minmax(6.5rem,1fr) minmax(0,4fr)}
+.chapter .x-file li{font:.88rem/1.7 var(--ui);margin:.3rem 0}
+.chapter .x-ref{padding:0;background:none;border:0;text-align:left;cursor:pointer;color:var(--green);text-decoration:underline;text-underline-offset:.21rem;overflow-wrap:anywhere;min-height:1.55rem;max-width:100%}
+.chapter .x-ref:hover{color:var(--terra)}
+.chapter .x-more{margin:.35rem 0}
+.chapter .x-more>summary,.chapter .x-key>summary,.chapter .x-compare>summary,.chapter .x-legacy>summary{padding:.56rem 0;cursor:pointer;overflow-wrap:anywhere}
+.chapter .x-legacy>summary{font-size:1.05rem;padding:1.1rem 0}
+.chapter .x-legacy{border-top:1px solid var(--line);margin-top:1.2rem}
+.chapter .x-band{border-top:1px solid var(--line);padding:.8rem 0 .15rem;margin-top:.5rem}
+.chapter .x-pos{color:var(--green);margin-bottom:.4rem}
+.chapter .x-address{font:.82rem/1.65 var(--code)}
+.chapter .x-stars span{flex:1 0 auto;padding:.4rem 0;border-top:1px solid var(--line)}
+.chapter .x-stars b{color:var(--green)}
+@media(max-width:45rem){
+  .chapter .x-filters{grid-template-columns:1fr}
+  .chapter .x-filters label:nth-of-type(2) select{margin-left:1.72rem}
+  .chapter .x-filters input,.chapter .x-filters select{font-size:1rem}
+  .chapter .x-focus{grid-template-columns:minmax(0,1fr)}
+  .chapter .x-body,.chapter .x-piece{padding:.42rem .2rem .7rem .52rem}
+  .chapter .x-file>summary,.chapter .x-fn>summary{grid-template-columns:1.7rem minmax(0,1fr) 1rem;gap:.22rem .45rem}
+  .chapter .x-meters{grid-column:2;grid-row:2;text-align:left;font-size:.8rem;white-space:normal}
+  .chapter .x-meters .x-sub{display:inline;margin-left:.65rem}
+  .chapter .x-file>summary::after,.chapter .x-fn>summary::after{grid-column:3}
+  .chapter .x-ability dl>div,.chapter .x-file dl>div{grid-template-columns:minmax(0,1fr);gap:.1rem}
+  .chapter .x-views button{font-size:.85rem;padding:.52rem .6rem}
+  .chapter .x-mini{gap:.42rem .65rem}
+  .chapter .x-ref{min-height:1.85rem}
+}
+@media print{
+  .chapter #xbar,.chapter .x-mini,.chapter .x-targets,.chapter .x-links{display:none}
+  .chapter .x-body,.chapter .x-piece{padding:.25rem;border:0}
+  .chapter .x-file>summary,.chapter .x-fn>summary{break-after:avoid}
+  .chapter .x-file,.chapter .x-fn{break-inside:auto}
+}
+.chapter .x-question{font-size:1.12rem;line-height:1.7;color:var(--green);font-weight:650;letter-spacing:.01em;margin:.48rem 0}
+.chapter .x-file .x-links{overflow-wrap:anywhere}
+.chapter .x-body>button[data-pop],.chapter .x-piece>button[data-pop]{padding:.2rem .5rem;background:var(--tint);font-weight:bold}
+@media(min-width:67rem){.chapter .x-filters{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.chapter .x-filters label:nth-of-type(3),.chapter .x-filters label:nth-of-type(4){grid-column:auto}}</style></head><body><a class="part-skip" href="#reading">跳到正文</a><header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b>　纯 C 学 AI</a><nav class="nav" aria-label="第一篇导航"><a href="index.html">第一篇</a><a href="route.html">学习路线</a><a href="index.html#guides">九份指南</a><a href="contrast.html" aria-current="page">同题对读</a><a href="engineering.html">综合工程</a><a href="abilities.html">能力索引</a></nav></div></header><main class="chapter"><div class="hero" id="top"><div class="eyebrow">第一篇　/　同题对读与工程边界</div><h1>同一道题，九种实现里查什么</h1><p class="lead">对方已经创建工单，客户端却没有收到回复。再试一次会怎样？从发送键、消息去重、失败记忆和接收端流水查起。它们分别能证明什么？</p><div class="links"><a href="#case-08">从幂等与对账开始 ↓</a><a href="#case-01">按问题逐项查</a><a href="#missing">四项独立补法</a><a href="#future">后续采用范围</a></div></div><div class="layout"><aside aria-label="本页目录"><div class="aside-title">这一页</div><button type="button" id="openMenu" aria-controls="partmenu" aria-expanded="true" hidden>本页目录</button><div id="partmenu"><a class="" href="#use">怎样比较</a><a class="" href="#case-01">01 行动闭环</a><a class="" href="#case-02">02 流式分片与结束</a><a class="" href="#case-03">03 参数和执行结果</a><a class="" href="#case-04">04 异步归属和释放</a><a class="" href="#case-05">05 权限与批准</a><a class="" href="#case-06">06 缩短上下文</a><a class="" href="#case-07">07 长短期记忆</a><a class="" href="#case-08">08 幂等与未知结果</a><a class="" href="#case-09">09 检查点恢复</a><a class="" href="#case-10">10 技能与工具发现</a><a class="" href="#case-11">11 MCP 协商与分发</a><a class="" href="#case-12">12 文档更新与索引</a><a class="" href="#case-13">13 向量与排序</a><a class="" href="#case-14">14 融合与重排</a><a class="" href="#case-15">15 检索到逐条引用</a><a class="" href="#case-16">16 评测与真实结果</a><a class="" href="#case-17">17 服务负载、排队与取消</a><a class="" href="#case-18">18 消耗与业务对账</a><a class="" href="#case-19">19 设备命令与重连</a><a class="" href="#case-20">20 媒体与时间边界</a><a class="" href="#case-21">21 应用接口接回推理</a><a class="" href="#missing">独立补法</a><a class="" href="#future">后续采用</a></div></aside><article id="reading"><section id="use"><h2>把输入、决定和真实结果放在一起</h2><p>入口按问题排列，点击名称会展开该项目的具体函数。先辨认每个实现的位置，再按相同任务比较资源、错误路径和恢复代价。一次可只看一段，随后用同一尝试标识追到最终结果。</p><p class="note">从已有代码找到思路之后，需要合上源码自行实现，再由独立证据判断。这里的对照和验收均为设计建议。按题保留重复机制，不给整仓评等级。</p></section><section class="x-case" id="case-01"><div class="eyebrow">问题　01</div><h2>行动闭环</h2><p>用同一提议比较单轮推进、嵌入式循环、工具轮次、响应处理与工作线程。标出一次工具执行后决定继续还是结束的主体。</p><div class="x-focus"><a href="hax.html#fn-03f0002">hax　238 · agent_loop_run</a><a href="openvela-agent.html#fn-08f0001">openvelaAgent　145 · run_react_loop</a><a href="tclaw.html#fn-07f0001">TClaw　062 · agent_loop_task</a><a href="janas.html#fn-36f0053">janas　333 · run_calls</a><a href="ds4.html#fn-34f0292">ds4　029 · worker_run_turn</a></div><p class="note">独立验证　拒绝一次后仍要求执行，核禁止动作次数、最后答复及预算耗尽的停止原因。固定响应、真实模型分列。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-09">T-09 独立设计 Agent Harness 的行动闭环</a>、<a class="" href="abilities.html#T-07">T-07 有界行动、澄清与停止</a>、<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a></div><div class="links"><a href="engineering.html#step-09">工程 09</a>　<a href="engineering.html#step-05">工程 05</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-02"><div class="eyebrow">问题　02</div><h2>流式分片与结束</h2><p>前两处接收事件和工具参数，第三处读协议帧，后两处生成增量与终止。读出事件、拼完整调用和送出结束信号分别观察。</p><div class="x-focus"><a href="hax.html#fn-03f0471">hax　153 · chat_events_feed</a><a href="hax.html#fn-03f0461">hax　153 · handle_tool_call_delta</a><a href="janas.html#fn-36f0592">janas　178 · janas_sse_next</a><a href="ds4.html#fn-34f1378">ds4　028 · openai_sse_stream_update</a><a href="ds4.html#fn-34f1342">ds4　028 · sse_chat_finish</a></div><p class="note">独立验证　把多字节文本和工具参数切在不同字节处，再模拟中断。比较重组值、重复回调及结束信号，发送侧证据不能替接收侧验收。</p><div class="hint">相关问题　<a class="" href="abilities.html#I-05">I-05 流式接收、增量组装与中断</a>、<a class="" href="abilities.html#V-02">V-02 流式发送、转发与背压</a></div><div class="links"><a href="engineering.html#step-03">工程 03</a>　<a href="engineering.html#step-20">工程 20</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-03"><div class="eyebrow">问题　03</div><h2>参数和执行结果</h2><p>对照宿主派发、默认值转换、返回值编码、注册调用与提交观察。结构正确之后仍要检查调用标识和业务范围。</p><div class="x-focus"><a href="hax.html#fn-03f0390">hax　232 · dispatch_tool_call</a><a href="tclaw.html#fn-07f0071">TClaw　061 · __parse_property_value</a><a href="tclaw.html#fn-07f0079">TClaw　061 · ai_mcp_return_value_to_json</a><a href="openvela-agent.html#fn-08f0281">openvelaAgent　137 · tool_registry_execute</a><a href="ds4.html#fn-34f0305">ds4　029 · agent_tool_observation_commit</a></div><p class="note">独立验证　缺字段、超范围和合法参数各走一遍，记录拒绝发生点、实际执行次数和回填对象。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-01">T-01 工具目录、参数与返回契约</a>、<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a>、<a class="" href="abilities.html#I-04">I-04 结构化输出与业务语义</a></div><div class="links"><a href="engineering.html#step-05">工程 05</a>　<a href="engineering.html#step-04">工程 04</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-04"><div class="eyebrow">问题　04</div><h2>异步归属和释放</h2><p>比较异步工具完成、队列消费、后台任务退出与最后释放。区分“结果到了”和“仍可写入这一轮”。</p><div class="x-focus"><a href="tclaw.html#fn-07f0003">TClaw　062 · __on_tool_executed</a><a href="tclaw.html#fn-07f0008">TClaw　062 · __build_and_send</a><a href="janas.html#fn-36f1284">janas　253 · srv_job_release</a><a href="esp-openclaw-node.html#fn-09f0064">esp-openclaw-node　101 · process_work_message</a><a href="hax.html#fn-03f0930">hax　200 · task_registry_shutdown</a></div><p class="note">独立验证　让两个结果逆序到达并撤销其一，独立检查状态、所有者、回收次数和未决请求。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a>、<a class="" href="abilities.html#W-07">W-07 后台队列、优先级与资源回收</a></div><div class="links"><a href="engineering.html#step-05">工程 05</a>　<a href="engineering.html#step-10">工程 10</a>　<a href="engineering.html#step-D4">工程 D4</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-05"><div class="eyebrow">问题　05</div><h2>权限与批准</h2><p>比较设备风险、调用守卫、审计痕迹、待确认记录与用户决议。逻辑开关、真正隔离和操作授权分别举证。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0760">openvelaAgent　172 · watch_hal_get_tool_risk</a><a href="openvela-agent.html#fn-08f0289">openvelaAgent　090 · tool_guard_check</a><a href="openvela-agent.html#fn-08f0793">openvelaAgent　157 · watch_hal_audit_record</a><a href="janas.html#fn-36f0785">janas　281 · approvals</a><a href="esp-openclaw-node.html#fn-09f0520">esp-openclaw-node　112 · consume_approval</a><a href="ds4.html#fn-34f0374">ds4　029 · worker_answer_web_approval</a></div><p class="note">独立验证　改变对象或参数、撤销与重复提交后，原批准不能继续生效。用外部流水核实际动作，另验隔离。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-03">T-03 主体身份、最小权限和对象范围</a>、<a class="" href="abilities.html#T-04">T-04 人工确认与实际执行绑定</a>、<a class="" href="abilities.html#T-05">T-05 执行隔离、受限工作区与产物审计</a></div><div class="links"><a href="engineering.html#step-07">工程 07</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-06"><div class="eyebrow">问题　06</div><h2>缩短上下文</h2><p>比较按轮切分、摘要、整块移除、预算让位和保留尾段的边界。检查工具调用与结果是否成对留下。</p><div class="x-focus"><a href="hax.html#fn-03f0177">hax　207 · split_turns</a><a href="hax.html#fn-03f0162">hax　231 · compact_run</a><a href="openvela-agent.html#fn-08f0044">openvelaAgent　145 · drop_oldest_message_block</a><a href="janas.html#fn-36f0029">janas　204 · make_room</a><a href="ds4.html#fn-34f0311">ds4　029 · agent_compact_tail_boundary</a></div><p class="note">独立验证　压缩前后核禁止动作、事实、未决请求及容量，摘要失败时保留可回退状态并复测。</p><div class="hint">相关问题　<a class="" href="abilities.html#I-07">I-07 上下文选择、压缩和预算分配</a>、<a class="" href="abilities.html#C-03">C-03 上下文来源选择与记忆效果对照</a></div><div class="links"><a href="engineering.html#step-08">工程 08</a>　<a href="engineering.html#step-D1">工程 D1</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-07"><div class="eyebrow">问题　07</div><h2>长短期记忆</h2><p>区分临时历史、异步提取、记忆压缩与文档替换。可重读历史不等于旧事实已失效。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0068">openvelaAgent　113 · extract_thread</a><a href="openvela-agent.html#fn-08f0066">openvelaAgent　113 · compact_memory</a><a href="tclaw.html#fn-07f0045">TClaw　059 · session_get_history_json</a><a href="sqlite-memory.html#fn-12f0009">sqlite-memory　011 · dbmem_database_delete_stale_source_path</a><a href="sqlite-memory.html#fn-12f0085">sqlite-memory　011 · dbmem_reindex</a></div><p class="note">独立验证　替换、撤回和重开后用同一问题复查命中、来源版本与过期内容。</p><div class="hint">相关问题　<a class="" href="abilities.html#C-01">C-01 工作记忆、长期记忆与任务工作区</a>、<a class="" href="abilities.html#C-02">C-02 记忆提取、更新、遗忘与冲突</a>、<a class="" href="abilities.html#S-01">S-01 持久事件、快照与证据冻结</a></div><div class="links"><a href="engineering.html#step-14">工程 14</a>　<a href="engineering.html#step-06">工程 06</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-08"><div class="eyebrow">问题　08</div><h2>幂等与未知结果</h2><p>设备请求标识、发送键、消息去重窗口和重复失败判断作用域不同。都需要接收方提交记录才能说明写入次数。</p><div class="x-focus"><a href="tclaw.html#fn-07f0251">TClaw　054 · acp_client_inject</a><a href="esp-openclaw-node.html#fn-09f0576">esp-openclaw-node　106 · esp_openclaw_chat_send</a><a href="openvela-agent.html#fn-08f0875">openvelaAgent　162 · dedup_check_and_record</a><a href="tclaw.html#fn-07f0315">TClaw　049 · dedup_ring_ensure</a><a href="janas.html#fn-36f6679">janas　333 · failed_before</a></div><p class="note">独立验证　对比未发、已生效丢回执、重复投递和换进程。接收端以同键同请求最多提交一次，未知状态先查询并可转人工。</p><div class="hint">相关问题　<a class="" href="abilities.html#S-03">S-03 同一意图的幂等执行与重复投递</a>、<a class="" href="abilities.html#S-04">S-04 业务对账、补偿与未知结果</a>、<a class="" href="abilities.html#G-03">G-03 消息、事件和业务操作的身份</a></div><div class="links"><a href="engineering.html#step-11">工程 11</a>　<a href="engineering.html#step-01">工程 01</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-09"><div class="eyebrow">问题　09</div><h2>检查点恢复</h2><p>分开读补齐会话、修复中止、过期接管和恢复模型状态。模型缓存及聊天历史无法独立裁定业务结果。</p><div class="x-focus"><a href="hax.html#fn-03f0073">hax　228 · agent_session_resume_tail</a><a href="hax.html#fn-03f0007">hax　238 · agent_loop_turn_absorb_abort</a><a href="janas.html#fn-36f1142">janas　279 · run_expire</a><a href="janas.html#fn-36f1148">janas　279 · run_pass</a><a href="ds4.html#fn-34f0365">ds4　029 · agent_kv_load_path</a></div><p class="note">独立验证　分开在提交前、已提交未确认和回填后重启，核最终版本和实际提交，检查点不相容时安全停止。</p><div class="hint">相关问题　<a class="" href="abilities.html#S-05">S-05 断点恢复与跨进程接续</a>、<a class="" href="abilities.html#S-01">S-01 持久事件、快照与证据冻结</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a></div><div class="links"><a href="engineering.html#step-12">工程 12</a>　<a href="engineering.html#step-06">工程 06</a>　<a href="engineering.html#step-10">工程 10</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-10"><div class="eyebrow">问题　10</div><h2>技能与工具发现</h2><p>比较目录发现、摘要、元信息和可调用项注册。把看见、加载与允许执行分开记录。</p><div class="x-focus"><a href="hax.html#fn-03f0115">hax　227 · collect_skills</a><a href="openvela-agent.html#fn-08f0103">openvelaAgent　139 · skill_loader_build_summary</a><a href="janas.html#fn-36f0794">janas　183 · janas_skill_info</a><a href="tclaw.html#fn-07f0084">TClaw　061 · ai_mcp_tool_register</a></div><p class="note">独立验证　替换版本或移除入口后重新发现，重复名称、无效描述和缺依赖不能使旧权限自动延续。</p><div class="hint">相关问题　<a class="" href="abilities.html#W-05">W-05 技能描述、发现与按需加载</a>、<a class="" href="abilities.html#W-06">W-06 技能版本、回退与扩展边界</a>、<a class="" href="abilities.html#T-01">T-01 工具目录、参数与返回契约</a></div><div class="links"><a href="engineering.html#step-13">工程 13</a>　<a href="engineering.html#step-D3">工程 D3</a>　<a href="engineering.html#step-05">工程 05</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-11"><div class="eyebrow">问题　11</div><h2>MCP 协商与分发</h2><p>从客户端初始化、枚举、传输到两种服务端分发。固定提交和实际协商版本分别记录，历史互通只证回退到 2025-11-25。</p><div class="x-focus"><a href="janas.html#fn-36f0543">janas　182 · initialize</a><a href="janas.html#fn-36f0545">janas　182 · list_tools</a><a href="janas.html#fn-36f0584">janas　179 · janas_mcp_http_exchange</a><a href="openvela-agent.html#fn-08f0303">openvelaAgent　102 · do_initialize</a><a href="openvela-agent.html#fn-08f0306">openvelaAgent　102 · do_tools_call</a><a href="tclaw.html#fn-07f0096">TClaw　061 · ai_mcp_server_parse_message</a></div><p class="note">独立验证　分别实现两端，换异源端点，按声明能力核拒绝、分页、断连、超时和迟到。新版本保留独立验收。</p><div class="hint">相关问题　<a class="" href="abilities.html#M-01">M-01 MCP 角色、能力发现与版本边界</a>、<a class="" href="abilities.html#M-02">M-02 独立实现 MCP 客户端</a>、<a class="" href="abilities.html#M-03">M-03 独立实现 MCP 工具服务端</a>、<a class="" href="abilities.html#M-04">M-04 stdio 分帧与 Streamable HTTP 传输</a>、<a class="" href="abilities.html#M-06">M-06 授权与异源双端互操作</a></div><div class="links"><a href="engineering.html#step-18">工程 18</a>　<a href="engineering.html#step-19">工程 19</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-12"><div class="eyebrow">问题　12</div><h2>文档更新与索引</h2><p>比较原文切片、按来源删除、更新登记和增量建库。辨认原文身份、片偏移与已生成向量的关系。</p><div class="x-focus"><a href="sqlite-memory.html#fn-12f0062">sqlite-memory　008 · build_raw_chunks</a><a href="sqlite-memory.html#fn-12f0022">sqlite-memory　011 · dbmem_delete_file</a><a href="graft.html#fn-72f0060">Graft　060 · storage_refresh_source_unlocked</a><a href="janas.html#fn-36f0929">janas　164 · dz_cut</a><a href="janas.html#fn-36f0946">janas　243 · dz_index_round</a></div><p class="note">独立验证　同名不同版本、文件撤回、索引中断后再查，逐项核对可见性、位置和旧结果残留。</p><div class="hint">相关问题　<a class="" href="abilities.html#D-01">D-01 多源导入、文档身份与增量更新</a>、<a class="" href="abilities.html#D-03">D-03 切片、上下文扩展与原文定位</a>、<a class="" href="abilities.html#D-04">D-04 租户可见集合与资料撤销</a></div><div class="links"><a href="engineering.html#step-14">工程 14</a>　<a href="engineering.html#step-15">工程 15</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-13"><div class="eyebrow">问题　13</div><h2>向量与排序</h2><p>同一向量在距离、相似度、候选过滤与最终排序中可有不同方向。先统一度量、可见集合和同分规则。</p><div class="x-focus"><a href="vdb.html#fn-13f0005">vdb　001 · vdb_compute_distance</a><a href="vdb.html#fn-13f0007">vdb　001 · vdb_search</a><a href="sqlite-memory.html#fn-12f0135">sqlite-memory　012 · dbmem_semantic_search</a><a href="graft.html#fn-72f0157">Graft　060 · topk_scan</a><a href="janas.html#fn-36f1027">janas　249 · srv_vectors_search</a></div><p class="note">独立验证　独立穷举小集合，核零向量、空集合、并列和超大 K。正确顺序与材料齐备分开判。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-01">R-01 向量接口、表征与可比性</a>、<a class="" href="abilities.html#R-02">R-02 精确向量检索与 Top-K</a>、<a class="" href="abilities.html#R-04">R-04 词项检索与混合融合</a></div><div class="links"><a href="engineering.html#step-15">工程 15</a>　<a href="engineering.html#step-16">工程 16</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-14"><div class="eyebrow">问题　14</div><h2>融合与重排</h2><p>比较归并、名次融合、信号权重和窗口重排。分支缺失、重复身份、尺度差异会改变可见证据。</p><div class="x-focus"><a href="sqlite-memory.html#fn-12f0137">sqlite-memory　012 · vMemorySearchCursorMerge</a><a href="graft.html#fn-72f0168">Graft　061 · apply_rrf</a><a href="graft.html#fn-72f0172">Graft　022 · mg_score_fuse</a><a href="graft.html#fn-72f0176">Graft　052 · mg_rerank_batch</a><a href="janas.html#fn-36f0974">janas　244 · dz_search</a></div><p class="note">独立验证　固定两组互补依据，撤掉一路或移出窗口，独立核每组是否有有效材料。排名提升不补缺证。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-04">R-04 词项检索与混合融合</a>、<a class="" href="abilities.html#R-07">R-07 重排、分级相关性与退化处理</a>、<a class="" href="abilities.html#R-08">R-08 必需证据集齐与可替代来源</a></div><div class="links"><a href="engineering.html#step-16">工程 16</a>　<a href="engineering.html#step-17">工程 17</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-15"><div class="eyebrow">问题　15</div><h2>检索到逐条引用</h2><p>前两类入口分别从文档工具或请求装配走到生成附近，另外两仓可提供检索条件对照。返回注释只表明有标记。</p><div class="x-focus"><a href="janas.html#fn-36f0978">janas　283 · dz_tool_search</a><a href="janas.html#fn-36f1071">janas　279 · request_for</a><a href="janas.html#fn-36f1074">janas　279 · annotations</a><a href="sqlite-memory.html#fn-12f0150">sqlite-memory　012 · vMemorySearchCursorFilter</a><a href="graft.html#fn-72f0171">Graft　061 · mg_op_retrieve</a></div><p class="note">独立验证　按每个事实回查原文，禁止已撤回材料，缺关键依据时拒答或澄清，分开记录召回和生成差错。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-09">R-09 检索增强生成与上下文装配</a>、<a class="" href="abilities.html#R-10">R-10 逐事实核证与引用溯源</a>、<a class="" href="abilities.html#R-11">R-11 证据不足时拒答、澄清和转交</a>、<a class="" href="abilities.html#R-12">R-12 完整检索链的分段归因与回归</a></div><div class="links"><a href="engineering.html#step-17">工程 17</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-16"><div class="eyebrow">问题　16</div><h2>评测与真实结果</h2><p>比较规则判题、样本运行、服务评测和重判。设备应答只作独立核对的对象。历史漏判保留为反例。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0635">openvelaAgent　158 · judge_task</a><a href="openvela-agent.html#fn-08f0637">openvelaAgent　158 · run_one</a><a href="janas.html#fn-36f1560">janas　261 · grade</a><a href="ds4.html#fn-34f4280">ds4　023 · regrade_trace_file</a><a href="esp-openclaw-node.html#fn-09f0002">esp-openclaw-node　102 · send_invoke_result</a></div><p class="note">独立验证　特意让答案正确但执行重复、应答成功却状态未变。分别核判题器、接收端和独立读回，漏判及缺测要可见。</p><div class="hint">相关问题　<a class="" href="abilities.html#G-02">G-02 为模型、执行器和业务结果分别建立真值</a>、<a class="" href="abilities.html#E-02">E-02 任务指标、分母和重复可靠性</a>、<a class="" href="abilities.html#E-03">E-03 自动评测、判定器自检与回归</a>、<a class="" href="abilities.html#E-04">E-04 轨迹、真实终态与回答的一致性</a></div><div class="links"><a href="engineering.html#step-01">工程 01</a>　<a href="engineering.html#step-02">工程 02</a>　<a href="engineering.html#step-06">工程 06</a>　<a href="engineering.html#step-12">工程 12</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-17"><div class="eyebrow">问题　17</div><h2>服务负载、排队与取消</h2><p>比较服务内槽位、等待与取消，另看模型路由。单实例调度不能单独证明跨副本均衡。</p><div class="x-focus"><a href="ds4.html#fn-34f0852">ds4　028 · slot_probe_reuse_locked</a><a href="ds4.html#fn-34f0860">ds4　028 · dispatch_jobs_locked</a><a href="ds4.html#fn-34f1068">ds4　028 · server_cancel_job</a><a href="janas.html#fn-36f1322">janas　253 · slots_main</a><a href="janas.html#fn-36f1324">janas　253 · srv_engine_submit</a><a href="openvela-agent.html#fn-08f0497">openvelaAgent　107 · select_internal</a></div><p class="note">独立验证　分开在排队和运行时取消，核终止信号、队列饥饿、资源归还及可见轮次。</p><div class="hint">相关问题　<a class="" href="abilities.html#V-01">V-01 服务接口、兼容回归和异步状态</a>、<a class="" href="abilities.html#V-04">V-04 副本负载、限流、排队与公平</a>、<a class="" href="abilities.html#V-06">V-06 负载模型、时延、吞吐与资源预算</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a></div><div class="links"><a href="engineering.html#step-20">工程 20</a>　<a href="engineering.html#step-D6">工程 D6</a>　<a href="engineering.html#step-21">工程 21</a>　<a href="engineering.html#step-10">工程 10</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-18"><div class="eyebrow">问题　18</div><h2>消耗与业务对账</h2><p>把尝试用量、首次输出、拒绝计数及接口返回的用量分开。文件大小或条目额度只说明资源约束，不能证明账务冲正。</p><div class="x-focus"><a href="hax.html#fn-03f0258">hax　229 · account_usage</a><a href="hax.html#fn-03f0087">hax　228 · agent_session_add_attempt_usage</a><a href="janas.html#fn-36f3444">janas　191 · janas_metrics_first_token</a><a href="janas.html#fn-36f3446">janas　191 · janas_metrics_refused</a><a href="janas.html#fn-36f1663">janas　247 · over_quota</a><a href="ds4.html#fn-34f1339">ds4　028 · append_openai_usage_json</a></div><p class="note">独立验证　对被拒、重试和取消分别建账，按任务和尝试核预留、实扣、退回与差额。没有独立流水时保持未证。</p><div class="hint">相关问题　<a class="" href="abilities.html#V-05">V-05 请求追踪、日志与隐私边界</a>、<a class="" href="abilities.html#V-07">V-07 Token 用量、请求归集与单任务成本</a>、<a class="" href="abilities.html#V-08">V-08 配额预留、扣减、冲正与账务核对</a></div><div class="links"><a href="engineering.html#step-21">工程 21</a>　<a href="engineering.html#step-D6">工程 D6</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-19"><div class="eyebrow">问题　19</div><h2>设备命令与重连</h2><p>比较节点分发与驱动、连接代次、硬件抽象执行及工具接收入口。三者不共享同一实机结论。</p><div class="x-focus"><a href="esp-openclaw-node.html#fn-09f0007">esp-openclaw-node　096 · esp_openclaw_node_dispatch_command</a><a href="esp-openclaw-node.html#fn-09f0019">esp-openclaw-node　097 · handle_gpio_write</a><a href="esp-openclaw-node.html#fn-09f0059">esp-openclaw-node　101 · handle_ws_disconnected</a><a href="esp-openclaw-node.html#fn-09f0079">esp-openclaw-node　102 · handle_connect_response</a><a href="openvela-agent.html#fn-08f0761">openvelaAgent　172 · watch_hal_execute</a><a href="tclaw.html#fn-07f0072">TClaw　061 · __handle_tools_call</a></div><p class="note">独立验证　重连后注入旧回执并重复下发，分开看驱动次数、响应和独立传感器，主机模拟仍需实机复验。</p><div class="hint">相关问题　<a class="" href="abilities.html#X-01">X-01 设备能力描述、命令与前置条件</a>、<a class="" href="abilities.html#X-02">X-02 下发、应答与独立物理反馈</a>、<a class="" href="abilities.html#X-03">X-03 弱网、失效保护与人工接管</a></div><div class="links"><a href="engineering.html#step-22">工程 22</a>　<a href="engineering.html#step-23">工程 23</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-20"><div class="eyebrow">问题　20</div><h2>媒体与时间边界</h2><p>将输入封装、转写时间段、播放与设备会话分开。只取应用边界，模型内部计算留给第二篇。</p><div class="x-focus"><a href="ds4.html#fn-34f2094">ds4　016 · ds4_chat_append_multimodal_message</a><a href="janas.html#fn-36f4182">janas　217 · janas_llm_speech_transcribe</a><a href="janas.html#fn-36f4165">janas　323 · add_segment</a><a href="openvela-agent.html#fn-08f1173">openvelaAgent　154 · tts_stream_cb</a><a href="esp-openclaw-node.html#fn-09f0347">esp-openclaw-node　133 · esp_openclaw_transcription_event</a></div><p class="note">独立验证　空媒体、乱序时间、切换会话和中途停止后，查片段、来源、错误返回和释放。识别质量另验。</p><div class="hint">相关问题　<a class="" href="abilities.html#B-09">B-09 多模态输入、视觉依据与媒体任务</a>、<a class="" href="abilities.html#B-10">B-10 语音交互、流式片段与合成反馈</a>、<a class="" href="abilities.html#D-06">D-06 语音转写与时间片段入库</a></div><div class="links"><a href="engineering.html#step-S1">工程 S1</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-21"><div class="eyebrow">问题　21</div><h2>应用接口接回推理</h2><p>从外部服务结束、聊天输入整理、请求解析到生成调度，保留应用接口和控制逻辑，跳过算子内部。</p><div class="x-focus"><a href="hax.html#fn-03f0473">hax　153 · chat_events_finalize</a><a href="janas.html#fn-36f0032">janas　204 · janas_llm_chat_prepare</a><a href="ds4.html#fn-34f1268">ds4　028 · parse_chat_request</a><a href="ds4.html#fn-34f1245">ds4　028 · render_request_chat</a><a href="ds4.html#fn-34f0851">ds4　028 · generate_job_inner</a></div><p class="note">独立验证　换后端后按相同输入、终止、失败和取消协议复核业务断言。生成词面差异与业务结果分别判。</p><div class="hint">相关问题　<a class="" href="abilities.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a>、<a class="" href="abilities.html#I-01">I-01 模型服务适配与多模型替换</a>、<a class="" href="abilities.html#V-01">V-01 服务接口、兼容回归和异步状态</a></div><div class="links"><a href="engineering.html#step-X1">工程 X1</a>　<a href="engineering.html#step-02">工程 02</a>　<a href="engineering.html#step-20">工程 20</a><a href="#use">回到开头</a></div></section>
+<section id="missing"><h2>四项须自行补齐的证据</h2>
+<p>在一个请求上同时核对允许的动作、实际提交、终态和对用户的回答。能读取源码后仍需独立设计和验证这四项。</p>
+<dl>
+<div><dt><a href="abilities.html#G-02">G-02　分层真值</a></dt><dd>分别记录模型提议、执行器决定、外部结果和最终回答。让其中一层故意与另外几层冲突，独立检查判定器能否发现。</dd></div>
+<div><dt><a href="abilities.html#S-03">S-03　业务幂等</a></dt><dd>约束业务键、主体和内容，接收端原子记录结果。并发重复、丢回执、重启、同键不同参数都要查实际提交。</dd></div>
+<div><dt><a href="abilities.html#S-04">S-04　未知与对账</a></dt><dd>独立读接收端流水。未知先查证，查不清就保留未知或转人工。分别记录补偿和原动作，不反复盲写。</dd></div>
+<div><dt><a href="abilities.html#R-08">R-08　证据集齐</a></dt><dd>在召回前给出必要事实、替代来源和访问范围。核每组证据，条件不足时要求澄清、拒答或转交。</dd></div>
+</dl>
+<p>交付主干的 <a href="abilities.html#E-01">数据来源、标注与评测隔离</a> 和 <a href="abilities.html#J-02">访谈、现场交付与复盘</a> 仍缺证据。三项新增的静态线索是 <a href="#case-20">语音转写、语音反馈和多模态输入</a>。应用边界可读，真实识别效果、实机和个人掌握仍待验。</p>
+<p>总计 112 项。原研究中 61 项局部支持、32 项原理可迁移、4 项限定缺口、15 项证据不足。本轮从最后 15 项中找到上述 3 项的局部源码，保留 12 项尚无对应依据。来源和观察可从<a href="abilities.html#find">能力索引</a>逐项查回。</p>
+</section>
+<section id="future"><h2>后续怎样采用</h2>
+<p>这是后续阶段的设计依据。样章、教材制作和个人试学尚未开始。</p>
+<dl>
+<div><dt>8.4　样章验证</dt><dd>先用 hax 的 <a href="#case-02">分片接收</a>和<a href="#case-01">行动循环</a>验证文件顺序。分别记录原路径和新增对读的理解障碍、提示、独立修改和时间。保留首次、补缺和前序之后的新增投入。</dd></div>
+<div><dt>8.5　第一篇建设</dt><dd>同一能力保留各仓不同实现，核明输入、权限、时序、状态与失败恢复。设计自己的纯 C 接口，记录选择及舍弃理由。额外阅读和重复知识的投入分开，覆盖范围不等于必读工时。</dd></div>
+<div><dt>8.6　模型接口</dt><dd>把请求、停止、流式交付与用量带到第二篇。后端替换后重验<a href="#case-21">应用约定</a>。推理数值与模型内部另行验收。</dd></div>
+<div><dt>8.7　联验</dt><dd>沿同一业务键核<a href="engineering.html#p5">五项独立设计</a>与<a href="engineering.html#accept">18 种情形</a>，区分回放、真实模型、异源协议端、模拟与实机。再换题、延迟复验和独立交付。</dd></div>
+</dl></section><div class="pager reading-nav"><a href="index.html#guides">← 九份指南</a><a href="engineering.html#p5">五项独立设计 →</a><a class="" href="#top">返回页首 ↑</a></div></article></div></main><footer>第一篇　·　Agent Harness 与 AI 应用工程　　<a class="" href="index.html">第一篇目录</a>　·　<a class="" href="../about.html">版本与来源</a><br>静态阅读页。正文和交互可离线使用。仓库源码与外部资料需联网查阅。</footer><script>(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const rows = Array.from(document.querySelectorAll('.file'));
+  const all = $('#all'), chosen = $('#chosen'), input = $('#query'), count = $('#count'), resume = $('#resume');
+  const texts = new Map(rows.map(r => [r, (r.querySelector('summary').textContent + ' ' + r.dataset.find).toLowerCase()]));
+  let only = false, previous = null;
+  function render() {
+    if (!rows.length) return;
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const nums = [0,0,0,0];
+    let visible = 0;
+    for (const r of rows) {
+      const show = (!only || r.dataset.chosen === '1') && words.every(w => texts.get(r).includes(w));
+      r.hidden = !show;
+      if (show) {
+        visible++;
+        r.dataset.cost.split(',').forEach((n, k) => {nums[k] += Number(n);});
+      }
+    }
+    all.setAttribute('aria-pressed', String(!only));
+    chosen.setAttribute('aria-pressed', String(only));
+    count.textContent = visible ? '显示 ' + visible + ' / ' + rows.length + '　主读 ' + nums[0] + ' · 按需 ' + nums[1] + ' · 测试 ' + nums[2] + ' · 衔接 ' + nums[3] + ' 行' : '没有匹配的文件。试试清除搜索或恢复全部。';
+    $('#empty').hidden = !!visible;
+    resume.hidden = !previous;
+  }
+  function clear() {
+    previous = null;
+    input.value = '';
+    only = false;
+    render();
+  }
+  function show(el, origin) {
+    if (!el) return;
+    const file = el.closest('.file');
+    if (file && file.hidden) {
+      if (!previous) previous = [only, input.value, origin || 'catalog'];
+      only = false;
+      input.value = '';
+      render();
+    }
+    for (let node = el; node; node = node.parentElement) {
+      if (node.tagName === 'DETAILS') node.open = true;
+    }
+    if (file) {
+      file.querySelector('summary').focus({preventScroll:true});
+    }
+    requestAnimationFrame(() => el.scrollIntoView({block:'start'}));
+  }
+  if (rows.length) {
+    all.addEventListener('click', clear);
+    chosen.addEventListener('click', () => {only = true; previous = null; input.value = ''; render();});
+    input.addEventListener('input', render);
+    $('#clear').addEventListener('click', clear);
+    $('#fold').addEventListener('click', () => {
+      for (const file of rows) if (!file.hidden) file.open = false;
+      $('#catalog').scrollIntoView();
+    });
+    resume.addEventListener('click', () => {
+      if (!previous) return;
+      const [old, search, hash] = previous;
+      previous = null; only = old; input.value = search;
+      render();
+      history.replaceState(null, '', '#' + hash);
+      show(document.getElementById(hash));
+    });
+    render();
+  }
+  document.addEventListener('click', event => {
+    const a = event.target.closest('a[href^="#"]');
+    if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const id = a.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (target.closest('details')) {
+      event.preventDefault();
+      const from = a.closest('.file');
+      history.pushState(null, '', '#' + id);
+      show(target, from && from.id);
+    }
+  });
+  function jump() {
+    if (location.hash) show(document.getElementById(decodeURIComponent(location.hash.slice(1))));
+  }
+  window.addEventListener('hashchange', jump);
+  jump();
+})();
+(() => {
+  'use strict';
+  const box = document.querySelector('#sumCost');
+  if (box) {
+    const options = Array.from(document.querySelectorAll('input[data-extra]'));
+    const recalc = () => {
+      const lines = box.dataset.initial.split(',').map(Number);
+      const enabled = options.filter(opt => opt.checked);
+      enabled.forEach(opt => opt.dataset.extra.split(',').forEach((v, i) => {lines[i] += Number(v);}));
+      box.textContent = '主干 + ' + enabled.length + ' 个分支　·　主读与衔接 ' + (lines[0] + lines[1]).toLocaleString('zh-CN') + ' 行，按需 ' + lines[2].toLocaleString('zh-CN') + ' 行，测试 ' + lines[3] + ' 行。全部取读 ' + lines.reduce((a, b) => a + b).toLocaleString('zh-CN') + ' 行。';
+    };
+    options.forEach(opt => opt.addEventListener('change', recalc));
+    for (const id of ['chooseNone','chooseAll']) {
+      document.getElementById(id).addEventListener('click', () => {
+        options.forEach(opt => {opt.checked = id === 'chooseAll';});
+        recalc();
+      });
+    }
+    recalc();
+  }
+  const search = document.querySelector('#words');
+  if (!search) return;
+  const nodes = Array.from(document.querySelectorAll('details.ability'));
+  const buttons = Array.from(document.querySelectorAll('button[data-filter]'));
+  const sections = Array.from(document.querySelectorAll('section[id^="area-"]'));
+  let filter = 'all';
+  function refresh() {
+    const parts = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let n = 0;
+    nodes.forEach(node => {
+      const s = node.dataset;
+      const chosen = filter === 'all' || [s.level, s.status, s.depth].includes(filter);
+      node.hidden = !chosen || !parts.every(p => s.text.toLowerCase().includes(p));
+      if (!node.hidden) n++;
+    });
+    for (const section of sections) {
+      section.hidden = !section.querySelector('details:not([hidden])');
+      const link = document.querySelector('aside a[href="#' + section.id + '"]');
+      if (link) link.hidden = section.hidden;
+    }
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(filter === b.dataset.filter)));
+    document.querySelector('#matches').textContent = n ? '显示 ' + n + ' / ' + nodes.length + ' 项' : '没有匹配的能力。可清除当前筛选。';
+  }
+  const reset = () => {filter='all'; search.value=''; refresh();};
+  search.addEventListener('input', refresh);
+  document.querySelector('#resetTerms').addEventListener('click', reset);
+  buttons.forEach(b => b.addEventListener('click', () => {filter=b.dataset.filter; search.value=''; refresh();}));
+  const reveal = href => {
+    const node = document.getElementById(href.slice(1));
+    if (node && node.closest('[hidden]')) reset();
+  };
+  document.addEventListener('click', ev => {
+    const link = ev.target.closest('a[href^="#"]');
+    if (link) reveal(link.getAttribute('href'));
+  }, true);
+  window.addEventListener('hashchange', () => reveal(location.hash));
+  refresh();
+  reveal(location.hash);
+})();
+
+(() => {
+  const box = document.getElementById('decision');
+  if (!box) return;
+  const choices = box.querySelectorAll('[data-outcome]');
+  const rules = box.querySelectorAll('.decision-text');
+  function choose(key) {
+    choices.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.outcome === key)));
+    rules.forEach(r => { r.hidden = r.id !== 'rule-' + key; });
+  }
+  choices.forEach(c => c.addEventListener('click', () => choose(c.dataset.outcome)));
+  choose('uncertain');
+})();
+
+(() => {
+  const button = document.getElementById('openMenu');
+  const aside = button.closest('aside');
+  const nav = document.getElementById('partmenu');
+  const narrow = window.matchMedia('(max-width: 56rem)');
+  let expanded = false;
+  function render() {
+    button.hidden = !narrow.matches;
+    aside.classList.toggle('has-menu', narrow.matches);
+    const show = !narrow.matches || expanded;
+    nav.hidden = !show;
+    button.setAttribute('aria-expanded', String(show));
+    button.textContent = show ? '收起本页目录 ↑' : '展开本页目录 ↓';
+  }
+  button.addEventListener('click', () => {expanded = !expanded; render();});
+  narrow.addEventListener('change', render);
+  render();
+})();
+
+/* The offline index has no network, persistence or source-code dependency. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  if (!$('xdata')) return;
+  const D = JSON.parse($('xdata').content.textContent);
+  const order = Object.keys(D.files).sort(); // '100' etc. are integer-like object keys.
+  const files = D.files, fn = D.fn, all = D.caps, ctx = D.labels;
+  const names = ['全部业务逻辑代码', '8.2 选定代码', '不去重8.2版本'];
+  const anchors = ['original', 'selected82', 'expanded'];
+  const fields = ['xquery', 'xstar', 'xcap', 'xgroup'].map($);
+  const views = Array.from($('xbar').querySelectorAll('[data-view]'));
+  const catalogue = $('xlist'), guide = $('xguide'), counter = $('xcounts');
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const list = obj => obj || [];
+  const uniq = seq => Array.from(new Set(seq));
+  const nums = n => n.toLocaleString('en-US');
+  const link = (u, s) => '<a href="' + esc(u) + '">' + esc(s) + '</a>';
+  const anchor = (id, text) => link('#' + id, text);
+  const row = (s,t) => t ? '<div><dt>'+esc(s)+'</dt><dd>'+t+'</dd></div>' : '';
+  const more = (s,t,cls='') => '<details class="x-more '+cls+'"><summary>'+esc(s)+'</summary>'+t+'</details>';
+  const mono = text => '<code>'+esc(text)+'</code>';
+  const terms = arr => list(arr).map(mono).join(' · ');
+  const tip = s => '<p class="hint">'+s+'</p>';
+  const lower = s => String(s).toLowerCase();
+  const stars = n => '<span class="x-rank" aria-label="'+n+' 星">'+'★'.repeat(n)+'</span>';
+  const size = s => !s ? 0 : s.split(',').reduce((sum,r) => {
+    const x = r.split('-').map(Number);
+    return sum + 1 + (x[1] || x[0]) - x[0];
+  },0);
+  const lineName = (a,b) => 'L' + a + (b && a !== b ? '–' + b : '');
+  const path = (f,a,b) => 'https://github.com/'+D.repo+'/blob/'+D.sha+'/'
+    + f.p.split('/').map(encodeURIComponent).join('/') + (a ? '#L'+a+(b && b!==a ? '-L'+b : '') : '');
+  const source = (f,a,b,caption) => link(path(f,a,b),caption || (a ? lineName(a,b)+' ↗' : '固定源码 ↗'));
+  const visit = (key,s) => '<button type="button" data-jump="'+esc(key)+'" class="x-ref">'+esc(s)+'</button>';
+  const fileRef = id => visit(id,id+' '+files[id].p);
+  const fnRef = k => visit(k,fn[k].f+' '+fn[k].n+' · L'+fn[k].a);
+  const detailNames = {guard:'条件分支',ret:'返回',cleanup:'释放与清理',wake:'恢复或唤醒',output:'输出交接',store:'保留或写入',limit:'边界',sync:'同步',stop:'停止或错误'};
+  function marks(f, p) {
+    return Object.entries(p.trace).map(([k,s]) => {
+      const points = s.split(',').map(r => {
+        const [a,b] = r.split('-').map(Number);
+        return source(f,a,b);
+      });
+      return row(detailNames[k] || k,points.join(' '));
+    }).join('');
+  }
+  const reverse = {}, filters = {}, addresses = {}, historic = {};
+  for (const id of order) {
+    const f = files[id];
+    historic[id] = Object.fromEntries(list(f.ranges).map(r => [r[0],r]));
+    for (const key of list(f.k)) {
+      const t = fn[key];
+      for (const [x,l,why] of list(t.call)) (reverse[x] ||= []).push([key,l,why]);
+    }
+  }
+  for (const id of order) {
+    const f=files[id];
+    filters[id]=lower([f.p,id,f.old||'',f.caption||'', ...list(f.head).map(h=>h[0])].join(' '));
+    for (const k of list(f.k)) {
+      const t=fn[k], g=D.groups[t.g];
+      const base=[t.n,t.id,t.g,g.title,t.ask||'',...list(t.types), ...list(t.args), ...list(t.write)].join(' ');
+      for (const p of t.parts) {
+        p.old = size(p.r); p.picked=size(p.e); p.alt=size(p.v);
+        p.topicKeys = uniq([...p.c, ...list(t.notes).map(u=>u[0]), ...p.z.flatMap(z => {
+          const h=historic[id][z]; return h ? h[6].concat(h[7]) : [];
+        })]);
+        p.terms=lower([base,p.role,ctx[p.topic],...p.z,...p.topicKeys.flatMap(c=>[c,D.titles[c]])].join(' '));
+      }
+    }
+    const whole = list(f.k).flatMap(k=>fn[k].parts);
+    addresses[id]=[whole.reduce((n,p)=>n+p.old,0)+list(f.extra).reduce((n,e)=>n+size(e[3]),0),
+      whole.reduce((n,p)=>n+p.picked,0)+list(f.test).reduce((n,e)=>n+size(e[3]),0),
+      whole.reduce((n,p)=>n+p.h,0)];
+    if (addresses[id].some((n,j)=>n!==f.tot[j])) throw Error('目录行数不一致 '+id);
+  }
+  function job(c) {
+    const j=c.field;
+    const pairs=[['direct','字段主题'],['excerpt','摘录'],['derived','工程推导']];
+    const parts=pairs.filter(([k])=>j[k].some(Boolean)).map(([k,v])=>v+' '+j[k][0]+' / '+j[k][1]+' 岗');
+    return (c.topic ? esc(c.topic)+'。' : '')+(parts.length ? parts.join('，')+'。分别为 1–3 年和 3–5 年，可能重叠。' : '此项没有直接的岗位统计。')
+      + (j.nature.length ? '留存性质含'+esc(j.nature.join('、'))+'。' : '')
+      + '只借鉴相应子问题，不外推企业要求此实现。';
+  }
+  function ability(k) {
+    const c=all[k], obs=D.evidence[k]||[];
+    const course = (c.course+' '+c.resources).match(/[A-Z]{2}\d{2}/g)||[];
+    const listOf = seq => seq.map(s=>link('abilities.html#'+s,s+' '+D.titles[s])).join('、');
+    const badge = obs[4] || '关联主题';
+    let s=row('学习目的',esc(c.purpose))+row('关键原理',esc(c.principle))+row('源码边界',esc(c.limit));
+    s+=row('企业要求',job(c))+row('课程与项目',uniq(course).map(z=>esc(z+' '+(D.courses[z]||''))).join('、')||'按工程先修、交付要求或原始依据保留。');
+    s+=row('判据与依据',c.checks.map(z=>link('../checks/'+z+'.html',z)).join(' · ')+' '+c.sources.map(z=>link(D.refs[z][1],D.refs[z][0]+' ↗')).join('　'));
+    s+=row('知识前置',listOf(c.deps)+' '+esc(c.need));
+    s+=row('正常路径',esc(c.norm))+row('状态和所有权',esc(c.state))+row('异常与恢复',esc(c.fail))+row('不可外推',esc(c.note));
+    const origin=(tag,entries)=>entries?tag+' '+entries.split(' ').map(z=>anchor(z,z)).join(' · '):'';
+    s+=row('本仓原定位',[origin('目标',obs[0]),origin('对照',obs[1])].filter(Boolean).join('　'));
+    if (obs[2]) s+=row('原局部观察',esc(obs[2]));
+    if (obs[3]) s+=row('原反例或限制',esc(obs[3]));
+    s+=row('8.2 范围',esc(c.status+'。'+c.basis))+row('独立实现',esc(c.build))+row('怎样验收',esc(c.verify));
+    s+=row('交付与成本',esc(c.target+'。'+c.effort))+row('继续查证',link('abilities.html#'+k,'能力与证据')+'　'+link('route.html#step-'+c.step,'任务 '+c.step)+'　'+link('engineering.html#step-'+c.step,'对应工程'));
+    return more(k+' · '+c.title+'　'+c.depth+'　'+badge,tip('以下是能力整体的设计和验收条件。原观察只对应当时的模块、版本与断言。本段涉及其中一部分，实际效果和本人掌握另证。')+'<dl>'+s+'</dl>','x-ability');
+  }
+  function witnesses(f) {
+    return list(f.infile).map(([id,ev]) => {
+      let v = ev.map(([kind,n,[s,l,r]])=>esc(kind)+' '+mono(s)+'　'
+        +(l?source(files[id],l):'前项')+' → '+(r?source(f,r):'本文件')+(n>1?' 等 '+n+' 处':'')).join('<br>');
+      return row(id + (id>f.id ? ' · 合读' : ''),fileRef(id)+'<br>'+v);
+    }).join('');
+  }
+  function fnDetails(t,parts) {
+    const g=D.groups[t.g],f=files[t.f], ckeys=uniq(parts.flatMap(p=>p.topicKeys));
+    const draw=(nodes,reverse) => {
+      const groups=new Map();
+      for (const [k,l,tag] of nodes) {
+        if (!groups.has(k)) groups.set(k,[]);
+        groups.get(k).push([l,tag]);
+      }
+      const sorted=Array.from(groups.keys()).sort((x,y)=>fn[x].f.localeCompare(fn[y].f)||fn[x].order-fn[y].order);
+      return sorted.map(k => {
+        const src=reverse ? files[fn[k].f] : f;
+        const where = groups.get(k).map(([l,tag])=>{
+          const reg=tag==='注册对照' && list(src.reg).find(x=>x[0]===src.id && x[1]===l);
+          return reg?source(src,l,null,'表项 L'+l)+' → '+source(src,reg[3],null,'注册 L'+reg[3]):(tag?esc(tag)+' ':'')+source(src,l);
+        }).join(' · ');
+        return '<li>'+fnRef(k)+'　'+where+'</li>';
+      }).join('');
+    };
+    const call=list(t.call), from=list(reverse[t.id]);
+    const staticList=[
+      [call,'本函数依赖',false],[from,'谁使用它',true]
+    ].filter(([v])=>v.length).map(([v,label,r])=>more(label+' · '+uniq(v.map(x=>x[0])).length+' 个',tip('点击函数名查实现，右边的行号打开使用处。静态引用不保证这次运行进入该分支。')+'<ul>'+draw(v,r)+'</ul>')).join('');
+    const other=list(t.other),decl=list(t.decl);
+    const outer=other.length?more('接口及动态目标待核 · '+other.length,'<ul>'+other.map(([l,n,r])=>'<li>'+mono(n)+'　'+source(f,l)+'　'+esc(r)+'</li>').join('')+'</ul>'):'';
+    const declarations=decl.length?more('前置类型和契约 · '+decl.length,'<ul>'+decl.map(([id,n,l,r])=>'<li>'+fileRef(id)+'　'+mono(n)+' '+source(files[id],l)+' → '+source(f,r)+'</li>').join('')+'</ul>'):'';
+    const symbols=row('入口参数',terms(t.args))+row('类型线索',terms(t.types))+row('读字段',terms(t.read))
+      +row('写字段',terms(t.write))+row('返回符号',terms(t.returns));
+    let out='<div class="x-links">'+esc(f.id+' · '+f.p)+'　'+source(f,t.a,t.b)+'　'+anchor('source-reader','筛选与返回')+'</div>';
+    if(previous) out+='<button type="button" class="x-ref" data-pop>← 返回刚才的位置</button>';
+    out+='<p class="stamp">'+esc(t.g)+'　'+esc(g.title)+'</p>';
+    if(t.ask)out+='<p class="x-question">'+esc(t.ask)+'</p>';
+    out+='<p>'+esc(g.job)+'</p>';
+    out+=tip('本组设计问题　'+esc(g.why)+'。'+esc(t.role)+'。函数内符号为静态线索，可能位于选段外。');
+    if (t.ring) out+=tip('函数合读组 '+t.ring+'　先读相互调用的接口，再回查状态和退出条件。');
+    if (symbols) out+=more('核对入参、字段、状态和返回值','<dl>'+symbols+'</dl>');
+    for (const [c,q,n] of list(t.notes)) out+='<p class="note">'+esc(c+'　'+q+' '+n)+'</p>';
+    out+=parts.map(p=>{
+      const net=portion(p);
+      const marks1=marks(f,p);
+      const tag=ctx[p.topic];
+      const positions=scope===0?p.r:scope===1?p.e:p.s;
+      const lines=(scope!==2 ? '本范围实际计入 '+positions+'。' : '')+'扩充净行位置 '+p.s+'。'+(p.v ? '静态条件外或待核 '+p.v+'。':'');
+      return '<div class="x-band"><div class="x-pos">'+stars(p.star)+' '+source(f,p.a,p.b)+'　'+net+' 行　'+esc(p.note)+' · '+esc(p.role)+'</div>'
+        +'<p>'+esc(tag)+'</p>'+tip(esc(ctx[p.why])+'。'+esc(ctx[p.q])+'。')
+        +tip('扩充 '+p.h+' · 原业务 '+p.old+' · 原选段 '+p.picked+' · 主读及衔接 '+(p.w+p.m)+' · 静态条件可见 '+(p.h-p.alt)+' 行。')
+        +(p.z.length?tip('相交原定位　'+p.z.map(z=>anchor(z,z)).join(' · ')):'')
+        +more('计量位置与分支线索',tip('区段跨度和净行有别。仅按下列有效物理地址计入。条件、唤醒与释放依据静态特征定位，需回到源码核理由。')+'<p class="x-address">'+esc(lines)+'</p>'+(marks1?'<dl>'+marks1+'</dl>':''))
+        +'</div>';
+    }).join('');
+    out+=declarations+staticList+outer;
+    out+= '<p class="stamp">关联能力　/　企业、课程、原理和独立验收</p>' + ckeys.map(ability).join('');
+    out+='<div class="links">'+anchor('source-reader','返回筛选')+link('contrast.html','同题对读')+source(f,t.a,t.b,'函数全段 ↗')+'</div>';
+    return out;
+  }
+  let scope=0, previous=null;
+  const live = new Map();
+  const portion = p=>[p.old,p.picked,p.h][scope];
+  const rescope = n => [D.count.旧目录,D.count.原选定,D.count.新版][n];
+  function classify(f) {
+    if(scope===1) return list(f.ranges).filter(a=>a[3]!=='接线').map(a=>a[0]+' '+a[3]).join(' · ');
+    const titles=uniq(list(f.k).map(k=>D.groups[fn[k].g].title));
+    if(scope===0 && f.caption) return f.caption;
+    if (titles.length) return titles.slice(0,2).join('、') + (titles.length>2?' 等 '+titles.length+' 组':'');
+    if(f.head) return '接口 · '+uniq(f.head.map(h=>h[0])).slice(0,3).join('、');
+    return f.caption || '原范围';
+  }
+  function match(f,words,star,cap,group) {
+    const query=words.filter(w=>!filters[f.id].includes(w));
+    const parts=[], unmatched=[];
+    const pass=s=>query.every(w=>s.includes(w));
+    let total=0, different=0, historicTest=0,max=0,segments=0;
+    for (const k of list(f.k)) {
+      const t=fn[k];
+      if (group && t.g!==group)continue;
+      const found=t.parts.filter(p=>portion(p)>0 && pass(p.terms) && (!star ||
+          (star.endsWith('+') ? p.star>=Number(star[0]):p.star===Number(star))) && (!cap||p.topicKeys.includes(cap)));
+      if (!found.length)continue;
+      const h=found.reduce((n,p)=>n+portion(p),0);
+      total+=h;
+      if(scope===2) different+=found.reduce((n,p)=>n+p.h-p.old,0);
+      segments+=found.length;
+      const rank=Math.max(...found.map(p=>p.star)); max=Math.max(rank,max);
+      parts.push({k,found,h,rank});
+    }
+    if(!group && !star && scope<2) {
+      for(const e of list(scope===0?f.extra:f.test)) {
+        const hints=list(f.ranges).filter(r=>r[3]==='测试对照');
+        if (!pass(lower([e[0],...hints.flatMap(r=>[r[0],r[4],...r[6],...r[7]])].join(' '))))continue;
+        if (cap && (scope===0 || !hints.some(z=>z[6].concat(z[7]).includes(cap))))continue;
+        total+=size(e[3]); if(scope===1)historicTest+=size(e[3]); unmatched.push(e);
+      }
+    }
+    let legend=classify(f);
+    const searchFiles = !query.length || pass(lower([legend,...list(f.ranges).map(r=>r[4])].join(' ')));
+    const interfaceOnly = !f.tot[scope] && searchFiles && !star&&!cap&&!group;
+    if(!total&&!interfaceOnly)return null;
+    if(parts.length && (star||cap||group||query.length)){
+      const headings=uniq(parts.map(p=>D.groups[fn[p.k].g].title));
+      legend=headings.slice(0,2).join('、')+(headings.length>2?' 等 '+headings.length+' 组':'');
+    }
+    return {f,parts,unmatched,total,max,different,historicTest,legend,segments};
+  }
+  function fileSummary(r) {
+    const f=r.f;
+    return '<summary><span class="x-id">'+f.id+'</span><span><code>'+esc(f.p)+'</code><span class="x-sub">'+esc(r.legend)+'</span></span>'
+      + '<span class="x-meters">'+(r.max ? stars(r.max)+' ':'')+(r.total ? nums(r.total)+' 行' : (f.test?'测试另列':'接口'))
+      + (f.old ? '<span class="x-sub">原 '+f.old+'</span>' : '<span class="x-sub">新增</span>')+'</span></summary>';
+  }
+  function bodyFile(r) {
+    const f=r.f;let h='<div class="x-body">';
+    if(previous)h+='<button type="button" class="x-ref" data-pop>← 返回刚才的位置</button>';
+    const ranges=list(f.ranges);
+    h+='<div class="x-links">'+source(f)+(f.old ? '　'+anchor('f'+f.old,'原编号 '+f.old+' 与旧读法') : '')+'　'+anchor('source-reader','返回筛选')+'</div>';
+    h+=tip('文件全量对照　原业务 '+nums(f.tot[0])+' · 8.2 选段 '+nums(f.tot[1])+' · 原主读及衔接 '+nums(f.tot[3])+' · 扩充 '+nums(f.tot[2])+' 行。扩充比原业务另取 '+nums(f.tot[5])+' 行，原业务独有 '+nums(f.tot[6])+' 行。');
+    if(f.meta)h+=more('静态分支口径',tip('预处理仅用于标注当前条件下的可见函数行。跨条件阅读取并集，平台构建另验。')+mono(ctx[f.meta-1]));
+    const prior=list(f.prev),back=list(f.back);
+    if (f.grp)h+= '<p class="note">文件合读 '+f.grp+'　先看类型、签名和数据归属，遇到后项回调先留接口，读完接收者再回查。</p>';
+    if(prior.length||back.length) {
+      const inside=id=>fileRef(id)+(live.has(id)?'':' <small>当前隐藏</small>');
+      h+=more('前置 '+prior.length+' 份 · 合读回看 '+back.length+' 份',
+        tip('显示的是完整前置关系。关键声明与首个使用位置可以直接查回。跳到被隐藏的前置后，可按“返回刚才的位置”。')
+        + (prior.length?'<p>先读　'+prior.map(inside).join('　')+'</p>':'')
+        + (back.length?'<p>回看　'+back.map(inside).join('　')+'</p>':'')+
+        '<dl>'+witnesses(f)+'</dl>');
+    }else h+=tip('在本篇依赖图中无另列的前置文件。先确认本地数据、所有权和对外约定。');
+    if (f.used) h+=more('后续使用处 · '+f.used.length,f.used.map(fileRef).join('　'));
+    if (f.head) {
+      const table=f.head.map(([n,a,b,kind])=>'<li>'+source(f,a,b,n+' · '+lineName(a,b))+'　'+esc(kind)+'</li>').join('');
+      h+=(r.parts.length?more('类型与接口 · '+f.head.length,'<ul>'+table+'</ul>'):
+        '<p>先确认参数类型、状态归属、错误返回和释放责任，再从后续使用处追到业务结果。声明与宏只作接口阅读。</p><ul>'+table+'</ul>');
+    }
+    if(f.bindings)h+=more('静态函数表 · '+f.bindings.length,
+      tip('表项只表示地址被登记。查具体调用还需看分派条件和运行证据。')+
+      '<ul>'+f.bindings.map(([k,l,sym])=>'<li>'+source(f,l)+'　'+fnRef(k)+'</li>').join('')+'</ul>');
+    if(f.reg)h+=more('注册和回调 · '+f.reg.length,'<ul>'+f.reg.map(([id,j,n,l,m,z])=>
+      '<li>'+fileRef(id)+'　'+source(files[id],j,null,n+' · L'+j)+' → '+source(f,l,null,m+' · L'+l)+' '+esc(z)+'</li>').join('')+'</ul>');
+    if(ranges.length)h+=more('原选段与衔接 · '+ranges.length,'<dl>'+ranges.map(([k,a,b,mode,n,lim,cs,v,s])=>
+      row(k+'　'+mode,anchor(k,'原说明')+'　'+source(f,a,b)+' · '+size(s)+' 行。'+esc(n)+' '+esc(lim))).join('')+'</dl>');
+    if (r.parts.length) {
+      h+='<div class="x-banner">按依赖读函数　·　'+r.parts.length+' 个，'+r.segments+' 段</div>';
+      h+=r.parts.map(({k,found,h,rank})=>{
+        const t=fn[k],gu=D.groups[t.g],sub=found.length===1 && t.parts.length>1 ? ctx[found[0].topic] : gu.title;
+        const extra=found.length>1?' · '+found.length+' 段':'';
+        return '<details class="x-fn" data-key="'+k+'" id="entry-'+k+'"><summary><span class="x-id">'+String(t.order).padStart(3,'0')+'</span>'
+          +'<span><code>'+esc(t.n)+'</code><span class="x-sub">'+esc(sub)+' · '+esc(found[0].role)+extra+(t.ring?' · 合读 '+t.ring:'')+'</span></span>'
+          +'<span class="x-meters">'+stars(rank)+' '+nums(h)+' 行<span class="x-sub">'+lineName(t.a,t.b)+'</span></span></summary></details>';
+      }).join('');
+    }
+    if(r.unmatched.length) {
+      h+='<div class="x-banner">'+(scope===1?'上游测试对照 · 另列':'仅在原业务范围')+'</div><ul>'+
+        r.unmatched.map(([n,a,b,s,reason])=>'<li>'+source(f,a,b,n+' · '+lineName(a,b))+'　'+size(s)+' 行　'+esc(reason||'测试定位')+tip('计入 '+esc(s))+'</li>').join('')+'</ul>';
+    }
+    return h+'<div class="links">'+anchor('source-reader','换一个范围或函数 ↑')+'　'+anchor('scope-diff','本仓新旧对照')+'</div></div>';
+  }
+  const scroll=(el,focus=false)=>{
+    if(!el)return;
+    if (focus)el.focus({preventScroll:true});
+    requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));
+  };
+  function openFile(el){
+    if (!el.dataset.built) {
+      el.insertAdjacentHTML('beforeend',bodyFile(live.get(el.dataset.index)));
+      el.dataset.built='1';
+    }
+  }
+  function openFn(el) {
+    if (!el.dataset.built) {
+      const t=fn[el.dataset.key];
+      const pairs=live.get(t.f).parts.find(p=>p.k===t.id).found;
+      el.insertAdjacentHTML('beforeend','<div class="x-piece">'+fnDetails(t,pairs)+'</div>');
+      el.dataset.built='1';
+    }
+  }
+  catalogue.addEventListener('toggle', event=>{
+    const el=event.target;
+    if(!el.open||!el.isConnected)return;
+    if(el.classList.contains('x-file'))openFile(el);
+    else if(el.classList.contains('x-fn'))openFn(el);
+  },true);
+  function display(){
+    const [raw,star,c,group]=fields.map(el=>el.value);
+    const parts=lower(raw.trim()).split(/\s+/).filter(Boolean);
+    const stats={lines:0,func:0,seg:0,newly:0,tests:0};
+    live.clear();let text='';
+    for (const id of order) {
+      const f=files[id];
+      if(![f.old,f.orig,f.use][scope])continue;
+      const r=match(f,parts,star,c,group);
+      if(!r)continue;
+      live.set(id,r);
+      stats.lines+=r.total;stats.func+=r.parts.length;stats.seg+=r.segments;
+      stats.newly+=r.different;stats.tests+=r.historicTest;
+      text+='<details class="x-file" id="path-'+id+'" data-index="'+id+'">'+fileSummary(r)+'</details>';
+    }
+    const n=live.size;
+    catalogue.innerHTML=text||'<p class="note">没有匹配的文件。可以清除筛选，或试试另一个范围。</p>';
+    counter.dataset.net=stats.lines;
+    counter.dataset.total=n;
+    counter.dataset.defs=stats.func;
+    counter.dataset.pieces=stats.seg;
+    const extra=scope===2?'　·　其中 '+nums(stats.newly)+' 行在原业务范围外':scope===1?'　·　含测试 '+stats.tests+' 行':'　·　指定测试在原目录单列';
+    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope===2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra;
+    views.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===scope)));
+    $('xback').hidden=!previous;
+    const modeGuide=[
+      '原业务配置，保留原有接口和测试文件位置。查扩充后的实现请切换至“不去重8.2版本”。',
+      '主读、按需及测试沿用 8.2 的 105 个区段。后补衔接另列，原主读与衔接可在新旧差异中核对。',
+      '按本仓第一篇职责保留各分支。没有选中函数的接口文件只读约定。星级标在区段上，文件和函数显示当前最高等级。'
+    ];
+    const oldTests=c ? order.flatMap(id=>list(files[id].ranges).filter(x=>x[3]==='测试对照'&&x[6].concat(x[7]).includes(c)).map(x=>x[0])):[];
+    guide.innerHTML=tip(modeGuide[scope])+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
+  }
+  function clear() {fields.forEach(el=>{el.value='';});}
+  function atTarget(id) {
+    const k=fn[id],num=k?k.f:id;
+    const el=$('path-'+num);
+    if(!el)return;
+    openFile(el);el.open=true;
+    if (k) {
+      const e=$('entry-'+id); if(!e)return;
+      openFn(e); e.open=true;scroll(e.querySelector('summary'),true);
+    } else scroll(el.querySelector('summary'),true);
+  }
+  function go(id,origin) {
+    if (origin) previous={id:origin,scope,state:fields.map(el=>el.value),back:previous};
+    clear(); scope=fn[id] || files[id].use ? 2:0; display();atTarget(id);
+  }
+  function jump(){
+    const h=location.hash.slice(1);
+    if (h.startsWith('fn-') && fn[h.slice(3)]) {previous=null;go(h.slice(3));return;}
+    const key=h.slice(6);
+    if (anchors.includes(h) || h.startsWith('skill-') && all[key]) {
+      previous=null;clear();scope=anchors.includes(h)?anchors.indexOf(h):2;
+      if(all[key] && h.startsWith('skill-')){
+        fields[2].value=key;
+        if(!Object.values(fn).some(t=>t.parts.some(p=>p.topicKeys.includes(key))))scope=1;
+      }
+      display();scroll($('source-reader'));
+    }
+  }
+  catalogue.addEventListener('click',ev=>{
+    if(ev.target.closest('[data-pop]')) {$('xback').click();return;}
+    const ref=ev.target.closest('button[data-jump]');
+    if (!ref)return;
+    const el=ref.closest('.x-fn')||ref.closest('.x-file');
+    go(ref.dataset.jump,el.dataset.key||el.dataset.index);
+  });
+  $('xback').addEventListener('click',()=>{
+    if(!previous)return;
+    const {id,scope:old,state,back}=previous;
+    previous=back;scope=old;fields.forEach((e,i)=>{e.value=state[i];});display();atTarget(id);
+  });
+  $('xfold').addEventListener('click',()=>{display();scroll($('source-reader'));});
+  $('xreset').addEventListener('click',()=>{clear();display();});
+  fields.forEach(el=>el.addEventListener('input',ev=>{
+    if(!ev.isComposing) display();
+  }));
+  fields[0].addEventListener('compositionend',display);
+  views.forEach(el=>el.addEventListener('click',()=>{
+    previous=null;scope=Number(el.dataset.view);
+    history.replaceState(null,'','#'+anchors[scope]);
+    display();
+  }));
+  document.addEventListener('click',ev=>{
+    const l=ev.target.closest('a[href^="#"]');
+    if (l && l.hash===location.hash && (l.hash.startsWith('#fn-')||anchors.includes(l.hash.slice(1)))) {
+      ev.preventDefault();jump();
+    }
+  });
+  window.addEventListener('hashchange',jump);
+  display();jump();
+})();
+</script></body></html>

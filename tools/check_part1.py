@@ -6,7 +6,9 @@ from itertools import product
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from check_expand import check_expansion
 from part1 import (
+    xread,
     at,
     caps,
     css,
@@ -23,6 +25,7 @@ from part1 import (
 
 
 def check_volume(require):
+    check_expansion(xread, require)
     require(
         {p.stem for p in here.glob("*.json")}
         == set(keys) | {"capabilities", "references", "engineering", "route"},

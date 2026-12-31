@@ -1,0 +1,79 @@
+/* Inline extension. Type, ink, paper and margins are inherited from reader.css. */
+.chapter .x-focus,.chapter .x-views,.chapter .x-mini,.chapter .x-stars,.chapter .x-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .9rem;margin:.65rem 0}
+.chapter .x-focus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.28rem 1.2rem}
+.chapter .x-focus a{font:.9rem/1.65 var(--code);overflow-wrap:anywhere;border-top:1px solid var(--line);padding:.42rem .16rem}
+.chapter .x-case h2{margin-top:.3rem}
+.chapter .x-views{gap:.4rem;margin-bottom:.7rem}
+.chapter .x-views button,.chapter .x-mini button{font:600 .9rem/1.5 var(--ui);background:transparent;border:1px solid var(--line);color:var(--green);padding:.5rem .83rem;cursor:pointer;border-radius:.26rem}
+.chapter .x-views [aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--paper)}
+.chapter .x-views button:hover,.chapter .x-mini button:hover{border-color:var(--green)}
+.chapter .x-mini,.chapter .x-links,.chapter .x-stars{font:.84rem/1.6 var(--ui)}
+.chapter .x-mini button{font-size:.82rem;padding:.25rem .48rem}
+.chapter .x-filters{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(8.2rem,1fr);gap:.45rem .8rem}
+.chapter .x-filters label{display:flex;align-items:center;gap:.65rem;font:600 .86rem/1.55 var(--ui);color:var(--green);min-width:0}
+.chapter .x-filters input,.chapter .x-filters select{box-sizing:border-box;flex:1;min-width:0;width:1rem;max-width:100%;font:.91rem/1.52 var(--ui);border-radius:.22rem;padding:.48rem .48rem;color:var(--ink);background:#fffdf7;border:1px solid #a6b1a8;min-height:2.65rem}
+.chapter .x-filters select:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+.chapter .x-filters label:nth-of-type(4){grid-column:1/-1}
+.chapter .x-filters label:nth-of-type(3){grid-column:1/-1}
+.chapter .x-filters label:nth-of-type(3) select{margin-left:.86rem}
+.chapter #xbar{padding:.13rem 0 .3rem}
+.chapter #xcounts{font:.9rem/1.7 var(--ui);font-variant-numeric:tabular-nums;background:var(--tint);border-top:2px solid var(--green);padding:.5rem .75rem;margin:.16rem 0 .45rem}
+.chapter #xcounts b{color:var(--green);font-size:1rem}
+.chapter .x-id,.chapter .x-sub,.chapter .x-meters,.chapter .x-pos,.chapter .x-banner,.chapter .x-ref{font:.83rem/1.57 var(--ui)}
+.chapter .x-banner{color:var(--green);font-weight:650;padding:.7rem .05rem;border-bottom:1px solid var(--green);margin-top:.7rem}
+.chapter .x-rank{font:normal .87rem/1.4 var(--serif);letter-spacing:.025em;color:var(--terra)}
+.chapter .x-id{font-family:var(--code);color:var(--terra)}
+.chapter .x-sub{display:block;color:var(--muted);margin-top:.15rem}
+.chapter .x-meters{text-align:right;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chapter .x-meters .x-sub{font-size:.78rem}
+.chapter .x-meters .x-rank{display:inline-block;min-width:4.6rem;text-align:left}
+.chapter .x-file,.chapter .x-fn,.chapter .x-key,.chapter .x-compare,.chapter .x-legacy{border-bottom:1px solid var(--line);margin:0;scroll-margin-top:1rem}
+.chapter .x-file>summary,.chapter .x-fn>summary{display:grid;grid-template-columns:2rem minmax(0,1fr) auto 1rem;align-items:baseline;gap:.16rem .55rem;padding:.7rem .12rem;color:var(--ink);list-style:none}
+.chapter .x-file>summary:hover,.chapter .x-fn>summary:hover{background:var(--tint)}
+.chapter .x-file>summary::-webkit-details-marker,.chapter .x-fn>summary::-webkit-details-marker{display:none}
+.chapter .x-file>summary::after,.chapter .x-fn>summary::after{content:"＋";display:inline;color:var(--green);grid-column:4;grid-row:1}
+.chapter .x-file[open]>summary::after,.chapter .x-fn[open]>summary::after{content:"−"}
+.chapter .x-file[open]>summary,.chapter .x-fn[open]>summary{background:var(--tint)}
+.chapter .x-file span,.chapter .x-file code,.chapter .x-case a,.chapter .x-compare a{overflow-wrap:anywhere;min-width:0}
+.chapter .x-file summary code{font:600 .92rem/1.5 var(--code);color:var(--green)}
+.chapter .x-body,.chapter .x-piece{padding:.6rem .8rem 1rem;border-left:2px solid var(--line);overflow-wrap:anywhere;min-width:0}
+.chapter .x-piece{background:#fffcf3;border-color:var(--green)}
+.chapter .x-file dl,.chapter .x-ability dl{font-size:.96rem}
+.chapter .x-ability dl>div,.chapter .x-file dl>div{grid-template-columns:minmax(6.5rem,1fr) minmax(0,4fr)}
+.chapter .x-file li{font:.88rem/1.7 var(--ui);margin:.3rem 0}
+.chapter .x-ref{padding:0;background:none;border:0;text-align:left;cursor:pointer;color:var(--green);text-decoration:underline;text-underline-offset:.21rem;overflow-wrap:anywhere;min-height:1.55rem;max-width:100%}
+.chapter .x-ref:hover{color:var(--terra)}
+.chapter .x-more{margin:.35rem 0}
+.chapter .x-more>summary,.chapter .x-key>summary,.chapter .x-compare>summary,.chapter .x-legacy>summary{padding:.56rem 0;cursor:pointer;overflow-wrap:anywhere}
+.chapter .x-legacy>summary{font-size:1.05rem;padding:1.1rem 0}
+.chapter .x-legacy{border-top:1px solid var(--line);margin-top:1.2rem}
+.chapter .x-band{border-top:1px solid var(--line);padding:.8rem 0 .15rem;margin-top:.5rem}
+.chapter .x-pos{color:var(--green);margin-bottom:.4rem}
+.chapter .x-address{font:.82rem/1.65 var(--code)}
+.chapter .x-stars span{flex:1 0 auto;padding:.4rem 0;border-top:1px solid var(--line)}
+.chapter .x-stars b{color:var(--green)}
+@media(max-width:45rem){
+  .chapter .x-filters{grid-template-columns:1fr}
+  .chapter .x-filters label:nth-of-type(2) select{margin-left:1.72rem}
+  .chapter .x-filters input,.chapter .x-filters select{font-size:1rem}
+  .chapter .x-focus{grid-template-columns:minmax(0,1fr)}
+  .chapter .x-body,.chapter .x-piece{padding:.42rem .2rem .7rem .52rem}
+  .chapter .x-file>summary,.chapter .x-fn>summary{grid-template-columns:1.7rem minmax(0,1fr) 1rem;gap:.22rem .45rem}
+  .chapter .x-meters{grid-column:2;grid-row:2;text-align:left;font-size:.8rem;white-space:normal}
+  .chapter .x-meters .x-sub{display:inline;margin-left:.65rem}
+  .chapter .x-file>summary::after,.chapter .x-fn>summary::after{grid-column:3}
+  .chapter .x-ability dl>div,.chapter .x-file dl>div{grid-template-columns:minmax(0,1fr);gap:.1rem}
+  .chapter .x-views button{font-size:.85rem;padding:.52rem .6rem}
+  .chapter .x-mini{gap:.42rem .65rem}
+  .chapter .x-ref{min-height:1.85rem}
+}
+@media print{
+  .chapter #xbar,.chapter .x-mini,.chapter .x-targets,.chapter .x-links{display:none}
+  .chapter .x-body,.chapter .x-piece{padding:.25rem;border:0}
+  .chapter .x-file>summary,.chapter .x-fn>summary{break-after:avoid}
+  .chapter .x-file,.chapter .x-fn{break-inside:auto}
+}
+.chapter .x-question{font-size:1.12rem;line-height:1.7;color:var(--green);font-weight:650;letter-spacing:.01em;margin:.48rem 0}
+.chapter .x-file .x-links{overflow-wrap:anywhere}
+.chapter .x-body>button[data-pop],.chapter .x-piece>button[data-pop]{padding:.2rem .5rem;background:var(--tint);font-weight:bold}
+@media(min-width:67rem){.chapter .x-filters{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.chapter .x-filters label:nth-of-type(3),.chapter .x-filters label:nth-of-type(4){grid-column:auto}}

@@ -6,6 +6,7 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
+from expand import Expansion
 
 base = Path(__file__).resolve().parents[1]
 here = base / "content" / "part-1"
@@ -30,8 +31,8 @@ keys = (
 )
 guides = {g["key"]: g for g in map(load, keys)}
 caps = load("capabilities")
-css = "\n".join((theme / f).read_text("utf-8") for f in ["reader.css", "part1.css"])
-js = (theme / "part1.js").read_text("utf-8")
+css = "\n".join((theme / f).read_text("utf-8") for f in ["reader.css", "part1.css", "expand.css"])
+js = "\n".join((theme / v).read_text("utf-8") for v in ("part1.js", "expand.js"))
 
 
 def e(s):
@@ -104,6 +105,7 @@ def page(title, body, nav, active="guide", pager=""):
         ("home", "index.html", "第一篇"),
         ("route", "route.html", "学习路线"),
         ("guide", "index.html#guides", "九份指南"),
+        ("contrast", "contrast.html", "同题对读"),
         ("design", "engineering.html", "综合工程"),
         ("matrix", "abilities.html", "能力索引"),
     ]
@@ -516,23 +518,27 @@ def readpage(g):
         title,
         subtitle,
         d["导语"],
-        numbers
+        xread.hero(g["key"], grid)
         + '<div class="links">'
-        + a("#catalog", "打开文件目录 ↓", "primary")
-        + a("#first", "从哪里开始")
+        + a("#expanded", "不去重8.2版本 ↓", "primary")
+        + a("#source-reader", "三种范围与筛选")
+        + a("#catalog", "查原目录")
+        + a("#first", "原业务链")
         + a("#verify", "怎样验收")
         + a(ref(g), "固定版本 ↗")
         + "</div>",
     )
     slot = [
-        ("first", "先看业务链"),
-        ("catalog", str(N["全表"]) + " 个文件"),
+        ("focus", "从问题进入"), ("source-reader", "三种范围与筛选"),
+        ("side-by-side", "同题对读"), ("scope-diff", "新旧用量"),
+        ("first", "原业务链"),
+        ("catalog", "原目录 · " + str(N["全表"]) + " 份"),
         ("verify", "独立验收"),
         ("scope", "统计边界与版本"),
     ]
     side = (
         navlinks(slot)
-        + '<div class="guide-nav"><div class="aside-title">8.2 选段所在文件</div>'
+        + '<div class="guide-nav"><div class="aside-title">8.2 选段 · 原编号</div>'
         + "".join(a("#f" + f["id"], f["id"] + "　" + f["role"]) for f in g["files"] if f["selected"])
         + '<div class="aside-title">相关内容</div>'
         + a("route.html#repo-" + g["key"], "路线中的位置")
@@ -626,7 +632,7 @@ def readpage(g):
     controls += "".join(details_for(g, f, rows) for f in g["files"])
     catalog = section(
         "catalog",
-        "从底向上读源码",
+        "原目录与原编号",
         controls
         + '<div class="tools"><button type="button" id="fold">收起已展开的文件</button>'
         + a("#catalog", "回到筛选栏")
@@ -714,7 +720,7 @@ def readpage(g):
     )
     scope = section(
         "scope",
-        "数清范围，保留边界",
+        "原范围、配置与许可",
         data
         + p(
             "净行限函数定义，包含签名和括号，剔除纯注释、空行及预处理指令。只看接口时可以是 0 行。首读建议未抵扣个人经验。",
@@ -733,7 +739,10 @@ def readpage(g):
     return page(
         g["name"] + " · 从底向上源码阅读指南",
         hero,
-        (side, first + catalog + verify + scope),
+        (side, xread.focus(g["key"]) + xread.reader(g["key"])
+         + xread.contrast_for(g["key"]) + xread.difference(g["key"], table)
+         + '<details class="x-legacy"><summary>原 8.3 指南 · 按旧编号查业务链与全部区段</summary>'
+         + numbers + first + catalog + "</details>" + verify + scope),
         pager=pager,
     )
 
@@ -742,6 +751,7 @@ def readpage(g):
 route = load("route")
 steps = {s["id"]: s for s in route}
 sources = load("references")
+xread = Expansion(guides, caps, sources)
 locs = {x[0]: (g, f, x) for g in guides.values() for f in g["files"] for x in f["loc"]}
 at = {x: t["id"] for t in route for x in t["spans"]}
 
@@ -901,6 +911,8 @@ def showstep(t):
             "22": "先沿驱动替身走到独立读回，随后换板卡和测量方法。",
         }[ident]
         value += p(focus, "note")
+    if xread.links(t["caps"]):
+        value += p("扩充对读　" + xread.links(t["caps"]), "note")
     go = a("engineering.html#step-" + ident, "对应的工程职责") + "　" + a("#phases", "阶段总览")
     if ident.isdigit() and int(ident) < 24:
         go += "　" + stepref(str(int(ident) + 1).zfill(2), True, True)
@@ -938,7 +950,7 @@ def branch_cost():
     )
     return (
         p(
-            "勾选想核算的分支。主干固定计入，按需和上游测试另列。即使无需新增指定行，专业标注、系统环境和排错成本仍可能很高。"
+            "本试算保留原 8.3 范围。另见" + a("index.html#expansion", "8.3A 各仓可对读的代码量") + "。两种范围有重叠，请勿直接相加。勾选想核算的分支。主干固定计入，按需和上游测试另列。即使无需新增指定行，专业标注、系统环境和排错成本仍可能很高。"
         )
         + '<div class="cost-pick"><details><summary>选择要合并的分支</summary><div class="choices">'
         + choice
@@ -967,6 +979,7 @@ def route_page():
         grid([("主干任务", 24), ("主干能力", 72), ("分支任务", 15), ("主干主读与衔接净行", 5445)])
         + '<div class="links">'
         + a("#step-01", "打开第一个任务 ↓")
+        + a("contrast.html#future", "8.3A 对读与阅读成本")
         + a("#cost", "估算新增阅读量")
         + a("#byrepo", "从项目反查")
         + a("engineering.html", "查看综合工程")
@@ -1127,7 +1140,10 @@ def build_capability(k, c):
         ),
         ("子问题", basis),
         ("原始依据", refs),
-        ("教材边界", txt("status") + "。" + txt("basis")),
+        ("企业主题", e(xread.topic(k))),
+        ("8.3A 阅读入口", xread.by_cap(k)),
+        ("同题对读", xread.links([k])),
+        ("8.2 教材边界", txt("status") + "。" + txt("basis")),
         ("目标机制", " · ".join(seg(x) for x in c["direct"])),
         ("仅作对照", " · ".join(seg(x) for x in c["indirect"])),
         ("工程观察", txt("proof") + "。" + txt("limit")),
@@ -1189,11 +1205,12 @@ def ability_page():
     header = head(
         "一项能力，如何独立验收",
         "第一篇　/　技术能力索引",
-        "从具体问题查先修、源码、企业线索与工程边界。找不到合适的实现时，保留独立设计任务。",
+        "从问题查先修与工程边界。下方统计保留 8.2 原判。扩充后在语音转写、语音反馈和多模态输入三项找到静态局部实现，工程仍待证。",
         grid([("局部支持", 61), ("原理可迁移", 32), ("已证限定缺口", 4), ("证据不足", 15)])
         + '<div class="links">'
         + a("#find", "按主题筛选 ↓")
         + a("#bounds", "读懂证据范围")
+        + a("contrast.html#missing", "8.3A 新线索和缺口")
         + a("engineering.html#p5", "五项独立设计")
         + "</div>",
     )
@@ -1491,6 +1508,7 @@ def p5_section():
             + dl(
                 [
                     ("独立责任", e(r["task"])),
+                    ("对照实现", xread.links([k])),
                     ("独立真值", e(r["truth"])),
                     ("最低条件", e(r["require"])),
                     ("迁移要求", e(r["transfer"])),
@@ -1696,6 +1714,7 @@ def phase_map():
                     ("分段归因", jumplist("part", m["parts"], "分")),
                     ("跨篇接口", jumplist("cross", m["cross"], "接")),
                     ("能力与依据", caplist(r["caps"])),
+                    ("8.3A 同题对读", xread.links(r["caps"])),
                 ]
             )
             t += block(
@@ -1715,6 +1734,7 @@ def engineering_page():
         grid([("职责模块", 18), ("独立设计目标", 5), ("联合情形", 18), ("分段检查", 16)])
         + '<div class="links">'
         + a("#decision", "试一次对账判断 ↓")
+        + a("contrast.html#missing", "源码边界与独立补法")
         + a("#p5", "看五项验收")
         + a("#roadmap", "从路线查工程")
         + a("#cross", "第二篇接口")
@@ -1756,6 +1776,7 @@ def engineering_page():
 def pages():
     result = volume_pages()
     result["part-1/index.html"] = landing()
+    result["part-1/contrast.html"] = xread.comparison(page, head, navlinks, grid, caplist)
     result["part-1/engineering.html"] = engineering_page()
     return result
 
@@ -1767,13 +1788,15 @@ def landing():
         "模型说“工单已经建好”。你能沿着源码找到实际执行的位置，再从接收端核实它只提交了一次吗？先用一条只读查询看清行动循环，随后加入资料、权限、恢复与设备。",
         '<div class="links">'
         + a("route.html#step-01", "从第一项任务开始 →", "primary")
+        + a("#expansion", "不去重8.2版本 ↓")
         + a("#guides", "打开九份指南 ↓")
+        + a("contrast.html", "21 个同题对读")
         + a("engineering.html#decision", "试一次业务对账")
         + "</div>",
     )
     order = list(guides.values())
     side = (
-        navlinks([("start", "从哪里开始"), ("guides", "九份源码指南")])
+        navlinks([("expansion", "8.3A · 新旧对比"), ("start", "从哪里开始"), ("guides", "九份源码指南")])
         + "".join(a("#book-" + g["key"], g["name"]) for g in order)
         + navlinks([("compare", "读多少代码"), ("method", "版本与计量"), ("verify", "怎样确认掌握")])
     )
@@ -1808,9 +1831,9 @@ def landing():
         "先应用后算法。第一篇以独立设计和交付纯 C Agent Harness 为目标。先用受控提议或外部模型与向量接口，第二篇再实现自己的简化推理引擎并接回。",
         "note",
     )
-    out = section("start", "按你手上的问题进入", intro)
+    out = xread.landing(table, grid) + section("start", "按你手上的问题进入", intro)
     t = p(
-        "每份指南先讲业务现象和调用链，再从 001 开始，按真实相对路径列出核心文件。点击「只看 8.2 选定文件」可以缩小范围，编号和前置不变。"
+        "每份指南从一个业务问题进入。下方数字与选段沿用原 8.3 口径。打开指南后，从 001 开始按文件依赖对照三种范围。"
     )
     t += p(
         "优先级反映技术与目标工作的关系。仓内读法看文件编号，跨仓学习顺序请看路线。一次只取需要的实现。",
@@ -1891,7 +1914,7 @@ def landing():
         "8.2 选定 63 份文件中的 105 个区段，8.3 为三条完整限定链补看 33 段，另涉及 5 份文件。主读与衔接合计 5,543 行，其中 98 行为按岗启用的定时投递。只取主干的主读与衔接是 5,445 行。全取再加按需和测试对照为 6,906 行。"
     )
     summary += p(a("route.html#cost", "勾选分支，试算阅读量 →"), "links")
-    out += section("compare", "从九仓业务范围缩到实际选段", summary)
+    out += section("compare", "原 8.3 阅读量与学习路径", summary)
     method = dl(
         [
             (
@@ -1920,7 +1943,7 @@ def landing():
             ),
         ]
     )
-    out += section("method", "这份目录怎样得出", method)
+    out += section("method", "原目录与版本口径", method)
     right = p(
         "顺着源码解释一遍，只是第一步。合上源码独立设计，在同一笔业务上核实宿主动作、幂等执行、对账、断点恢复与真实终态。换一个未见过的任务，记录独立排错和延迟复测结果。"
     )
