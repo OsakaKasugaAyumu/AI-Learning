@@ -163,6 +163,10 @@
   }
   let scope=0, previous=null;
   const live = new Map();
+  // Native fragment scrolling at first load may happen after the initial script.
+  // Anchor the fragment at the actual heading while its record is visible.
+  const locations = $('source-reader').querySelector('.x-targets');
+  const locators = [...locations.querySelectorAll('span[id^="fn-"]')];
   const portion = p=>[p.old,p.picked,p.h][scope];
   const rescope = n => [D.count.旧目录,D.count.原选定,D.count.新版][n];
   function classify(f) {
@@ -290,6 +294,7 @@
     const [raw,star,c,group]=fields.map(el=>el.value);
     const parts=lower(raw.trim()).split(/\s+/).filter(Boolean);
     const stats={lines:0,func:0,seg:0,newly:0,tests:0};
+    for (const marker of locators) if(marker.parentElement!==locations) locations.append(marker);
     live.clear();let text='';
     for (const id of order) {
       const f=files[id];
@@ -327,7 +332,10 @@
     openFile(el);el.open=true;
     if (k) {
       const e=$('entry-'+id); if(!e)return;
-      openFn(e); e.open=true;scroll(e.querySelector('summary'),true);
+      const label=e.querySelector('summary');
+      const marker=$('fn-'+id);
+      if(marker) label.prepend(marker);
+      openFn(e); e.open=true;scroll(label,true);
     } else scroll(el.querySelector('summary'),true);
   }
   function go(id,origin) {
@@ -377,5 +385,13 @@
     }
   });
   window.addEventListener('hashchange',jump);
+  window.addEventListener('pageshow',() => {
+    const target=location.hash.slice(1);
+    if(!target.startsWith('fn-'))return;
+    const label=$('entry-'+target.slice(3))?.querySelector('summary');
+    if(label)requestAnimationFrame(()=> {
+      if(label.isConnected && label.parentElement.open && target===location.hash.slice(1))scroll(label);
+    });
+  });
   display();jump();
 })();

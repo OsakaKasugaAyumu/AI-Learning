@@ -77,3 +77,5 @@
 .chapter .x-file .x-links{overflow-wrap:anywhere}
 .chapter .x-body>button[data-pop],.chapter .x-piece>button[data-pop]{padding:.2rem .5rem;background:var(--tint);font-weight:bold}
 @media(min-width:67rem){.chapter .x-filters{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.chapter .x-filters label:nth-of-type(3),.chapter .x-filters label:nth-of-type(4){grid-column:auto}}
+.chapter .x-fn>summary{position:relative}
+.chapter .x-fn>summary>span[id^="fn-"]{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;scroll-margin-top:1rem}
