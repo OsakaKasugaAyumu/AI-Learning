@@ -120,7 +120,7 @@ def first_read(volume):
                f'{quote(path)}#L{step["a"]}-L{step["b"]}')
         steps.append(
             '<li><h3>' + escape(step["title"]) + '</h3>'
-            '<a href="#fn-' + k + '"><code>' + escape(t["n"]) + '</code></a>'
+            '<a href="#study-' + k + '"><code>' + escape(t["n"]) + '</code></a>'
             '<div class="x-place">' + t["f"] + ' · ' + escape(path)
             + '　<a href="' + url + '">' + line_range + ' ↗</a>　' + str(step["lines"]) + ' 净行</div>'
             '<p>' + escape(step["focus"]) + escape(step["limit"]) + '</p></li>'
@@ -139,7 +139,7 @@ def first_read(volume):
         '<details class="x-key"><summary>怎样补全这条链？100 行与原选段有什么关系？</summary>'
         '<p>上述 100 行含 68 行原选段、23 行衔接和 9 行扩充。五个函数完整计 215 净行。'
         '第一遍暂时把钩子、模型输入、通知和持久化当作接口，保留进一步查证的入口。</p>'
-        '<p>回到 <a href="#fn-03f0001">loop_run_active</a>。先补 L417–453 的取消、暂停与继续，再看 L250–377。'
+        '<p>回到 <a href="#study-03f0001">loop_run_active</a>。先补 L417–453 的取消、暂停与继续，再看 L250–377。'
         'L263 的轮数限制何时生效，L334 为什么回退轮号，是否还需要另算重试预算？</p>'
         '<p>本仓旧实验只在固定响应与禁用读取的条件下观察到没有实际打开文件并回填拒绝。'
         '相同的会话记录可能对应未发送或已经生效但回执丢失。业务提交次数须另查接收方记录。</p>'

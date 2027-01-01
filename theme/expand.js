@@ -6,9 +6,22 @@
   const D = JSON.parse($('xdata').content.textContent);
   const order = Object.keys(D.files).sort(); // '100' etc. are integer-like object keys.
   const files = D.files, fn = D.fn, all = D.caps, ctx = D.labels;
-  const names = ['全部业务逻辑代码', '8.2 选定代码', '不去重8.2版本'];
+  const deep=D.deep;
+  const topics=deep ? deep.topics : {};
+  for (const [id,g] of Object.entries(topics)) {
+    for (const k of g.keys) {
+      const t=fn[k];
+      if(t.study)throw Error('重复的功能归属 '+k);
+      t.study=id;
+      if(deep.cuts[k])t.cut=intervals(deep.cuts[k]);
+    }
+  }
   const anchors = ['original', 'selected82', 'expanded'];
   const fields = ['xquery', 'xstar', 'xcap', 'xgroup', 'xrelation'].map($);
+  if(deep){
+    anchors.push('deep');
+    fields.push($('xdtopic'),$('xdstage'));
+  }
   const views = Array.from($('xbar').querySelectorAll('[data-view]'));
   const catalogue = $('xlist'), guide = $('xguide'), counter = $('xcounts');
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -93,6 +106,10 @@
       const t=fn[k], g=D.groups[t.g];
       const base=[t.n,t.id,t.g,g.title,t.ask||'',...list(t.types), ...list(t.args), ...list(t.write)].join(' ');
       for (const p of t.parts) {
+        if(t.study){
+          p.deepRuns = t.cut ? intersect(p.s,t.cut) : p.s;
+          p.deepNet = size(p.deepRuns);
+        }
         p.z = uniq(p.z);
         p.old = size(p.r); p.picked=size(p.e); p.alt=size(p.v);
         p.topicKeys = uniq([...p.c, ...list(t.notes).map(u=>u[0]), ...p.z.flatMap(z => {
@@ -105,8 +122,13 @@
     addresses[id]=[whole.reduce((n,p)=>n+p.old,0)+list(f.extra).reduce((n,e)=>n+size(e[3]),0),
       whole.reduce((n,p)=>n+p.picked,0)+list(f.test).reduce((n,e)=>n+size(e[3]),0),
       whole.reduce((n,p)=>n+p.h,0)];
+    f.studyNet=whole.reduce((n,p)=>n+(p.deepNet||0),0);
     if (addresses[id].some((n,j)=>n!==f.tot[j])) throw Error('目录行数不一致 '+id);
   }
+  if (deep && (order.reduce((n,k)=>n+files[k].studyNet,0)!==deep.lines ||
+     order.filter(k=>files[k].studyNet).length!==deep.files)) throw Error('选读复算不一致');
+  const topicName=t=>t.study+' '+topics[t.study].title;
+  const showBounds=t=>scope===3 && t.cut ? [t.cut[0][0],t.cut[t.cut.length-1][1]] : [t.a,t.b];
   function job(c) {
     const j=c.field;
     const pairs=[['direct','字段主题'],['excerpt','摘录'],['derived','工程推导']];
@@ -158,16 +180,26 @@
         return '<li>'+fnRef(k)+'　'+where+'</li>';
       }).join('');
     };
-    const call=list(t.call), from=list(reverse[t.id]);
+    const inside=ln=>scope!==3||!t.cut||t.cut.some(([a,b])=>a<=ln&&ln<=b);
+    const call=list(t.call).filter(x=>inside(x[1])), from=list(reverse[t.id]);
     const staticList=[
       [call,'本函数依赖',false],[from,'谁使用它',true]
     ].filter(([v])=>v.length).map(([v,label,r])=>more(label+' · '+uniq(v.map(x=>x[0])).length+' 个',tip('点击函数名查实现，右边的行号打开使用处。静态引用不保证这次运行进入该分支。')+'<ul>'+draw(v,r)+'</ul>')).join('');
-    const other=list(t.other),decl=list(t.decl);
+    const other=list(t.other).filter(x=>inside(x[0])),decl=list(t.decl).filter(x=>inside(x[3]));
     const outer=other.length?more('接口及动态目标待核 · '+other.length,'<ul>'+other.map(([l,n,r])=>'<li>'+mono(n)+'　'+source(f,l)+'　'+esc(r)+'</li>').join('')+'</ul>'):'';
     const declarations=decl.length?more('前置类型和契约 · '+decl.length,'<ul>'+decl.map(([id,n,l,r])=>'<li>'+fileRef(id)+'　'+mono(n)+' '+source(files[id],l)+' → '+source(f,r)+'</li>').join('')+'</ul>'):'';
     const symbols=row('入口参数',terms(t.args))+row('类型线索',terms(t.types))+row('读字段',terms(t.read))
       +row('写字段',terms(t.write))+row('返回符号',terms(t.returns));
-    let out='<div class="x-links">'+esc(f.id+' · '+f.p)+'　'+source(f,t.a,t.b)+'　'+anchor('source-reader','筛选与返回')+'</div>';
+    let out='<div class="x-links">'+esc(f.id+' · '+f.p)+'　'+source(f,...showBounds(t))+'　'+anchor('source-reader','筛选与返回')+'</div>';
+    if(t.study) {
+      const group=topics[t.study];
+      const related=group.caps.map(z=>link('gaps.html#gap-'+z,z+' '+D.titles[z])).join('　');
+      out+=tip(anchor('feature-'+t.study,topicName(t))+'　'+esc(group.stage)+'　'+anchor('read-'+t.study,'只看本组'));
+      if(scope===3){
+        out+=more('本组学习目标和技术缺口',tip('以下为整组功能的研究范围。每个函数只承担部分职责。区段知识点和星级沿用原扩充版。')+related);
+        if(t.cut)out+='<p class="note">本次只读 '+esc(deep.cuts[t.id])+' 行的浏览器启动确认。完整函数见 '+anchor('fn-'+t.id,'原扩充范围')+'。</p>';
+      }else out+=tip(anchor('study-'+t.id,'查看深读范围和选段'));
+    }
     if(previous) out+='<button type="button" class="x-ref" data-pop>← 返回刚才的位置</button>';
     if(t.first) out+='<p class="x-links">'+anchor('first-read','← 返回 hax 五处首读')+'</p>';
     out+='<p class="stamp">'+esc(t.g)+'　'+esc(g.title)+'</p>';
@@ -179,23 +211,23 @@
     out+=more('这组函数共同解决什么问题', '<p>'+esc(g.job)+'</p>'+tip('对读　'+esc(g.why)+'。'+esc(t.role)+'。各函数只承担其中一部分。'));
     out+=tip('下列静态线索按完整函数列出，可能超出本次筛选。');
     if (t.ring) out+=tip('函数合读组 '+t.ring+'　先读相互调用的接口，再回查状态和退出条件。');
-    if (symbols) out+=more('核对入参、字段、状态和返回值','<dl>'+symbols+'</dl>');
+    if (symbols && !(scope===3 && t.cut)) out+=more('核对入参、字段、状态和返回值','<dl>'+symbols+'</dl>');
     for (const [c,q,n] of list(t.notes)) out+='<p class="note">'+esc(c+'　'+q+' '+n)+'</p>';
     out+=parts.map(p=>{
       const net=portion(p);
       const marks1=marks(f,p);
       const tag=ctx[p.topic];
-      const positions=scope===0?p.r:scope===1?(p.matchRuns || p.e):p.s;
+      const positions=scope===0?p.r:scope===1?(p.matchRuns || p.e):scope===3?p.deepRuns:p.s;
       const seg=intervals(positions);
-      const shown=scope===1 && seg.length ? source(f,seg[0][0],seg[seg.length-1][1]) : source(f,p.a,p.b);
+      const shown=(scope===1 || (scope===3 && t.cut)) && seg.length ? source(f,seg[0][0],seg[seg.length-1][1]) : source(f,p.a,p.b);
       const reading=p.only ? '原定位相交　'+esc(p.only)+' · '+esc(p.relation) :
         '职责主题　'+p.c.map(k=>esc(k+' '+D.titles[k])).join('、');
       const weight=ctx[p.why].startsWith('该处直接决定')?'核对本段与关键决策的关系，区分委托入口、校验与实际执行':ctx[p.why];
       const lines=(scope!==2 ? '本范围实际计入 '+positions+'。' : '')+'扩充净行位置 '+p.s+'。'+(p.v ? '静态条件外或待核 '+p.v+'。':'');
       return '<div class="x-band"><div class="x-pos">'+stars(p.star)+' '+shown+'　'+net+' 行　'+esc(p.note)+' · '+esc(p.role)+'</div>'
         +tip(reading)
-        +'<p>'+esc(t.scopeNote && t.parts.length===1 ? ctx[p.q] : tag)+'</p>'
-        +tip(esc(weight)+'。'+(t.scopeNote && t.parts.length===1 ? '' : esc(ctx[p.q])+'。'))
+        +'<p>'+esc(p.cut ? '观察交互线程何时收到请求，怎样提问与返回答复。' : t.scopeNote && t.parts.length===1 ? ctx[p.q] : tag)+'</p>'
+        +tip(p.cut?'局部确认不保证所有工具经过审批。':esc(weight)+'。'+(t.scopeNote && t.parts.length===1 ? '' : esc(ctx[p.q])+'。'))
         +tip('扩充 '+p.h+' · 原业务 '+p.old+' · 原选段 '+p.picked+' · 主读及衔接 '+(p.w+p.m)+' · 静态条件可见 '+(p.h-p.alt)+' 行。')
         +(p.z.length?tip('相交原定位　'+p.z.map(z=>anchor(z,z)).join(' · ')):'')
         +more('计量位置与分支线索',tip('区段跨度和净行有别。仅按下列有效物理地址计入。条件、唤醒与释放依据静态特征定位，需回到源码核理由。')+'<p class="x-address">'+esc(lines)+'</p>'+(marks1?'<dl>'+marks1+'</dl>':''))
@@ -206,14 +238,14 @@
     out+='<div class="links">'+anchor('source-reader','返回筛选')+link('contrast.html','同题对读')+source(f,t.a,t.b,'函数全段 ↗')+'</div>';
     return out;
   }
-  let scope=0, previous=null;
+  let scope=deep ? 3 : 0, previous=null;
   const live = new Map();
   // Native fragment scrolling at first load may happen after the initial script.
   // Anchor the fragment at the actual heading while its record is visible.
   const locations = $('source-reader').querySelector('.x-targets');
-  const locators = [...locations.querySelectorAll('span[id^="fn-"]')];
-  const portion = p=>[p.old,p.matchRuns ? size(p.matchRuns) : p.picked,p.h][scope];
-  const rescope = n => [D.count.旧目录,D.count.原选定,D.count.新版][n];
+  const locators = [...locations.querySelectorAll('span[id^="fn-"],span[id^="study-"]')];
+  const portion = p=>[p.old,p.matchRuns ? size(p.matchRuns) : p.picked,p.h,p.deepNet||0][scope];
+  const rescope = n => [D.count.旧目录,D.count.原选定,D.count.新版,deep?.files][n];
   function classify(f) {
     if(scope===1) return list(f.ranges).filter(a=>a[3]!=='接线').map(a=>a[0]+' '+a[3]).join(' · ');
     const titles=uniq(list(f.k).map(k=>D.groups[fn[k].g].title));
@@ -237,10 +269,13 @@
     }
     for (const k of list(f.k)) {
       const t=fn[k];
+      if(scope===3 && (!t.study || fields[5].value && fields[5].value!==t.study ||
+         fields[6].value && fields[6].value!==topics[t.study].stage))continue;
+      const groupWords=scope===3 ? ' '+lower(topicName(t)) : '';
       if ((group && t.g!==group) || !exact.every(word=>word===lower(t.n)||word===lower(k)))continue;
       const found=[];
       for (const p of t.parts) {
-        if (!portion(p) || !pass(p.terms))continue;
+        if (!portion(p) || !pass(p.terms+groupWords))continue;
         if (star && !(star.endsWith('+') ? p.star>=Number(star[0]):p.star===Number(star)))continue;
         if (mask) {
           const pos=intersect(p.e,mask.all);
@@ -250,6 +285,12 @@
           const relation=directHit && nearHit?'目标与相邻对照':directHit?'目标机制':'相邻对照';
           const z=uniq(mask.included.filter(r=>intersect(pos,intervals(r[8]))).map(r=>r[0]));
           found.push({...p,matchRuns:pos,only:cap,relation,z});
+        } else if(scope===3 && t.cut) {
+          const local=topics[t.study].caps;
+          if(!cap || local.includes(cap)){
+            const trace=Object.fromEntries(Object.entries(p.trace).map(([k,r])=>[k,intersect(r,t.cut)]).filter(([,r])=>r));
+            found.push({...p,c:local,topicKeys:local,role:'浏览器启动确认',trace,cut:true});
+          }
         } else if(!cap||p.topicKeys.includes(cap)) found.push(p);
       }
       if (!found.length)continue;
@@ -275,11 +316,15 @@
     }
     let legend=classify(f);
     const searchFiles = !query.length || pass(lower([legend,...list(f.ranges).map(r=>r[4])].join(' ')));
-    const interfaceOnly = !f.tot[scope] && searchFiles && !star&&!cap&&!group&&!exact.length;
+    const interfaceOnly = scope!==3 && !f.tot[scope] && searchFiles && !star&&!cap&&!group&&!exact.length;
     if(!total&&!interfaceOnly)return null;
     if(parts.length && (star||cap||group||query.length)){
       const headings=uniq(parts.map(p=>D.groups[fn[p.k].g].title));
       legend=headings.slice(0,2).join('、')+(headings.length>2?' 等 '+headings.length+' 组':'');
+    }
+    if(scope===3) {
+      const choices=uniq(parts.map(p=>topicName(fn[p.k])));
+      legend=choices.slice(0,2).join('、')+(choices.length>2?' 等 '+choices.length+' 组':'');
     }
     return {f,parts,unmatched,total,max,different,historicTest,legend,segments,direct,near};
   }
@@ -322,11 +367,11 @@
     if (r.parts.length) {
       h+='<div class="x-banner">按依赖读函数　·　'+r.parts.length+' 个，'+r.segments+' 段</div>';
       h+=r.parts.map(({k,found,h,rank})=>{
-        const t=fn[k],gu=D.groups[t.g],sub=found.length===1 && t.parts.length>1 ? ctx[found[0].topic] : gu.title;
-        const extra=found.length>1?' · '+found.length+' 段':'';
+        const t=fn[k],gu=D.groups[t.g],sub=scope===3 && t.cut?topics[t.study].title:found.length===1 && t.parts.length>1 ? ctx[found[0].topic] : gu.title;
+        const extra=(found.length>1?' · '+found.length+' 段':'')+(scope===3?' · '+t.study:'');
         return '<details class="x-fn" data-key="'+k+'" id="entry-'+k+'"><summary><span class="x-id">'+String(t.order).padStart(3,'0')+'</span>'
           +'<span><code>'+esc(t.n)+'</code><span class="x-sub">'+esc(sub)+' · '+esc(found[0].role)+extra+(t.ring?' · 合读 '+t.ring:'')+'</span></span>'
-          +'<span class="x-meters">'+stars(rank)+' '+nums(h)+' 行<span class="x-sub">'+lineName(t.a,t.b)+'</span></span></summary></details>';
+          +'<span class="x-meters">'+stars(rank)+' '+nums(h)+' 行<span class="x-sub">'+lineName(...showBounds(t))+'</span></span></summary></details>';
       }).join('');
     }
     if(r.unmatched.length) {
@@ -373,7 +418,7 @@
     live.clear();let text='';
     for (const id of order) {
       const f=files[id];
-      if(![f.old,f.orig,f.use][scope])continue;
+      if(![f.old,f.orig,f.use,f.studyNet][scope])continue;
       const r=match(f,parts,star,c,group);
       if(!r)continue;
       live.set(id,r);
@@ -382,10 +427,13 @@
       text+='<details class="x-file" id="path-'+id+'" data-index="'+id+'">'+fileSummary(r)+'</details>';
     }
     const n=live.size;
+    if(scope===3 && !n && fields[6].value && fields[5].value && topics[fields[5].value].stage!==fields[6].value){
+      catalogue.setAttribute('data-conflict','stage');
+    }else catalogue.removeAttribute('data-conflict');
     const offer=precise && Object.values(fn).some(t=>t.parts.some(p=>p.topicKeys.includes(c)));
     const empty=offer ? '在当前条件下没有 8.2 原定位。可改看扩充版的同题实现，近似主题不代表已经验证。'
       : '没有匹配的文件。可以清除筛选，或试试另一个范围。';
-    catalogue.innerHTML=text||'<p class="note">'+empty+(offer?
+    catalogue.innerHTML=text||'<p class="note">'+(catalogue.dataset.conflict ? '此功能组属于「'+esc(topics[fields[5].value].stage)+'」，请更改阅读层次。' : empty)+(offer?
       ' <button class="x-ref" type="button" data-recover="'+esc(c)+'">查看 '+esc(c)+' 的扩充关联，清除其余筛选</button>':'')+'</p>';
     counter.dataset.net=stats.lines;
     counter.dataset.total=n;
@@ -393,20 +441,29 @@
     counter.dataset.near=stats.near;
     counter.dataset.defs=stats.func;
     counter.dataset.pieces=stats.seg;
-    const extra=scope===2?'　·　其中 '+nums(stats.newly)+' 行在原业务范围外':scope===1?'　·　含测试 '+stats.tests+' 行':'　·　指定测试在原目录单列';
-    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope===2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra+
+    const percent=(num,den)=>(Math.round(num*10000/den)/100).toFixed(2)+'%';
+    const extra=scope===3?'　·　占自有 C 实现 '+percent(stats.lines,deep.own)+'　·　占本次选读 '+percent(stats.lines,deep.lines):
+      scope===2?'　·　其中 '+nums(stats.newly)+' 行在原业务范围外':scope===1?'　·　含测试 '+stats.tests+' 行':'　·　指定测试在原目录单列';
+    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope>=2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra+
       (precise?'<div class="x-split">'+esc(c)+'　原目标 '+nums(stats.direct)+' 行　·　相邻对照 '+nums(stats.near)+' 行</div>':'');
-    views.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===scope)));
+    views.forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.view)===scope)));
+    if(deep){
+      $('dwhere').hidden=scope!==3;
+      $('dstep').hidden=scope!==3;
+    }
     $('xback').hidden=!previous;
     const modeGuide=[
       '原业务配置，保留原有接口和测试文件位置。查扩充后的实现请切换至“不去重8.2版本”。',
       '主读、按需及测试沿用 8.2 的 105 个区段。后补衔接另列，原主读与衔接可在新旧差异中核对。',
-      '按本仓第一篇职责保留各分支。没有选中函数的接口文件只读约定。星级标在区段上，文件和函数显示当前最高等级。'
+      '按本仓第一篇职责保留各分支。没有选中函数的接口文件只读约定。星级标在区段上，文件和函数显示当前最高等级。',
+      '只计本次选中的实现。功能组和阅读层次按本轮研究划分。星级、知识点与业务职责仍按旧区段检索，未选依赖可点开查接口，查完可以返回。'
     ];
     const oldTests=c ? order.flatMap(id=>list(files[id].ranges).filter(x=>x[3]==='测试对照'&&x[6].concat(x[7]).includes(c)).map(x=>x[0])):[];
     const rule=precise?'只计原定位中与当前知识点对应的有效行。相邻对照仅帮助理解边界，不能当作目标实现。':
       c?'按职责主题、原定位相交或旁证查找。下列行数表示相关实现的阅读量。查原目标请切到 8.2 选定代码。':modeGuide[scope];
-    guide.innerHTML=tip(rule)+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
+    const topic=scope===3 && fields[5].value;
+    const about=topic?tip(anchor('feature-'+topic,topic+' '+topics[topic].title)+'　'+esc(topics[topic].stage)+' · 整组 '+nums(topics[topic].net)+' 行，其他筛选条件取交集。'):'';
+    guide.innerHTML=about+tip(rule)+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
   }
   function clear() {fields.forEach(el=>{el.value='';});fields[4].value='both';}
   function atTarget(id) {
@@ -417,17 +474,28 @@
     if (k) {
       const e=$('entry-'+id); if(!e)return;
       const label=e.querySelector('summary');
-      const marker=$('fn-'+id);
+      const marker=$((scope===3?'study-':'fn-')+id);
       if(marker) label.prepend(marker);
       openFn(e); e.open=true;scroll(label,true);
     } else scroll(el.querySelector('summary'),true);
   }
   function go(id,origin) {
     if (origin) previous={id:origin,scope,state:fields.map(el=>el.value),back:previous};
-    clear(); scope=fn[id] || files[id].use ? 2:0; display();atTarget(id);
+    const stay=origin && scope===3 && (fn[id] ? fn[id].study : files[id].studyNet);
+    clear(); scope=stay ? 3 : fn[id] || files[id].use ? 2:0; display();atTarget(id);
   }
   function jump(){
     const h=location.hash.slice(1);
+    if(deep && h.startsWith('chosen-') && files[h.slice(7)]?.studyNet){
+      previous=null;clear();scope=3;display();atTarget(h.slice(7));return;
+    }
+    if(deep && h.startsWith('study-') && fn[h.slice(6)]?.study){
+      previous=null;clear();scope=3;display();atTarget(h.slice(6));return;
+    }
+    if(deep && h.startsWith('read-') && Object.hasOwn(topics,h.slice(5))){
+      previous=null;clear();scope=3;fields[5].value=h.slice(5);
+      display();scroll($('source-reader'));return;
+    }
     if (h.startsWith('fn-') && fn[h.slice(3)]) {previous=null;go(h.slice(3));return;}
     const key=h.slice(6);
     if (anchors.includes(h) || h.startsWith('skill-') && all[key]) {
@@ -470,15 +538,16 @@
   }));
   document.addEventListener('click',ev=>{
     const l=ev.target.closest('a[href^="#"]');
-    if (l && l.hash===location.hash && (l.hash.startsWith('#fn-')||anchors.includes(l.hash.slice(1)))) {
+    if (ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+    if (l && l.hash===location.hash && (/^#(fn|study|read|chosen)-/.test(l.hash)||anchors.includes(l.hash.slice(1)))) {
       ev.preventDefault();jump();
     }
   });
   window.addEventListener('hashchange',jump);
   window.addEventListener('pageshow',() => {
     const target=location.hash.slice(1);
-    if(!target.startsWith('fn-'))return;
-    const label=$('entry-'+target.slice(3))?.querySelector('summary');
+    if(!/^(fn|study)-/.test(target))return;
+    const label=$('entry-'+target.slice(target.indexOf('-')+1))?.querySelector('summary');
     if(label)requestAnimationFrame(()=> {
       if(label.isConnected && label.parentElement.open && target===location.hash.slice(1))scroll(label);
     });

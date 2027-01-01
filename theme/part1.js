@@ -70,6 +70,7 @@
     const a = event.target.closest('a[href^="#"]');
     if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const id = a.getAttribute('href').slice(1);
+    if (/^(fn|study|read)-/.test(id)) return;
     const target = document.getElementById(id);
     if (!target) return;
     if (target.closest('details')) {

@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 from html import escape
+import dual
 from first_read import decide, fn_anchors, first_read, prepare
 
 ROOT = Path(__file__).resolve().parents[1] / "content" / "part-1a"
@@ -117,14 +118,17 @@ class Expansion:
             ["8.2 选定代码", m["原选定"], fmt(chosen), "主读、按需和测试，不含后补衔接"],
             ["不去重8.2版本", m["新版"], fmt(m["本次净行"]), "第一篇跨条件并集，保留本仓实现"],
         ]
+        if i in dual.books:
+            selected=dual.books[i]
+            stats.insert(0,["8.3C 深度研究版",selected["files"],fmt(selected["net"]),"本轮功能组，计入含选读实现的文件"])
         main = (
             '<section id="scope-diff"><h2>新旧范围差在哪里</h2>' + table(["查看范围", "文件", "净行", "计算对象"], stats)
             + '<p>原 8.2 主读 ' + fmt(b["主读"]) + " 行，按需 " + fmt(b["按需对照"]) + " 行，测试 "
             + fmt(b["上游测试"]) + " 行。8.3 后补衔接 " + fmt(b["补读接线"]) + " 行。常用的主读与衔接口径为 "
             + fmt(m["旧主读及衔接"]) + " 行，扩充后比它多 " + fmt(m["比主读多"]) + " 行。</p>"
-            + '<p>按同一物理地址核对，两版业务共有 ' + fmt(m["旧业务相交"]) + " 行，新版另取 "
+            + '<p>按同一物理地址核对，8.3A 扩充与原业务共有 ' + fmt(m["旧业务相交"]) + " 行，扩充另取 "
             + fmt(m["新于旧业务"]) + " 行，原版独有 " + fmt(m["旧业务未取"]) + " 行。"
-            + f'新范围共 {m["含函数"]} 份实现文件、{m["仅查接口"]} 份接口文件。'
+            + f'8.3A 扩充共 {m["含函数"]} 份实现文件、{m["仅查接口"]} 份接口文件。'
             + f'静态条件下可见 {fmt(m["旧配置扩至新文件"])} 行，另 {fmt(m["跨分支补读"])} 行涉及其他分支或待核条件。</p>'
         )
         if i == "13":
@@ -134,10 +138,10 @@ class Expansion:
         if i == "34":
             main += "<p>原 330 行用于观察服务入口。现在可从宿主到服务端对读两条大分支。模型内部算子、性能内核和权重计算留给第二篇。</p>"
         main += (
-            '<div class="x-stars">' + "".join('<span>' + str(j) + ' 星　<b>' + fmt(m[f"{j}星"]) + ' 行</b></span>' for j in range(5, 0, -1))
+            '<p class="hint">以下星级行数为 8.3A 扩充总量。要查看当前选读中各星级的净行，请在上方按星级筛选。</p><div class="x-stars">' + "".join('<span>' + str(j) + ' 星　<b>' + fmt(m[f"{j}星"]) + ' 行</b></span>' for j in range(5, 0, -1))
             + '</div><p class="hint">分星按区段计行，函数按其最高等级定位。单个项目每个有效地址计一次。只统计自有 C 函数定义，含头文件实现、签名与括号，剔除空行、纯注释、预处理指令。接口可为 0 行。静态可见不保证构建或运行成功。</p>'
-            + '<p class="hint">原文件号和历史书签仍可打开。上方三个范围共用新号。原目录独有部分保留原条件与用途，未给本篇范围外的内容补星。</p>'
-            + '<div class="links">' + a("#source-reader", "返回三种范围") + a("#catalog", "原编号与 8.2 选段")
+            + '<p class="hint">原文件号和历史书签仍可打开。各范围沿用相同目录号。原目录独有部分保留原条件与用途，未给本篇范围外的内容补星。</p>'
+            + '<div class="links">' + a("#source-reader", "返回范围筛选") + a("#catalog", "原编号与 8.2 选段")
             + a("index.html#expansion", "九仓对比") + "</div></section>"
         )
         return main
@@ -159,15 +163,24 @@ class Expansion:
                     courses=self.data["courses"], count=info)
         opts = "".join(f'<option value="{c}">{c}　{e(v["title"])}</option>' for c, v in chosen.items())
         opts2 = "".join('<option value="' + k + '">' + e(v["title"]) + "</option>" for k, v in d["groups"].items())
+        extra=dual.deep_meta(i)
         anchors = ["expanded", "selected82", "original", *("skill-" + v for v in chosen)]
+        if extra:
+            meta['deep']=extra
+            anchors+=['deep']+['read-'+k for k in extra['topics']]
+            anchors+=['study-'+k for v in extra['topics'].values() for k in v['keys']]
+            anchors+=['chosen-'+item[0] for item in dual.books[i]['byFile']]
+            anchors+=['fn-'+k for k in extra['cuts'] if k not in fn_anchors(self,i)]
         anchors += ["fn-" + k for k in fn_anchors(self, i)]
         buttons = "".join(
-            f'<button type="button" data-view="{j}" aria-pressed="{str(j==0).lower()}">{s}</button>'
+            f'<button type="button" data-view="{j}" aria-pressed="{str(j==0 and not extra).lower()}">{s}</button>'
             for j, s in enumerate(("全部业务逻辑代码", "8.2 选定代码", "不去重8.2版本"))
         )
+        if extra:
+            buttons='<button type="button" data-view="3" aria-pressed="true">8.3C 深度研究版</button>'+buttons
         return (
             '<section id="source-reader"><div class="eyebrow">文件与函数　/　自底向上</div><h2>选一个阅读范围</h2>'
-            '<p class="hint">三种范围沿用同一套新编号。点文件看依赖，再点函数看源码区段、判断理由和独立验收。旧号可回查原页内容。</p>'
+            '<p class="hint">各范围共用扩充目录编号。“全部业务逻辑代码”指原业务配置，和全仓 C 实现的分母不同。点文件看依赖，再点函数看源码区段、判断理由和独立验收。旧号可回查原页内容。</p>'
             '<div class="x-targets">' + "".join('<span id="' + t + '"></span>' for t in anchors) + "</div>"
             '<div id="xbar"><div role="group" aria-label="阅读范围" class="x-views">' + buttons + '</div>'
             '<div class="x-filters"><label class="x-search">函数搜索<input type="search" id="xquery" autocomplete="off" placeholder="函数名、路径或技术" aria-describedby="xsearch-help"></label>'
@@ -178,7 +191,7 @@ class Expansion:
             '<label id="xrel-wrap" hidden>原关联<select id="xrelation">'
             '<option value="both">原目标与相邻对照</option><option value="target">只看原目标</option>'
             '<option value="near">只看相邻对照</option></select></label>'
-            '<label>业务职责<select id="xgroup"><option value="">全部职责</option>' + opts2 + '</select></label></div>'
+            '<label>业务职责<select id="xgroup"><option value="">全部职责</option>' + opts2 + '</select></label>' + (dual.deep_ui(i) if extra else '') + '</div>'
             '<p class="hint" id="xsearch-help">用空格组合条件。精确查函数时，在名称前加 <code>=</code>。切换范围会保留关键词、星级和知识点。</p>'
             '<div class="x-mini"><button type="button" id="xreset">清除筛选</button>'
             '<button type="button" id="xfold">收起文件</button><button id="xback" type="button" hidden>返回刚才的位置</button>'
@@ -187,7 +200,7 @@ class Expansion:
             '<div id="xguide"></div>'
             '<details class="x-key"><summary>怎样看星级、净行和证据</summary>'
             '<p>五星标出理解关键行为的入口，四星守住正确性、边界或恢复，三星提供必要支撑或专项实现，二星用于适配，一星辅助查阅。等级由职责、决策点及源码特征判断，和行数、项目名气、招聘频率或实测通过率无关。</p>'
-            '<p>星级筛选到区段，同一函数可有不同等级。8.2 选定代码按知识点精确计原目标和相邻对照的物理行。其他两档按职责主题、原有定位或相邻辨析查相关实现。筛星后只计有星的实现，测试和纯接口另列。</p>'
+            '<p>星级筛选到区段，同一函数可有不同等级。8.2 选定代码按知识点精确计原目标和相邻对照的物理行。其余范围按职责主题、原有定位或相邻辨析查相关实现。筛星后只计有星的实现，测试和纯接口另列。</p>'
             '<p>交付主干、岗位深化和专项的先修见每段末尾。岗位线索取自 2026 年 12 月 28 日京沪 72 个历史样本，不代表当前招聘。U 表示证据不足。未跑通、未获真实反馈或本人尚未复验的项目保留边界。</p>'
             '<p>同一文件中先读下层函数。编号是新目录中的固定位置，筛选时自然会跳号。追到循环，先约定双方输入、生命周期和出错责任，再回看实际回调。依赖中的调用位置是静态线索。</p></details>'
             '<div id="xlist"></div><p class="links">' + a("#source-reader", "返回阅读范围 ↑")

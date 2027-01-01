@@ -151,16 +151,18 @@ def page(path,title,active,body,wide=False):
     PAGES[path]=html.replace('href="@/','href="'+'../'*depth).replace('src="@/','src="'+'../'*depth)
 
 def index():
-    intro=hero('纯 C 学习手册　 /　 从一次工具调用开始','没说是哪台设备，能直接查温度吗？',
-      '桌上有两台温度计。用户问“现在几度”，模型建议读取 A。先想一想，程序该采纳这个建议、先问一句，还是直接回答？',
-      links([a('part-1/index.html','第一篇 · Agent Harness 与 AI 应用工程 →','primary'),a('tasks/01.html','从练习 01 开始'),a('cases.html','对照十种请求'),a('tasks.html','浏览 32 张任务卡'),link('#paths','按用途找内容 ↓')]))
+    intro=hero('纯 C 学 AI　 /　 第一篇','从一次工具调用，读懂 Agent',
+        '提议、执行、回填是三个不同的时刻。先读 hax，找到一次工具请求为什么被拒绝。再读 ds4，看看动作已经发生，模型却收不到结果时会怎样。',
+        links([a('part-1/index.html','第一篇 · 两仓深读 →','primary'),a('part-1/hax.html#features','hax · 14 组功能'),a('part-1/ds4.html#features','ds4 · 18 组功能'),a('part-1/gaps.html','技术缺口'),link('#paths','原手册 ↓')]))
     start=pair([card('01　/　先判断','读三条请求，在纸上写明什么时候可以查、什么时候需要问。','tasks/01.html','判断模型该做什么'),
       card('02　/　再跟踪','跟着一个调用号走到 C 回调，查清读数究竟属于哪次请求。','tasks/02.html','追踪一次工具回合'),
       card('05　/　查出假成功','让程序报告成功，却不创建工单。看你的测试能不能发现。','tasks/05.html','检验你的测试')])
-    volume = section('part-1','第一篇　/　从底向上读源码','沿一笔工单，找到程序真正做了什么',
-        '<p>先查证据，再准许动作。回执丢了，就到接收方确认结果。沿同一项任务看九个纯 C 项目的指定调用链和局部机制，最后独立设计自己的宿主。</p>'+
-        links([a('part-1/hax.html#first-read','首读 hax · 五处源码'),a('part-1/index.html#expansion','不去重8.2版本'),a('part-1/contrast.html','21 个同题对读'),a('part-1/index.html#guides','九份源码阅读指南'),a('part-1/route.html','阶梯学习路线'),a('part-1/engineering.html','工程设计与验收'),a('part-1/abilities.html','112 项能力索引')]))
-    body=intro+volume+section('start','第一次阅读　/　行动与证据','先从同一件小事学三招',start+
+    volume=section('part-1','Agent Harness 与 AI 应用工程','两个项目，沿着证据读源码',
+        pair([card('01　/　hax','从一个受控的工具提议进入，追踪流式事件、拒绝、回填和会话恢复。7,433 行，占本仓自有 C 实现的 20.14%。','part-1/hax.html#first-read','先看五处 · 100 行'),
+              card('02　/　ds4','追到原生 Agent 的观察提交、服务队列、取消和工具检查点。14,492 行，占本仓自有 C 实现的 10.09%。','part-1/ds4.html#first-ds4','先看四处 · 113 行'),
+              card('独立验收　/　技术缺口','按 112 项能力查证据。能重读会话，还要能核实外部动作是否发生。再查检索、协议和真实交付的缺口。','part-1/gaps.html','怎样判断一次执行成功')])
+        +links([a('part-1/index.html#measure','统计口径与占比'),a('part-1/gaps.html#goals','五项独立目标'),a('part-1/index.html#guides','原九仓与离线指南')]))
+    body=intro+volume+section('start','历史练习　/　行动与证据','回看温度查询实例',start+
         '<p class="note">第一题只用纸笔。之后可以先练回归，再接真实模型。编号是查找位置，阅读顺序会根据前置条件调整。</p>')
     body+=section('paths','学习路线　/　四种用途','你想解决什么问题？',dl([(x[0],a(f'road.html#p{i}',x[1])+'<br>'+e(x[2])) for i,x in enumerate(ROUTES,1)]))
     body+=section('links','阅读与实践','卡住时，从这里继续',dl([

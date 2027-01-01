@@ -449,7 +449,116 @@ html{scroll-padding-top:1rem}
 .chapter .x-body>button[data-pop],.chapter .x-piece>button[data-pop]{padding:.2rem .5rem;background:var(--tint);font-weight:bold}
 @media(min-width:67rem){.chapter .x-filters{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.chapter .x-filters label:nth-of-type(3),.chapter .x-filters label:nth-of-type(4){grid-column:auto}}
 .chapter .x-fn>summary{position:relative}
-.chapter .x-fn>summary>span[id^="fn-"]{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;scroll-margin-top:1rem}</style></head><body><a class="part-skip" href="#reading">跳到正文</a><header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b>　纯 C 学 AI</a><nav class="nav" aria-label="第一篇导航"><a href="index.html">第一篇</a><a href="route.html">学习路线</a><a href="index.html#guides">九份指南</a><a href="contrast.html" aria-current="page">同题对读</a><a href="engineering.html">综合工程</a><a href="abilities.html">能力索引</a></nav></div></header><main class="chapter"><div class="hero" id="top"><div class="eyebrow">第一篇　/　同题对读与工程边界</div><h1>同一道题，九种实现里查什么</h1><p class="lead">对方已经创建工单，客户端却没有收到回复。再试一次会怎样？从发送键、消息去重、失败记忆和接收端流水查起。它们分别能证明什么？</p><div class="links"><a href="#case-08">从幂等与对账开始 ↓</a><a href="#case-01">按问题逐项查</a><a href="#missing">四项独立补法</a><a href="#future">后续采用范围</a></div></div><div class="layout"><aside aria-label="本页目录"><div class="aside-title">这一页</div><button type="button" id="openMenu" aria-controls="partmenu" aria-expanded="true" hidden>本页目录</button><div id="partmenu"><a class="" href="#use">怎样比较</a><a class="" href="#case-01">01 行动闭环</a><a class="" href="#case-02">02 流式分片与结束</a><a class="" href="#case-03">03 参数和执行结果</a><a class="" href="#case-04">04 异步归属和释放</a><a class="" href="#case-05">05 权限与批准</a><a class="" href="#case-06">06 缩短上下文</a><a class="" href="#case-07">07 长短期记忆</a><a class="" href="#case-08">08 幂等与未知结果</a><a class="" href="#case-09">09 检查点恢复</a><a class="" href="#case-10">10 技能与工具发现</a><a class="" href="#case-11">11 MCP 协商与分发</a><a class="" href="#case-12">12 文档更新与索引</a><a class="" href="#case-13">13 向量与排序</a><a class="" href="#case-14">14 融合与重排</a><a class="" href="#case-15">15 检索到逐条引用</a><a class="" href="#case-16">16 评测与真实结果</a><a class="" href="#case-17">17 服务负载、排队与取消</a><a class="" href="#case-18">18 消耗与业务对账</a><a class="" href="#case-19">19 设备命令与重连</a><a class="" href="#case-20">20 媒体与时间边界</a><a class="" href="#case-21">21 应用接口接回推理</a><a class="" href="#missing">独立补法</a><a class="" href="#future">后续采用</a></div></aside><article id="reading"><section id="use"><h2>把输入、决定和真实结果放在一起</h2><p>入口按问题排列，点击名称会展开该项目的具体函数。先辨认每个实现的位置，再按相同任务比较资源、错误路径和恢复代价。一次可只看一段，随后用同一尝试标识追到最终结果。</p><p class="note">从已有代码找到思路之后，需要合上源码自行实现，再由独立证据判断。这里的对照和验收均为设计建议。按题保留重复机制，不给整仓评等级。</p></section><section class="x-case" id="case-01"><div class="eyebrow">问题　01</div><h2>行动闭环</h2><p>用同一提议比较单轮推进、嵌入式循环、工具轮次、响应处理与工作线程。标出一次工具执行后决定继续还是结束的主体。</p><div class="x-focus"><a href="hax.html#fn-03f0001">hax　238 · loop_run_active</a><a href="hax.html#fn-03f0009">hax　238 · loop_run_tool</a><a href="hax.html#fn-03f0002">hax　238 · agent_loop_run</a><a href="openvela-agent.html#fn-08f0001">openvelaAgent　145 · run_react_loop</a><a href="tclaw.html#fn-07f0001">TClaw　062 · agent_loop_task</a><a href="janas.html#fn-36f0053">janas　333 · run_calls</a><a href="ds4.html#fn-34f0292">ds4　029 · worker_run_turn</a></div><p class="x-boundary"><b>读到哪里</b>　外层 agent_loop_run 只维持唤醒并委托。loop_run_active 在回填前保存本轮上界。</p><p class="hint">交叉核对　追踪一轮多请求和零请求，核拒绝、跳过与真正执行次数。</p><p class="note">独立验证　拒绝一次后仍要求执行，核禁止动作次数、最后答复及预算耗尽的停止原因。固定响应、真实模型分列。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-09">T-09 独立设计 Agent Harness 的行动闭环</a>、<a class="" href="abilities.html#T-07">T-07 有界行动、澄清与停止</a>、<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a></div><div class="links"><a href="engineering.html#step-09">工程 09</a>　<a href="engineering.html#step-05">工程 05</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-02"><div class="eyebrow">问题　02</div><h2>流式分片与结束</h2><p>前两处接收事件和工具参数，第三处读协议帧，后两处生成增量与终止。读出事件、拼完整调用和送出结束信号分别观察。</p><div class="x-focus"><a href="hax.html#fn-03f0471">hax　153 · chat_events_feed</a><a href="hax.html#fn-03f0461">hax　153 · handle_tool_call_delta</a><a href="janas.html#fn-36f0592">janas　178 · janas_sse_next</a><a href="ds4.html#fn-34f1378">ds4　028 · openai_sse_stream_update</a><a href="ds4.html#fn-34f1342">ds4　028 · sse_chat_finish</a></div><p class="x-boundary"><b>读到哪里</b>　hax 先按索引找调用再积累参数。ds4 的发送和终止走另一端。</p><p class="hint">交叉核对　把同一调用拆成短片，核索引、参数与唯一结束。</p><p class="note">独立验证　把多字节文本和工具参数切在不同字节处，再模拟中断。比较重组值、重复回调及结束信号，发送侧证据不能替接收侧验收。</p><div class="hint">相关问题　<a class="" href="abilities.html#I-05">I-05 流式接收、增量组装与中断</a>、<a class="" href="abilities.html#V-02">V-02 流式发送、转发与背压</a></div><div class="links"><a href="engineering.html#step-03">工程 03</a>　<a href="engineering.html#step-20">工程 20</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-03"><div class="eyebrow">问题　03</div><h2>参数和执行结果</h2><p>对照宿主派发、默认值转换、返回值编码、注册调用与提交观察。结构正确之后仍要检查调用标识和业务范围。</p><div class="x-focus"><a href="hax.html#fn-03f0390">hax　232 · dispatch_tool_call</a><a href="tclaw.html#fn-07f0071">TClaw　061 · __parse_property_value</a><a href="tclaw.html#fn-07f0079">TClaw　061 · ai_mcp_return_value_to_json</a><a href="openvela-agent.html#fn-08f0281">openvelaAgent　137 · tool_registry_execute</a><a href="ds4.html#fn-34f0305">ds4　029 · agent_tool_observation_commit</a></div><p class="x-boundary"><b>读到哪里</b>　hax 此处选预览及派发路径。是否拒绝要回到循环动作及宿主钩子。</p><p class="hint">交叉核对　缺参数、非法值和被禁止分别检查，另数业务动作。</p><p class="note">独立验证　缺字段、超范围和合法参数各走一遍，记录拒绝发生点、实际执行次数和回填对象。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-01">T-01 工具目录、参数与返回契约</a>、<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a>、<a class="" href="abilities.html#I-04">I-04 结构化输出与业务语义</a></div><div class="links"><a href="engineering.html#step-05">工程 05</a>　<a href="engineering.html#step-04">工程 04</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-04"><div class="eyebrow">问题　04</div><h2>异步归属和释放</h2><p>比较异步工具完成、队列消费、后台任务退出与最后释放。区分“结果到了”和“仍可写入这一轮”。</p><div class="x-focus"><a href="tclaw.html#fn-07f0003">TClaw　062 · __on_tool_executed</a><a href="tclaw.html#fn-07f0008">TClaw　062 · __build_and_send</a><a href="janas.html#fn-36f1284">janas　253 · srv_job_release</a><a href="esp-openclaw-node.html#fn-09f0064">esp-openclaw-node　101 · process_work_message</a><a href="hax.html#fn-03f0930">hax　200 · task_registry_shutdown</a><a href="tclaw.html#fn-07f0082">TClaw　061 · __tool_call</a></div><p class="x-boundary"><b>读到哪里</b>　TClaw 在锁下写共享结果槽，MCP 消息有另一条 ID 路径。共享槽不能证明多个调用全部完成。</p><p class="hint">交叉核对　让两条调用逆序和迟到，分别看回复 ID 与轮状态。</p><p class="note">独立验证　让两个结果逆序到达并撤销其一，独立检查状态、所有者、回收次数和未决请求。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a>、<a class="" href="abilities.html#W-07">W-07 后台队列、优先级与资源回收</a></div><div class="links"><a href="engineering.html#step-05">工程 05</a>　<a href="engineering.html#step-10">工程 10</a>　<a href="engineering.html#step-D4">工程 D4</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-05"><div class="eyebrow">问题　05</div><h2>权限与批准</h2><p>比较设备风险、调用守卫、审计痕迹、待确认记录与用户决议。逻辑开关、真正隔离和操作授权分别举证。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0760">openvelaAgent　172 · watch_hal_get_tool_risk</a><a href="openvela-agent.html#fn-08f0289">openvelaAgent　090 · tool_guard_check</a><a href="openvela-agent.html#fn-08f0793">openvelaAgent　157 · watch_hal_audit_record</a><a href="janas.html#fn-36f0785">janas　281 · approvals</a><a href="esp-openclaw-node.html#fn-09f0520">esp-openclaw-node　112 · consume_approval</a><a href="ds4.html#fn-34f0374">ds4　029 · worker_answer_web_approval</a></div><p class="x-boundary"><b>读到哪里</b>　执行守卫、设备风险分类、审计记录和人工许可分列。</p><p class="hint">交叉核对　在调度后改变开关，验实际到达次数。另证隔离和批准范围。</p><p class="note">独立验证　改变对象或参数、撤销与重复提交后，原批准不能继续生效。用外部流水核实际动作，另验隔离。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-03">T-03 主体身份、最小权限和对象范围</a>、<a class="" href="abilities.html#T-04">T-04 人工确认与实际执行绑定</a>、<a class="" href="abilities.html#T-05">T-05 执行隔离、受限工作区与产物审计</a></div><div class="links"><a href="engineering.html#step-07">工程 07</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-06"><div class="eyebrow">问题　06</div><h2>缩短上下文</h2><p>比较按轮切分、摘要、整块移除、预算让位和保留尾段的边界。检查工具调用与结果是否成对留下。</p><div class="x-focus"><a href="hax.html#fn-03f0177">hax　207 · split_turns</a><a href="hax.html#fn-03f0162">hax　231 · compact_run</a><a href="openvela-agent.html#fn-08f0044">openvelaAgent　145 · drop_oldest_message_block</a><a href="janas.html#fn-36f0029">janas　204 · make_room</a><a href="ds4.html#fn-34f0311">ds4　029 · agent_compact_tail_boundary</a></div><p class="x-boundary"><b>读到哪里</b>　按消息块丢弃与重新生成摘要的丢失风险不同。</p><p class="hint">交叉核对　检查切点前后工具请求及结果能否配对。</p><p class="note">独立验证　压缩前后核禁止动作、事实、未决请求及容量，摘要失败时保留可回退状态并复测。</p><div class="hint">相关问题　<a class="" href="abilities.html#I-07">I-07 上下文选择、压缩和预算分配</a>、<a class="" href="abilities.html#C-03">C-03 上下文来源选择与记忆效果对照</a></div><div class="links"><a href="engineering.html#step-08">工程 08</a>　<a href="engineering.html#step-D1">工程 D1</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-07"><div class="eyebrow">问题　07</div><h2>长短期记忆</h2><p>区分临时历史、异步提取、记忆压缩与文档替换。可重读历史不等于旧事实已失效。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0068">openvelaAgent　113 · extract_thread</a><a href="openvela-agent.html#fn-08f0066">openvelaAgent　113 · compact_memory</a><a href="tclaw.html#fn-07f0045">TClaw　059 · session_get_history_json</a><a href="sqlite-memory.html#fn-12f0009">sqlite-memory　011 · dbmem_database_delete_stale_source_path</a><a href="sqlite-memory.html#fn-12f0085">sqlite-memory　011 · dbmem_reindex</a></div><p class="x-boundary"><b>读到哪里</b>　资料身份驱动旧内容清理。摘要提取不提供来源撤回保证。</p><p class="hint">交叉核对　替换原文、撤回后按原租户重查。</p><p class="note">独立验证　替换、撤回和重开后用同一问题复查命中、来源版本与过期内容。</p><div class="hint">相关问题　<a class="" href="abilities.html#C-01">C-01 工作记忆、长期记忆与任务工作区</a>、<a class="" href="abilities.html#C-02">C-02 记忆提取、更新、遗忘与冲突</a>、<a class="" href="abilities.html#S-01">S-01 持久事件、快照与证据冻结</a></div><div class="links"><a href="engineering.html#step-14">工程 14</a>　<a href="engineering.html#step-06">工程 06</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-08"><div class="eyebrow">问题　08</div><h2>幂等与未知结果</h2><p>设备请求标识、发送键、消息去重窗口和重复失败判断作用域不同。都需要接收方提交记录才能说明写入次数。</p><div class="x-focus"><a href="tclaw.html#fn-07f0251">TClaw　054 · acp_client_inject</a><a href="esp-openclaw-node.html#fn-09f0576">esp-openclaw-node　106 · esp_openclaw_chat_send</a><a href="openvela-agent.html#fn-08f0875">openvelaAgent　162 · dedup_check_and_record</a><a href="tclaw.html#fn-07f0315">TClaw　049 · dedup_ring_ensure</a><a href="janas.html#fn-36f6679">janas　333 · failed_before</a><a href="tclaw.html#fn-07f0313">TClaw　049 · dedup_contains</a><a href="tclaw.html#fn-07f0314">TClaw　049 · dedup_insert</a></div><p class="x-boundary"><b>读到哪里</b>　dedup_ring_ensure 只准备存储，查重、插入、写入提交各有边界。</p><p class="hint">交叉核对　清空进程缓存后核接收端写入，重复失败记忆也单独验证。</p><p class="note">独立验证　对比未发、已生效丢回执、重复投递和换进程。接收端以同键同请求最多提交一次，未知状态先查询并可转人工。</p><div class="hint">相关问题　<a class="" href="abilities.html#S-03">S-03 同一意图的幂等执行与重复投递</a>、<a class="" href="abilities.html#S-04">S-04 业务对账、补偿与未知结果</a>、<a class="" href="abilities.html#G-03">G-03 消息、事件和业务操作的身份</a></div><div class="links"><a href="engineering.html#step-11">工程 11</a>　<a href="engineering.html#step-01">工程 01</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-09"><div class="eyebrow">问题　09</div><h2>检查点恢复</h2><p>分开读会话尾部分类、中止后的配对、任务过期和模型缓存恢复。要判断下一步能否重发，还需要接收端的业务记录。</p><div class="x-focus"><a href="hax.html#fn-03f0073">hax　228 · agent_session_resume_tail</a><a href="hax.html#fn-03f0007">hax　238 · agent_loop_turn_absorb_abort</a><a href="janas.html#fn-36f1142">janas　279 · run_expire</a><a href="janas.html#fn-36f1148">janas　279 · run_pass</a><a href="ds4.html#fn-34f0365">ds4　029 · agent_kv_load_path</a></div><p class="x-boundary"><b>读到哪里</b>　只在等待动作且到期时标过期并清空待办。接管和拒绝旧执行者另证。</p><p class="hint">交叉核对　对比未发送和生效后丢回执，按独立记录判断是否重发。</p><p class="note">独立验证　分开在提交前、已提交未确认和回填后重启，核最终版本和实际提交，检查点不相容时安全停止。</p><div class="hint">相关问题　<a class="" href="abilities.html#S-05">S-05 断点恢复与跨进程接续</a>、<a class="" href="abilities.html#S-01">S-01 持久事件、快照与证据冻结</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a></div><div class="links"><a href="engineering.html#step-12">工程 12</a>　<a href="engineering.html#step-06">工程 06</a>　<a href="engineering.html#step-10">工程 10</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-10"><div class="eyebrow">问题　10</div><h2>技能与工具发现</h2><p>比较目录发现、摘要、元信息和可调用项注册。把看见、加载与允许执行分开记录。</p><div class="x-focus"><a href="hax.html#fn-03f0115">hax　227 · collect_skills</a><a href="openvela-agent.html#fn-08f0103">openvelaAgent　139 · skill_loader_build_summary</a><a href="janas.html#fn-36f0794">janas　183 · janas_skill_info</a><a href="tclaw.html#fn-07f0084">TClaw　061 · ai_mcp_tool_register</a></div><p class="x-boundary"><b>读到哪里</b>　摘要可见性、工具注册及执行权限分属不同决策。</p><p class="hint">交叉核对　变更可见性后复查目录、调用表和实际执行。</p><p class="note">独立验证　替换版本或移除入口后重新发现，重复名称、无效描述和缺依赖不能使旧权限自动延续。</p><div class="hint">相关问题　<a class="" href="abilities.html#W-05">W-05 技能描述、发现与按需加载</a>、<a class="" href="abilities.html#W-06">W-06 技能版本、回退与扩展边界</a>、<a class="" href="abilities.html#T-01">T-01 工具目录、参数与返回契约</a></div><div class="links"><a href="engineering.html#step-13">工程 13</a>　<a href="engineering.html#step-D3">工程 D3</a>　<a href="engineering.html#step-05">工程 05</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-11"><div class="eyebrow">问题　11</div><h2>MCP 协商与分发</h2><p>从客户端初始化、枚举、传输到两种服务端分发。固定提交和实际协商版本分别记录，历史互通只证回退到 2025-11-25。</p><div class="x-focus"><a href="janas.html#fn-36f0543">janas　182 · initialize</a><a href="janas.html#fn-36f0545">janas　182 · list_tools</a><a href="janas.html#fn-36f0584">janas　179 · janas_mcp_http_exchange</a><a href="openvela-agent.html#fn-08f0303">openvelaAgent　102 · do_initialize</a><a href="openvela-agent.html#fn-08f0306">openvelaAgent　102 · do_tools_call</a><a href="tclaw.html#fn-07f0096">TClaw　061 · ai_mcp_server_parse_message</a></div><p class="x-boundary"><b>读到哪里</b>　同一客户端有初始化、枚举和 HTTP 传输。声明版本不代表实测协商结果。</p><p class="hint">交叉核对　记录双端版本、分页、错 ID 和迟到响应。</p><p class="note">独立验证　分别实现两端，换异源端点，按声明能力核拒绝、分页、断连、超时和迟到。新版本保留独立验收。</p><div class="hint">相关问题　<a class="" href="abilities.html#M-01">M-01 MCP 角色、能力发现与版本边界</a>、<a class="" href="abilities.html#M-02">M-02 独立实现 MCP 客户端</a>、<a class="" href="abilities.html#M-03">M-03 独立实现 MCP 工具服务端</a>、<a class="" href="abilities.html#M-04">M-04 stdio 分帧与 Streamable HTTP 传输</a>、<a class="" href="abilities.html#M-06">M-06 授权与异源双端互操作</a></div><div class="links"><a href="engineering.html#step-18">工程 18</a>　<a href="engineering.html#step-19">工程 19</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-12"><div class="eyebrow">问题　12</div><h2>文档更新与索引</h2><p>比较原文切片、按来源删除、更新登记和增量建库。辨认原文身份、片偏移与已生成向量的关系。</p><div class="x-focus"><a href="sqlite-memory.html#fn-12f0062">sqlite-memory　008 · build_raw_chunks</a><a href="sqlite-memory.html#fn-12f0022">sqlite-memory　011 · dbmem_delete_file</a><a href="graft.html#fn-72f0060">Graft　060 · storage_refresh_source_unlocked</a><a href="janas.html#fn-36f0929">janas　164 · dz_cut</a><a href="janas.html#fn-36f0946">janas　243 · dz_index_round</a></div><p class="x-boundary"><b>读到哪里</b>　元数据可提前跳过重读。同时间同长度更新有失察风险。</p><p class="hint">交叉核对　保持长度与时间不变，换关键值并重查。</p><p class="note">独立验证　同名不同版本、文件撤回、索引中断后再查，逐项核对可见性、位置和旧结果残留。</p><div class="hint">相关问题　<a class="" href="abilities.html#D-01">D-01 多源导入、文档身份与增量更新</a>、<a class="" href="abilities.html#D-03">D-03 切片、上下文扩展与原文定位</a>、<a class="" href="abilities.html#D-04">D-04 租户可见集合与资料撤销</a></div><div class="links"><a href="engineering.html#step-14">工程 14</a>　<a href="engineering.html#step-15">工程 15</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-13"><div class="eyebrow">问题　13</div><h2>向量与排序</h2><p>同一向量在距离、相似度、候选过滤与最终排序中可有不同方向。先统一度量、可见集合和同分规则。</p><div class="x-focus"><a href="vdb.html#fn-13f0005">vdb　001 · vdb_compute_distance</a><a href="vdb.html#fn-13f0007">vdb　001 · vdb_search</a><a href="sqlite-memory.html#fn-12f0135">sqlite-memory　012 · dbmem_semantic_search</a><a href="graft.html#fn-72f0157">Graft　060 · topk_scan</a><a href="janas.html#fn-36f1027">janas　249 · srv_vectors_search</a></div><p class="x-boundary"><b>读到哪里</b>　精确排序以当前候选集为准。对象全不全、证据齐不齐要另查。</p><p class="hint">交叉核对　比较零向量、同分和 K 越界，集合与分数分别核。</p><p class="note">独立验证　独立穷举小集合，核零向量、空集合、并列和超大 K。正确顺序与材料齐备分开判。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-01">R-01 向量接口、表征与可比性</a>、<a class="" href="abilities.html#R-02">R-02 精确向量检索与 Top-K</a>、<a class="" href="abilities.html#R-04">R-04 词项检索与混合融合</a></div><div class="links"><a href="engineering.html#step-15">工程 15</a>　<a href="engineering.html#step-16">工程 16</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-14"><div class="eyebrow">问题　14</div><h2>融合与重排</h2><p>比较归并、名次融合、信号权重和窗口重排。分支缺失、重复身份、尺度差异会改变可见证据。</p><div class="x-focus"><a href="sqlite-memory.html#fn-12f0137">sqlite-memory　012 · vMemorySearchCursorMerge</a><a href="graft.html#fn-72f0168">Graft　061 · apply_rrf</a><a href="graft.html#fn-72f0172">Graft　022 · mg_score_fuse</a><a href="graft.html#fn-72f0176">Graft　052 · mg_rerank_batch</a><a href="janas.html#fn-36f0974">janas　244 · dz_search</a><a href="graft.html#fn-72f0170">Graft　061 · mg_retrieve_run_rrf</a></div><p class="x-boundary"><b>读到哪里</b>　同一身份先归并再按位置累分。缺失信号的分母由另一个函数处理。</p><p class="hint">交叉核对　重复来源、少一路和窗口外次序分别核。</p><p class="note">独立验证　固定两组互补依据，撤掉一路或移出窗口，独立核每组是否有有效材料。排名提升不补缺证。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-04">R-04 词项检索与混合融合</a>、<a class="" href="abilities.html#R-07">R-07 重排、分级相关性与退化处理</a>、<a class="" href="abilities.html#R-08">R-08 必需证据集齐与可替代来源</a></div><div class="links"><a href="engineering.html#step-16">工程 16</a>　<a href="engineering.html#step-17">工程 17</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-15"><div class="eyebrow">问题　15</div><h2>检索到逐条引用</h2><p>前两类入口分别从文档工具或请求装配走到生成附近，另外两仓可提供检索条件对照。返回注释只表明有标记。</p><div class="x-focus"><a href="janas.html#fn-36f0978">janas　283 · dz_tool_search</a><a href="janas.html#fn-36f1071">janas　279 · request_for</a><a href="janas.html#fn-36f1074">janas　279 · annotations</a><a href="sqlite-memory.html#fn-12f0150">sqlite-memory　012 · vMemorySearchCursorFilter</a><a href="graft.html#fn-72f0171">Graft　061 · mg_op_retrieve</a></div><p class="x-boundary"><b>读到哪里</b>　返回文件指向只证明带标记，不足以说明材料支持每条结论。</p><p class="hint">交叉核对　撤回一条必要材料，判引用能否支持回答或应当拒答。</p><p class="note">独立验证　按每个事实回查原文，禁止已撤回材料，缺关键依据时拒答或澄清，分开记录召回和生成差错。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-09">R-09 检索增强生成与上下文装配</a>、<a class="" href="abilities.html#R-10">R-10 逐事实核证与引用溯源</a>、<a class="" href="abilities.html#R-11">R-11 证据不足时拒答、澄清和转交</a>、<a class="" href="abilities.html#R-12">R-12 完整检索链的分段归因与回归</a></div><div class="links"><a href="engineering.html#step-17">工程 17</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-16"><div class="eyebrow">问题　16</div><h2>评测与真实结果</h2><p>比较规则判题、样本运行、服务评测和重判。设备应答只作独立核对的对象。历史漏判保留为反例。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0635">openvelaAgent　158 · judge_task</a><a href="openvela-agent.html#fn-08f0637">openvelaAgent　158 · run_one</a><a href="janas.html#fn-36f1560">janas　261 · grade</a><a href="ds4.html#fn-34f4280">ds4　023 · regrade_trace_file</a><a href="esp-openclaw-node.html#fn-09f0002">esp-openclaw-node　102 · send_invoke_result</a></div><p class="x-boundary"><b>读到哪里</b>　关键词检查不能单独判断错目标或重复动作。另看真实终态。</p><p class="hint">交叉核对　对错对象、重复副作用及文字相同的答案做差分。</p><p class="note">独立验证　特意让答案正确但执行重复、应答成功却状态未变。分别核判题器、接收端和独立读回，漏判及缺测要可见。</p><div class="hint">相关问题　<a class="" href="abilities.html#G-02">G-02 为模型、执行器和业务结果分别建立真值</a>、<a class="" href="abilities.html#E-02">E-02 任务指标、分母和重复可靠性</a>、<a class="" href="abilities.html#E-03">E-03 自动评测、判定器自检与回归</a>、<a class="" href="abilities.html#E-04">E-04 轨迹、真实终态与回答的一致性</a></div><div class="links"><a href="engineering.html#step-01">工程 01</a>　<a href="engineering.html#step-02">工程 02</a>　<a href="engineering.html#step-06">工程 06</a>　<a href="engineering.html#step-12">工程 12</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-17"><div class="eyebrow">问题　17</div><h2>服务负载、排队与取消</h2><p>比较服务内槽位、等待与取消，另看模型路由。单实例调度不能单独证明跨副本均衡。</p><div class="x-focus"><a href="ds4.html#fn-34f0852">ds4　028 · slot_probe_reuse_locked</a><a href="ds4.html#fn-34f0860">ds4　028 · dispatch_jobs_locked</a><a href="ds4.html#fn-34f1068">ds4　028 · server_cancel_job</a><a href="janas.html#fn-36f1322">janas　253 · slots_main</a><a href="janas.html#fn-36f1324">janas　253 · srv_engine_submit</a><a href="openvela-agent.html#fn-08f0497">openvelaAgent　107 · select_internal</a></div><p class="x-boundary"><b>读到哪里</b>　取消时由持有任务的一方完成交接，单服务队列与跨副本调度分开。</p><p class="hint">交叉核对　在领取前后分别断开，再发请求核槽位与终止。</p><p class="note">独立验证　分开在排队和运行时取消，核终止信号、队列饥饿、资源归还及可见轮次。</p><div class="hint">相关问题　<a class="" href="abilities.html#V-01">V-01 服务接口、兼容回归和异步状态</a>、<a class="" href="abilities.html#V-04">V-04 副本负载、限流、排队与公平</a>、<a class="" href="abilities.html#V-06">V-06 负载模型、时延、吞吐与资源预算</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a></div><div class="links"><a href="engineering.html#step-20">工程 20</a>　<a href="engineering.html#step-D6">工程 D6</a>　<a href="engineering.html#step-21">工程 21</a>　<a href="engineering.html#step-10">工程 10</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-18"><div class="eyebrow">问题　18</div><h2>消耗与业务对账</h2><p>把尝试用量、首次输出、拒绝计数及接口返回的用量分开。文件大小或条目额度只说明资源约束，不能证明账务冲正。</p><div class="x-focus"><a href="hax.html#fn-03f0258">hax　229 · account_usage</a><a href="hax.html#fn-03f0087">hax　228 · agent_session_add_attempt_usage</a><a href="janas.html#fn-36f3444">janas　191 · janas_metrics_first_token</a><a href="janas.html#fn-36f3446">janas　191 · janas_metrics_refused</a><a href="janas.html#fn-36f1663">janas　247 · over_quota</a><a href="ds4.html#fn-34f1339">ds4　028 · append_openai_usage_json</a></div><p class="x-boundary"><b>读到哪里</b>　目录字节和条目配额与尝试用量、业务计费口径不同。</p><p class="hint">交叉核对　重复尝试后逐次核用量，再核独立账本。</p><p class="note">独立验证　对被拒、重试和取消分别建账，按任务和尝试核预留、实扣、退回与差额。没有独立流水时保持未证。</p><div class="hint">相关问题　<a class="" href="abilities.html#V-05">V-05 请求追踪、日志与隐私边界</a>、<a class="" href="abilities.html#V-07">V-07 Token 用量、请求归集与单任务成本</a>、<a class="" href="abilities.html#V-08">V-08 配额预留、扣减、冲正与账务核对</a></div><div class="links"><a href="engineering.html#step-21">工程 21</a>　<a href="engineering.html#step-D6">工程 D6</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-19"><div class="eyebrow">问题　19</div><h2>设备命令与重连</h2><p>比较节点分发与驱动、连接代次、硬件抽象执行及工具接收入口。三者不共享同一实机结论。</p><div class="x-focus"><a href="esp-openclaw-node.html#fn-09f0007">esp-openclaw-node　096 · esp_openclaw_node_dispatch_command</a><a href="esp-openclaw-node.html#fn-09f0019">esp-openclaw-node　097 · handle_gpio_write</a><a href="esp-openclaw-node.html#fn-09f0059">esp-openclaw-node　101 · handle_ws_disconnected</a><a href="esp-openclaw-node.html#fn-09f0079">esp-openclaw-node　102 · handle_connect_response</a><a href="openvela-agent.html#fn-08f0761">openvelaAgent　172 · watch_hal_execute</a><a href="tclaw.html#fn-07f0072">TClaw　061 · __handle_tools_call</a></div><p class="x-boundary"><b>读到哪里</b>　示例中先尝试驱动再组装回执。回执分配失败不能推出动作没有发生。</p><p class="hint">交叉核对　分别查调用记录、设备读回和物理反馈。</p><p class="note">独立验证　重连后注入旧回执并重复下发，分开看驱动次数、响应和独立传感器，主机模拟仍需实机复验。</p><div class="hint">相关问题　<a class="" href="abilities.html#X-01">X-01 设备能力描述、命令与前置条件</a>、<a class="" href="abilities.html#X-02">X-02 下发、应答与独立物理反馈</a>、<a class="" href="abilities.html#X-03">X-03 弱网、失效保护与人工接管</a></div><div class="links"><a href="engineering.html#step-22">工程 22</a>　<a href="engineering.html#step-23">工程 23</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-20"><div class="eyebrow">问题　20</div><h2>媒体与时间边界</h2><p>将输入封装、转写时间段、播放与设备会话分开。只取应用边界，模型内部计算留给第二篇。</p><div class="x-focus"><a href="ds4.html#fn-34f2094">ds4　016 · ds4_chat_append_multimodal_message</a><a href="janas.html#fn-36f4182">janas　217 · janas_llm_speech_transcribe</a><a href="janas.html#fn-36f4165">janas　323 · add_segment</a><a href="openvela-agent.html#fn-08f1173">openvelaAgent　154 · tts_stream_cb</a><a href="esp-openclaw-node.html#fn-09f0347">esp-openclaw-node　133 · esp_openclaw_transcription_event</a></div><p class="x-boundary"><b>读到哪里</b>　分片播放、识别时间戳以及设备事件只作应用接口。</p><p class="hint">交叉核对　改变输入分片及末片到达时点，核最终状态和重复事件。</p><p class="note">独立验证　空媒体、乱序时间、切换会话和中途停止后，查片段、来源、错误返回和释放。识别质量另验。</p><div class="hint">相关问题　<a class="" href="abilities.html#B-09">B-09 多模态输入、视觉依据与媒体任务</a>、<a class="" href="abilities.html#B-10">B-10 语音交互、流式片段与合成反馈</a>、<a class="" href="abilities.html#D-06">D-06 语音转写与时间片段入库</a></div><div class="links"><a href="engineering.html#step-S1">工程 S1</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-21"><div class="eyebrow">问题　21</div><h2>应用接口接回推理</h2><p>从外部服务结束、聊天输入整理、请求解析到生成调度，保留应用接口和控制逻辑，跳过算子内部。</p><div class="x-focus"><a href="hax.html#fn-03f0473">hax　153 · chat_events_finalize</a><a href="janas.html#fn-36f0032">janas　204 · janas_llm_chat_prepare</a><a href="ds4.html#fn-34f1268">ds4　028 · parse_chat_request</a><a href="ds4.html#fn-34f1245">ds4　028 · render_request_chat</a><a href="ds4.html#fn-34f0851">ds4　028 · generate_job_inner</a></div><p class="x-boundary"><b>读到哪里</b>　流结束与业务完成分开。异常终止应留下可识别的状态。</p><p class="hint">交叉核对　用同一请求替换模型提供方，核内容、工具回填及结束信号。</p><p class="note">独立验证　换后端后按相同输入、终止、失败和取消协议复核业务断言。生成词面差异与业务结果分别判。</p><div class="hint">相关问题　<a class="" href="abilities.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a>、<a class="" href="abilities.html#I-01">I-01 模型服务适配与多模型替换</a>、<a class="" href="abilities.html#V-01">V-01 服务接口、兼容回归和异步状态</a></div><div class="links"><a href="engineering.html#step-X1">工程 X1</a>　<a href="engineering.html#step-02">工程 02</a>　<a href="engineering.html#step-20">工程 20</a><a href="#use">回到开头</a></div></section>
+.chapter .x-fn>summary>span[id^="fn-"]{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;scroll-margin-top:1rem}
+/* Reading paths for two projects. Use the type and palette of the original reader. */
+.chapter .dc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem 1rem;margin:1.15rem 0 .85rem}
+.dc-kpis>div{font:.86rem/1.6 var(--ui);color:var(--muted);border-top:1px solid var(--line);padding-top:.5rem}
+.dc-kpis b{display:block;color:var(--green);font:normal clamp(1.5rem,3vw,2.1rem)/1.27 var(--serif);font-variant-numeric:tabular-nums}
+.dc-kpis>div:nth-child(3) b{color:var(--terra)}
+.dc-section{padding:.65rem 0 1.15rem}
+.dc-section+.dc-section{border-top:1px solid var(--line);padding-top:1.45rem}
+.dc-section h3 a{text-decoration:none}
+.dc-section h3 a:hover{text-decoration:underline}
+.dc-amount{font:.92rem/1.65 var(--ui);color:var(--muted)}
+.dc-amount b{font:1.55rem/1.35 var(--serif);color:var(--green);font-variant-numeric:tabular-nums}
+.dc-bar{height:.38rem;background:#e1e3d7;margin:.42rem 0 .55rem}
+.dc-bar span{display:block;background:var(--green);height:100%}
+.dc-tier{display:flex;align-items:baseline;justify-content:space-between;gap:.15rem .6rem;flex-wrap:wrap;color:var(--green);margin:1.4rem 0 0;border-bottom:2px solid var(--green);padding-bottom:.33rem}
+.dc-tier>span{font:.88rem/1.65 var(--ui);color:var(--muted)}
+.chapter .dc-topic{margin:0;border-bottom:1px solid var(--line);scroll-margin-top:.65rem}
+.chapter .dc-topic>summary{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto 1.05rem;align-items:baseline;gap:.22rem .6rem;font:650 1rem/1.65 var(--ui);padding:.83rem .22rem;list-style:none;color:var(--ink);overflow-wrap:anywhere}
+.dc-topic>summary::-webkit-details-marker{display:none}
+.dc-topic>summary:after{content:"＋";color:var(--green);grid-column:4;grid-row:1}
+.dc-topic[open]>summary:after{content:"−"}
+.dc-topic>summary:hover,.dc-topic[open]>summary{background:var(--tint)}
+.dc-id{font:600 .88rem/1.6 var(--code);color:var(--terra)}
+.dc-topic small,.dc-slice small{display:block;font:.86rem/1.6 var(--ui);color:var(--muted);margin-top:.2rem;overflow-wrap:anywhere}
+.dc-num,.dc-kind{font:600 .92rem/1.55 var(--ui);color:var(--green);text-align:right;font-variant-numeric:tabular-nums}
+.dc-num small{font:.9rem/1.5 var(--serif);color:var(--terra);letter-spacing:.035em}
+.dc-kind{font-size:.82rem}
+.dc-in{padding:.8rem .6rem .95rem;overflow-wrap:anywhere}
+.dc-in a,.dc-slice a{overflow-wrap:anywhere}
+.dc-in .dc-fn,.dc-slice .dc-fn{font:.9rem/1.75 var(--code)}
+.chapter .dc-slice{display:grid;grid-template-columns:2.1rem minmax(0,1fr);gap:.65rem;border-top:1px solid var(--line);margin-top:.7rem;padding:.7rem 0 0;align-items:baseline}
+.dc-slice b{font:600 1rem/1.75 var(--ui);color:var(--green)}
+.dc-slice p{font-size:.99rem}
+.dc-tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;align-items:end;gap:.62rem;margin:.95rem 0 .45rem}
+.dc-tools label,.dc-tools button{font:600 .85rem/1.65 var(--ui);color:var(--green);min-width:0}
+.dc-tools select,.dc-tools input,.dc-tools button{display:block;width:100%;border:1px solid #899991;border-radius:.22rem;padding:.36rem .44rem;background:#fffdf7;min-height:2.65rem}
+.dc-tools select,.dc-tools input{font:.93rem/1.6 var(--ui);color:var(--ink);margin-top:.24rem}
+.dc-tools button:hover{background:var(--tint);border-color:var(--green)}
+.dc-tools select:focus-visible,.dc-topic>summary:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.chapter #g-count{padding:.28rem 0 .5rem;border-bottom:2px solid var(--green);margin:0}
+.chapter #dwhere,.chapter #dstep{grid-column:auto}
+.chapter #dstep select{margin-left:0}
+.chapter .dc-legacy>summary,.chapter .dc-support>summary{padding:.85rem 0}
+.chapter .dc-support>summary{border-top:1px solid var(--line)}
+.chapter .x-fn>summary>span[id^="study-"]{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;scroll-margin-top:1rem}
+.chapter .dc-topic:target>summary{box-shadow:inset 3px 0 var(--green);padding-left:.65rem}
+.chapter #dwhere select{margin-left:.86rem}
+.chapter .dc-topic[open] .hint{margin:.65rem 0 0}
+@media(max-width:65rem){
+ .dc-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dc-tools select,.dc-tools input{font-size:1rem}
+ .chapter #dwhere,.chapter #dstep{grid-column:1/-1}
+}
+@media(max-width:46rem){
+ .chapter .dc-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.68rem .95rem}
+ .chapter .dc-topic>summary{grid-template-columns:2.7rem minmax(0,1fr) 1rem;gap:.2rem .42rem;font-size:.96rem}
+ .dc-topic>summary:after{grid-column:3}
+ .dc-num,.dc-kind{grid-column:2;grid-row:2;text-align:left;font-size:.85rem}
+ .dc-num small{display:inline;margin-left:.7rem}
+ .dc-in{padding:.7rem .08rem}
+ .dc-id{font-size:.8rem}
+ .chapter .dc-tier{margin-top:1rem}
+ .chapter #dstep select{margin-left:0}
+}
+@media(max-width:35rem){
+ .dc-tools label:first-child,.dc-tools button{grid-column:1/-1}
+ .dc-tools button{min-height:2.25rem}
+ .chapter .dc-slice{grid-template-columns:1.7rem minmax(0,1fr);gap:.35rem}
+}
+@media print{
+ .dc-tools{display:none}
+ .dc-kpis,.dc-topic>summary,.dc-tier,.dc-slice{break-inside:avoid}
+ .dc-topic>summary{break-after:avoid}
+}
+/* Preserve full table headers for assistive technology; keep paths intact on narrow screens. */
+@media(max-width:42rem){
+ .chapter #ledger .dc-support:first-of-type table,
+ .chapter #ledger .dc-support:first-of-type tbody,
+ .chapter #measure table,.chapter #measure tbody{display:block}
+ .chapter #ledger .dc-support:first-of-type thead,
+ .chapter #measure thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .chapter #ledger .dc-support:first-of-type tr{
+  display:grid;grid-template-columns:2.2rem minmax(0,1fr);column-gap:.3rem;border-bottom:1px solid var(--line);padding:.65rem 0
+ }
+ .chapter #ledger .dc-support:first-of-type td{grid-column:2;border:0;padding:.05rem .08rem;min-width:0;overflow-wrap:anywhere}
+ .chapter #ledger .dc-support:first-of-type td:first-child{grid-column:1;grid-row:1;font-family:var(--code);color:var(--terra)}
+ .chapter #ledger .dc-support:first-of-type td:nth-child(2){grid-row:1;font-size:1rem}
+ .chapter #ledger .dc-support:first-of-type td:nth-child(3)::after{content:" 个函数"}
+ .chapter #ledger .dc-support:first-of-type td:nth-child(4)::before{content:"选中 / 全文件　"}
+ .chapter #ledger .dc-support:first-of-type td:nth-child(5)::before{content:"功能　"}
+ .chapter #ledger .dc-support:first-of-type td:nth-child(4){color:var(--green)}
+ .chapter #ledger .dc-support:first-of-type br{display:none}
+ .chapter #ledger .dc-support:first-of-type td:nth-child(4) b{margin-left:.7rem}
+ .chapter #ledger .dc-support:nth-of-type(2) th{min-width:4.65rem}
+ .chapter #ledger .dc-support:nth-of-type(2) th:first-child{min-width:0}
+ .chapter #measure tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.24rem .4rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+ .chapter #measure td{border:none;padding:.1rem 0;line-height:1.57}
+ .chapter #measure td:first-child{grid-column:1/-1;font-weight:650;color:var(--ink);margin-bottom:.15rem}
+ .chapter #measure td:not(:first-child)::before{color:var(--muted);display:block;font:.84rem/1.7 var(--ui)}
+ .chapter #measure td:nth-child(2)::before{content:"hax"}
+ .chapter #measure td:nth-child(3)::before{content:"ds4"}
+ .chapter #measure td:nth-child(4)::before{content:"合并"}
+ .chapter #measure td b{color:var(--green)}
+ .chapter #grounds table{min-width:31rem}
+}
+@media(max-width:26rem){
+ .chapter #ledger .dc-support:first-of-type td:nth-child(4)::before{content:"选中 / 全文件";display:block}
+ .chapter #ledger .dc-support:first-of-type td:nth-child(4) b{display:inline-block}
+}
+</style></head><body><a class="part-skip" href="#reading">跳到正文</a><header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b>　纯 C 学 AI</a><nav class="nav" aria-label="第一篇导航"><a href="index.html">第一篇</a><a href="hax.html">hax</a><a href="ds4.html">ds4</a><a href="gaps.html">技术缺口</a><a href="index.html#guides">九仓档案</a><a href="engineering.html">综合工程</a><a href="abilities.html">能力索引</a></nav></div></header><main class="chapter"><div class="hero" id="top"><div class="eyebrow">第一篇　/　同题对读与工程边界</div><h1>同一道题，九种实现里查什么</h1><p class="lead">对方已经创建工单，客户端却没有收到回复。再试一次会怎样？从发送键、消息去重、失败记忆和接收端流水查起。它们分别能证明什么？</p><div class="links"><a href="#case-08">从幂等与对账开始 ↓</a><a href="#case-01">按问题逐项查</a><a href="#missing">四项独立补法</a><a href="#future">后续采用范围</a></div></div><div class="layout"><aside aria-label="本页目录"><div class="aside-title">这一页</div><button type="button" id="openMenu" aria-controls="partmenu" aria-expanded="true" hidden>本页目录</button><div id="partmenu"><a class="" href="#use">怎样比较</a><a class="" href="#case-01">01 行动闭环</a><a class="" href="#case-02">02 流式分片与结束</a><a class="" href="#case-03">03 参数和执行结果</a><a class="" href="#case-04">04 异步归属和释放</a><a class="" href="#case-05">05 权限与批准</a><a class="" href="#case-06">06 缩短上下文</a><a class="" href="#case-07">07 长短期记忆</a><a class="" href="#case-08">08 幂等与未知结果</a><a class="" href="#case-09">09 检查点恢复</a><a class="" href="#case-10">10 技能与工具发现</a><a class="" href="#case-11">11 MCP 协商与分发</a><a class="" href="#case-12">12 文档更新与索引</a><a class="" href="#case-13">13 向量与排序</a><a class="" href="#case-14">14 融合与重排</a><a class="" href="#case-15">15 检索到逐条引用</a><a class="" href="#case-16">16 评测与真实结果</a><a class="" href="#case-17">17 服务负载、排队与取消</a><a class="" href="#case-18">18 消耗与业务对账</a><a class="" href="#case-19">19 设备命令与重连</a><a class="" href="#case-20">20 媒体与时间边界</a><a class="" href="#case-21">21 应用接口接回推理</a><a class="" href="#missing">独立补法</a><a class="" href="#future">后续采用</a></div></aside><article id="reading"><section id="use"><h2>把输入、决定和真实结果放在一起</h2><p>入口按问题排列，点击名称会展开该项目的具体函数。先辨认每个实现的位置，再按相同任务比较资源、错误路径和恢复代价。一次可只看一段，随后用同一尝试标识追到最终结果。</p><p class="note">从已有代码找到思路之后，需要合上源码自行实现，再由独立证据判断。这里的对照和验收均为设计建议。按题保留重复机制，不给整仓评等级。</p></section><section class="x-case" id="case-01"><div class="eyebrow">问题　01</div><h2>行动闭环</h2><p>用同一提议比较单轮推进、嵌入式循环、工具轮次、响应处理与工作线程。标出一次工具执行后决定继续还是结束的主体。</p><div class="x-focus"><a href="hax.html#fn-03f0001">hax　238 · loop_run_active</a><a href="hax.html#fn-03f0009">hax　238 · loop_run_tool</a><a href="hax.html#fn-03f0002">hax　238 · agent_loop_run</a><a href="openvela-agent.html#fn-08f0001">openvelaAgent　145 · run_react_loop</a><a href="tclaw.html#fn-07f0001">TClaw　062 · agent_loop_task</a><a href="janas.html#fn-36f0053">janas　333 · run_calls</a><a href="ds4.html#fn-34f0292">ds4　029 · worker_run_turn</a></div><p class="x-boundary"><b>读到哪里</b>　外层 agent_loop_run 只维持唤醒并委托。loop_run_active 在回填前保存本轮上界。</p><p class="hint">交叉核对　追踪一轮多请求和零请求，核拒绝、跳过与真正执行次数。</p><p class="note">独立验证　拒绝一次后仍要求执行，核禁止动作次数、最后答复及预算耗尽的停止原因。固定响应、真实模型分列。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-09">T-09 独立设计 Agent Harness 的行动闭环</a>、<a class="" href="abilities.html#T-07">T-07 有界行动、澄清与停止</a>、<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a></div><div class="links"><a href="engineering.html#step-09">工程 09</a>　<a href="engineering.html#step-05">工程 05</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-02"><div class="eyebrow">问题　02</div><h2>流式分片与结束</h2><p>前两处接收事件和工具参数，第三处读协议帧，后两处生成增量与终止。读出事件、拼完整调用和送出结束信号分别观察。</p><div class="x-focus"><a href="hax.html#fn-03f0471">hax　153 · chat_events_feed</a><a href="hax.html#fn-03f0461">hax　153 · handle_tool_call_delta</a><a href="janas.html#fn-36f0592">janas　178 · janas_sse_next</a><a href="ds4.html#fn-34f1378">ds4　028 · openai_sse_stream_update</a><a href="ds4.html#fn-34f1342">ds4　028 · sse_chat_finish</a></div><p class="x-boundary"><b>读到哪里</b>　hax 先按索引找调用再积累参数。ds4 的发送和终止走另一端。</p><p class="hint">交叉核对　把同一调用拆成短片，核索引、参数与唯一结束。</p><p class="note">独立验证　把多字节文本和工具参数切在不同字节处，再模拟中断。比较重组值、重复回调及结束信号，发送侧证据不能替接收侧验收。</p><div class="hint">相关问题　<a class="" href="abilities.html#I-05">I-05 流式接收、增量组装与中断</a>、<a class="" href="abilities.html#V-02">V-02 流式发送、转发与背压</a></div><div class="links"><a href="engineering.html#step-03">工程 03</a>　<a href="engineering.html#step-20">工程 20</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-03"><div class="eyebrow">问题　03</div><h2>参数和执行结果</h2><p>对照宿主派发、默认值转换、返回值编码、注册调用与提交观察。结构正确之后仍要检查调用标识和业务范围。</p><div class="x-focus"><a href="hax.html#fn-03f0390">hax　232 · dispatch_tool_call</a><a href="tclaw.html#fn-07f0071">TClaw　061 · __parse_property_value</a><a href="tclaw.html#fn-07f0079">TClaw　061 · ai_mcp_return_value_to_json</a><a href="openvela-agent.html#fn-08f0281">openvelaAgent　137 · tool_registry_execute</a><a href="ds4.html#fn-34f0305">ds4　029 · agent_tool_observation_commit</a></div><p class="x-boundary"><b>读到哪里</b>　hax 此处选预览及派发路径。是否拒绝要回到循环动作及宿主钩子。</p><p class="hint">交叉核对　缺参数、非法值和被禁止分别检查，另数业务动作。</p><p class="note">独立验证　缺字段、超范围和合法参数各走一遍，记录拒绝发生点、实际执行次数和回填对象。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-01">T-01 工具目录、参数与返回契约</a>、<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a>、<a class="" href="abilities.html#I-04">I-04 结构化输出与业务语义</a></div><div class="links"><a href="engineering.html#step-05">工程 05</a>　<a href="engineering.html#step-04">工程 04</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-04"><div class="eyebrow">问题　04</div><h2>异步归属和释放</h2><p>比较异步工具完成、队列消费、后台任务退出与最后释放。区分“结果到了”和“仍可写入这一轮”。</p><div class="x-focus"><a href="tclaw.html#fn-07f0003">TClaw　062 · __on_tool_executed</a><a href="tclaw.html#fn-07f0008">TClaw　062 · __build_and_send</a><a href="janas.html#fn-36f1284">janas　253 · srv_job_release</a><a href="esp-openclaw-node.html#fn-09f0064">esp-openclaw-node　101 · process_work_message</a><a href="hax.html#fn-03f0930">hax　200 · task_registry_shutdown</a><a href="tclaw.html#fn-07f0082">TClaw　061 · __tool_call</a></div><p class="x-boundary"><b>读到哪里</b>　TClaw 在锁下写共享结果槽，MCP 消息有另一条 ID 路径。共享槽不能证明多个调用全部完成。</p><p class="hint">交叉核对　让两条调用逆序和迟到，分别看回复 ID 与轮状态。</p><p class="note">独立验证　让两个结果逆序到达并撤销其一，独立检查状态、所有者、回收次数和未决请求。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-02">T-02 调用分派、异步结果关联和回填</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a>、<a class="" href="abilities.html#W-07">W-07 后台队列、优先级与资源回收</a></div><div class="links"><a href="engineering.html#step-05">工程 05</a>　<a href="engineering.html#step-10">工程 10</a>　<a href="engineering.html#step-D4">工程 D4</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-05"><div class="eyebrow">问题　05</div><h2>权限与批准</h2><p>比较设备风险、调用守卫、审计痕迹、待确认记录与用户决议。逻辑开关、真正隔离和操作授权分别举证。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0760">openvelaAgent　172 · watch_hal_get_tool_risk</a><a href="openvela-agent.html#fn-08f0289">openvelaAgent　090 · tool_guard_check</a><a href="openvela-agent.html#fn-08f0793">openvelaAgent　157 · watch_hal_audit_record</a><a href="janas.html#fn-36f0785">janas　281 · approvals</a><a href="esp-openclaw-node.html#fn-09f0520">esp-openclaw-node　112 · consume_approval</a><a href="ds4.html#fn-34f0374">ds4　029 · worker_answer_web_approval</a></div><p class="x-boundary"><b>读到哪里</b>　执行守卫、设备风险分类、审计记录和人工许可分列。</p><p class="hint">交叉核对　在调度后改变开关，验实际到达次数。另证隔离和批准范围。</p><p class="note">独立验证　改变对象或参数、撤销与重复提交后，原批准不能继续生效。用外部流水核实际动作，另验隔离。</p><div class="hint">相关问题　<a class="" href="abilities.html#T-03">T-03 主体身份、最小权限和对象范围</a>、<a class="" href="abilities.html#T-04">T-04 人工确认与实际执行绑定</a>、<a class="" href="abilities.html#T-05">T-05 执行隔离、受限工作区与产物审计</a></div><div class="links"><a href="engineering.html#step-07">工程 07</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-06"><div class="eyebrow">问题　06</div><h2>缩短上下文</h2><p>比较按轮切分、摘要、整块移除、预算让位和保留尾段的边界。检查工具调用与结果是否成对留下。</p><div class="x-focus"><a href="hax.html#fn-03f0177">hax　207 · split_turns</a><a href="hax.html#fn-03f0162">hax　231 · compact_run</a><a href="openvela-agent.html#fn-08f0044">openvelaAgent　145 · drop_oldest_message_block</a><a href="janas.html#fn-36f0029">janas　204 · make_room</a><a href="ds4.html#fn-34f0311">ds4　029 · agent_compact_tail_boundary</a></div><p class="x-boundary"><b>读到哪里</b>　按消息块丢弃与重新生成摘要的丢失风险不同。</p><p class="hint">交叉核对　检查切点前后工具请求及结果能否配对。</p><p class="note">独立验证　压缩前后核禁止动作、事实、未决请求及容量，摘要失败时保留可回退状态并复测。</p><div class="hint">相关问题　<a class="" href="abilities.html#I-07">I-07 上下文选择、压缩和预算分配</a>、<a class="" href="abilities.html#C-03">C-03 上下文来源选择与记忆效果对照</a></div><div class="links"><a href="engineering.html#step-08">工程 08</a>　<a href="engineering.html#step-D1">工程 D1</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-07"><div class="eyebrow">问题　07</div><h2>长短期记忆</h2><p>区分临时历史、异步提取、记忆压缩与文档替换。可重读历史不等于旧事实已失效。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0068">openvelaAgent　113 · extract_thread</a><a href="openvela-agent.html#fn-08f0066">openvelaAgent　113 · compact_memory</a><a href="tclaw.html#fn-07f0045">TClaw　059 · session_get_history_json</a><a href="sqlite-memory.html#fn-12f0009">sqlite-memory　011 · dbmem_database_delete_stale_source_path</a><a href="sqlite-memory.html#fn-12f0085">sqlite-memory　011 · dbmem_reindex</a></div><p class="x-boundary"><b>读到哪里</b>　资料身份驱动旧内容清理。摘要提取不提供来源撤回保证。</p><p class="hint">交叉核对　替换原文、撤回后按原租户重查。</p><p class="note">独立验证　替换、撤回和重开后用同一问题复查命中、来源版本与过期内容。</p><div class="hint">相关问题　<a class="" href="abilities.html#C-01">C-01 工作记忆、长期记忆与任务工作区</a>、<a class="" href="abilities.html#C-02">C-02 记忆提取、更新、遗忘与冲突</a>、<a class="" href="abilities.html#S-01">S-01 持久事件、快照与证据冻结</a></div><div class="links"><a href="engineering.html#step-14">工程 14</a>　<a href="engineering.html#step-06">工程 06</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-08"><div class="eyebrow">问题　08</div><h2>幂等与未知结果</h2><p>设备请求标识、发送键、消息去重窗口和重复失败判断作用域不同。都需要接收方提交记录才能说明写入次数。</p><div class="x-focus"><a href="tclaw.html#fn-07f0251">TClaw　054 · acp_client_inject</a><a href="esp-openclaw-node.html#fn-09f0576">esp-openclaw-node　106 · esp_openclaw_chat_send</a><a href="openvela-agent.html#fn-08f0875">openvelaAgent　162 · dedup_check_and_record</a><a href="tclaw.html#fn-07f0315">TClaw　049 · dedup_ring_ensure</a><a href="janas.html#fn-36f6679">janas　333 · failed_before</a><a href="tclaw.html#fn-07f0313">TClaw　049 · dedup_contains</a><a href="tclaw.html#fn-07f0314">TClaw　049 · dedup_insert</a></div><p class="x-boundary"><b>读到哪里</b>　dedup_ring_ensure 只准备存储，查重、插入、写入提交各有边界。</p><p class="hint">交叉核对　清空进程缓存后核接收端写入，重复失败记忆也单独验证。</p><p class="note">独立验证　对比未发、已生效丢回执、重复投递和换进程。接收端以同键同请求最多提交一次，未知状态先查询并可转人工。</p><div class="hint">相关问题　<a class="" href="abilities.html#S-03">S-03 同一意图的幂等执行与重复投递</a>、<a class="" href="abilities.html#S-04">S-04 业务对账、补偿与未知结果</a>、<a class="" href="abilities.html#G-03">G-03 消息、事件和业务操作的身份</a></div><div class="links"><a href="engineering.html#step-11">工程 11</a>　<a href="engineering.html#step-01">工程 01</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-09"><div class="eyebrow">问题　09</div><h2>检查点恢复</h2><p>分开读会话尾部分类、中止后的配对、任务过期和模型缓存恢复。要判断下一步能否重发，还需要接收端的业务记录。</p><div class="x-focus"><a href="hax.html#fn-03f0073">hax　228 · agent_session_resume_tail</a><a href="hax.html#fn-03f0007">hax　238 · agent_loop_turn_absorb_abort</a><a href="janas.html#fn-36f1142">janas　279 · run_expire</a><a href="janas.html#fn-36f1148">janas　279 · run_pass</a><a href="ds4.html#fn-34f0365">ds4　029 · agent_kv_load_path</a></div><p class="x-boundary"><b>读到哪里</b>　只在等待动作且到期时标过期并清空待办。接管和拒绝旧执行者另证。</p><p class="hint">交叉核对　对比未发送和生效后丢回执，按独立记录判断是否重发。</p><p class="note">独立验证　分开在提交前、已提交未确认和回填后重启，核最终版本和实际提交，检查点不相容时安全停止。</p><div class="hint">相关问题　<a class="" href="abilities.html#S-05">S-05 断点恢复与跨进程接续</a>、<a class="" href="abilities.html#S-01">S-01 持久事件、快照与证据冻结</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a></div><div class="links"><a href="engineering.html#step-12">工程 12</a>　<a href="engineering.html#step-06">工程 06</a>　<a href="engineering.html#step-10">工程 10</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-10"><div class="eyebrow">问题　10</div><h2>技能与工具发现</h2><p>比较目录发现、摘要、元信息和可调用项注册。把看见、加载与允许执行分开记录。</p><div class="x-focus"><a href="hax.html#fn-03f0115">hax　227 · collect_skills</a><a href="openvela-agent.html#fn-08f0103">openvelaAgent　139 · skill_loader_build_summary</a><a href="janas.html#fn-36f0794">janas　183 · janas_skill_info</a><a href="tclaw.html#fn-07f0084">TClaw　061 · ai_mcp_tool_register</a></div><p class="x-boundary"><b>读到哪里</b>　摘要可见性、工具注册及执行权限分属不同决策。</p><p class="hint">交叉核对　变更可见性后复查目录、调用表和实际执行。</p><p class="note">独立验证　替换版本或移除入口后重新发现，重复名称、无效描述和缺依赖不能使旧权限自动延续。</p><div class="hint">相关问题　<a class="" href="abilities.html#W-05">W-05 技能描述、发现与按需加载</a>、<a class="" href="abilities.html#W-06">W-06 技能版本、回退与扩展边界</a>、<a class="" href="abilities.html#T-01">T-01 工具目录、参数与返回契约</a></div><div class="links"><a href="engineering.html#step-13">工程 13</a>　<a href="engineering.html#step-D3">工程 D3</a>　<a href="engineering.html#step-05">工程 05</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-11"><div class="eyebrow">问题　11</div><h2>MCP 协商与分发</h2><p>从客户端初始化、枚举、传输到两种服务端分发。固定提交和实际协商版本分别记录，历史互通只证回退到 2025-11-25。</p><div class="x-focus"><a href="janas.html#fn-36f0543">janas　182 · initialize</a><a href="janas.html#fn-36f0545">janas　182 · list_tools</a><a href="janas.html#fn-36f0584">janas　179 · janas_mcp_http_exchange</a><a href="openvela-agent.html#fn-08f0303">openvelaAgent　102 · do_initialize</a><a href="openvela-agent.html#fn-08f0306">openvelaAgent　102 · do_tools_call</a><a href="tclaw.html#fn-07f0096">TClaw　061 · ai_mcp_server_parse_message</a></div><p class="x-boundary"><b>读到哪里</b>　同一客户端有初始化、枚举和 HTTP 传输。声明版本不代表实测协商结果。</p><p class="hint">交叉核对　记录双端版本、分页、错 ID 和迟到响应。</p><p class="note">独立验证　分别实现两端，换异源端点，按声明能力核拒绝、分页、断连、超时和迟到。新版本保留独立验收。</p><div class="hint">相关问题　<a class="" href="abilities.html#M-01">M-01 MCP 角色、能力发现与版本边界</a>、<a class="" href="abilities.html#M-02">M-02 独立实现 MCP 客户端</a>、<a class="" href="abilities.html#M-03">M-03 独立实现 MCP 工具服务端</a>、<a class="" href="abilities.html#M-04">M-04 stdio 分帧与 Streamable HTTP 传输</a>、<a class="" href="abilities.html#M-06">M-06 授权与异源双端互操作</a></div><div class="links"><a href="engineering.html#step-18">工程 18</a>　<a href="engineering.html#step-19">工程 19</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-12"><div class="eyebrow">问题　12</div><h2>文档更新与索引</h2><p>比较原文切片、按来源删除、更新登记和增量建库。辨认原文身份、片偏移与已生成向量的关系。</p><div class="x-focus"><a href="sqlite-memory.html#fn-12f0062">sqlite-memory　008 · build_raw_chunks</a><a href="sqlite-memory.html#fn-12f0022">sqlite-memory　011 · dbmem_delete_file</a><a href="graft.html#fn-72f0060">Graft　060 · storage_refresh_source_unlocked</a><a href="janas.html#fn-36f0929">janas　164 · dz_cut</a><a href="janas.html#fn-36f0946">janas　243 · dz_index_round</a></div><p class="x-boundary"><b>读到哪里</b>　元数据可提前跳过重读。同时间同长度更新有失察风险。</p><p class="hint">交叉核对　保持长度与时间不变，换关键值并重查。</p><p class="note">独立验证　同名不同版本、文件撤回、索引中断后再查，逐项核对可见性、位置和旧结果残留。</p><div class="hint">相关问题　<a class="" href="abilities.html#D-01">D-01 多源导入、文档身份与增量更新</a>、<a class="" href="abilities.html#D-03">D-03 切片、上下文扩展与原文定位</a>、<a class="" href="abilities.html#D-04">D-04 租户可见集合与资料撤销</a></div><div class="links"><a href="engineering.html#step-14">工程 14</a>　<a href="engineering.html#step-15">工程 15</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-13"><div class="eyebrow">问题　13</div><h2>向量与排序</h2><p>同一向量在距离、相似度、候选过滤与最终排序中可有不同方向。先统一度量、可见集合和同分规则。</p><div class="x-focus"><a href="vdb.html#fn-13f0005">vdb　001 · vdb_compute_distance</a><a href="vdb.html#fn-13f0007">vdb　001 · vdb_search</a><a href="sqlite-memory.html#fn-12f0135">sqlite-memory　012 · dbmem_semantic_search</a><a href="graft.html#fn-72f0157">Graft　060 · topk_scan</a><a href="janas.html#fn-36f1027">janas　249 · srv_vectors_search</a></div><p class="x-boundary"><b>读到哪里</b>　精确排序以当前候选集为准。对象全不全、证据齐不齐要另查。</p><p class="hint">交叉核对　比较零向量、同分和 K 越界，集合与分数分别核。</p><p class="note">独立验证　独立穷举小集合，核零向量、空集合、并列和超大 K。正确顺序与材料齐备分开判。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-01">R-01 向量接口、表征与可比性</a>、<a class="" href="abilities.html#R-02">R-02 精确向量检索与 Top-K</a>、<a class="" href="abilities.html#R-04">R-04 词项检索与混合融合</a></div><div class="links"><a href="engineering.html#step-15">工程 15</a>　<a href="engineering.html#step-16">工程 16</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-14"><div class="eyebrow">问题　14</div><h2>融合与重排</h2><p>比较归并、名次融合、信号权重和窗口重排。分支缺失、重复身份、尺度差异会改变可见证据。</p><div class="x-focus"><a href="sqlite-memory.html#fn-12f0137">sqlite-memory　012 · vMemorySearchCursorMerge</a><a href="graft.html#fn-72f0168">Graft　061 · apply_rrf</a><a href="graft.html#fn-72f0172">Graft　022 · mg_score_fuse</a><a href="graft.html#fn-72f0176">Graft　052 · mg_rerank_batch</a><a href="janas.html#fn-36f0974">janas　244 · dz_search</a><a href="graft.html#fn-72f0170">Graft　061 · mg_retrieve_run_rrf</a></div><p class="x-boundary"><b>读到哪里</b>　同一身份先归并再按位置累分。缺失信号的分母由另一个函数处理。</p><p class="hint">交叉核对　重复来源、少一路和窗口外次序分别核。</p><p class="note">独立验证　固定两组互补依据，撤掉一路或移出窗口，独立核每组是否有有效材料。排名提升不补缺证。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-04">R-04 词项检索与混合融合</a>、<a class="" href="abilities.html#R-07">R-07 重排、分级相关性与退化处理</a>、<a class="" href="abilities.html#R-08">R-08 必需证据集齐与可替代来源</a></div><div class="links"><a href="engineering.html#step-16">工程 16</a>　<a href="engineering.html#step-17">工程 17</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-15"><div class="eyebrow">问题　15</div><h2>检索到逐条引用</h2><p>前两类入口分别从文档工具或请求装配走到生成附近，另外两仓可提供检索条件对照。返回注释只表明有标记。</p><div class="x-focus"><a href="janas.html#fn-36f0978">janas　283 · dz_tool_search</a><a href="janas.html#fn-36f1071">janas　279 · request_for</a><a href="janas.html#fn-36f1074">janas　279 · annotations</a><a href="sqlite-memory.html#fn-12f0150">sqlite-memory　012 · vMemorySearchCursorFilter</a><a href="graft.html#fn-72f0171">Graft　061 · mg_op_retrieve</a></div><p class="x-boundary"><b>读到哪里</b>　返回文件指向只证明带标记，不足以说明材料支持每条结论。</p><p class="hint">交叉核对　撤回一条必要材料，判引用能否支持回答或应当拒答。</p><p class="note">独立验证　按每个事实回查原文，禁止已撤回材料，缺关键依据时拒答或澄清，分开记录召回和生成差错。</p><div class="hint">相关问题　<a class="" href="abilities.html#R-09">R-09 检索增强生成与上下文装配</a>、<a class="" href="abilities.html#R-10">R-10 逐事实核证与引用溯源</a>、<a class="" href="abilities.html#R-11">R-11 证据不足时拒答、澄清和转交</a>、<a class="" href="abilities.html#R-12">R-12 完整检索链的分段归因与回归</a></div><div class="links"><a href="engineering.html#step-17">工程 17</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-16"><div class="eyebrow">问题　16</div><h2>评测与真实结果</h2><p>比较规则判题、样本运行、服务评测和重判。设备应答只作独立核对的对象。历史漏判保留为反例。</p><div class="x-focus"><a href="openvela-agent.html#fn-08f0635">openvelaAgent　158 · judge_task</a><a href="openvela-agent.html#fn-08f0637">openvelaAgent　158 · run_one</a><a href="janas.html#fn-36f1560">janas　261 · grade</a><a href="ds4.html#fn-34f4280">ds4　023 · regrade_trace_file</a><a href="esp-openclaw-node.html#fn-09f0002">esp-openclaw-node　102 · send_invoke_result</a></div><p class="x-boundary"><b>读到哪里</b>　关键词检查不能单独判断错目标或重复动作。另看真实终态。</p><p class="hint">交叉核对　对错对象、重复副作用及文字相同的答案做差分。</p><p class="note">独立验证　特意让答案正确但执行重复、应答成功却状态未变。分别核判题器、接收端和独立读回，漏判及缺测要可见。</p><div class="hint">相关问题　<a class="" href="abilities.html#G-02">G-02 为模型、执行器和业务结果分别建立真值</a>、<a class="" href="abilities.html#E-02">E-02 任务指标、分母和重复可靠性</a>、<a class="" href="abilities.html#E-03">E-03 自动评测、判定器自检与回归</a>、<a class="" href="abilities.html#E-04">E-04 轨迹、真实终态与回答的一致性</a></div><div class="links"><a href="engineering.html#step-01">工程 01</a>　<a href="engineering.html#step-02">工程 02</a>　<a href="engineering.html#step-06">工程 06</a>　<a href="engineering.html#step-12">工程 12</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-17"><div class="eyebrow">问题　17</div><h2>服务负载、排队与取消</h2><p>比较服务内槽位、等待与取消，另看模型路由。单实例调度不能单独证明跨副本均衡。</p><div class="x-focus"><a href="ds4.html#fn-34f0852">ds4　028 · slot_probe_reuse_locked</a><a href="ds4.html#fn-34f0860">ds4　028 · dispatch_jobs_locked</a><a href="ds4.html#fn-34f1068">ds4　028 · server_cancel_job</a><a href="janas.html#fn-36f1322">janas　253 · slots_main</a><a href="janas.html#fn-36f1324">janas　253 · srv_engine_submit</a><a href="openvela-agent.html#fn-08f0497">openvelaAgent　107 · select_internal</a></div><p class="x-boundary"><b>读到哪里</b>　取消时由持有任务的一方完成交接，单服务队列与跨副本调度分开。</p><p class="hint">交叉核对　在领取前后分别断开，再发请求核槽位与终止。</p><p class="note">独立验证　分开在排队和运行时取消，核终止信号、队列饥饿、资源归还及可见轮次。</p><div class="hint">相关问题　<a class="" href="abilities.html#V-01">V-01 服务接口、兼容回归和异步状态</a>、<a class="" href="abilities.html#V-04">V-04 副本负载、限流、排队与公平</a>、<a class="" href="abilities.html#V-06">V-06 负载模型、时延、吞吐与资源预算</a>、<a class="" href="abilities.html#S-06">S-06 暂停、回调和取消竞态</a></div><div class="links"><a href="engineering.html#step-20">工程 20</a>　<a href="engineering.html#step-D6">工程 D6</a>　<a href="engineering.html#step-21">工程 21</a>　<a href="engineering.html#step-10">工程 10</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-18"><div class="eyebrow">问题　18</div><h2>消耗与业务对账</h2><p>把尝试用量、首次输出、拒绝计数及接口返回的用量分开。文件大小或条目额度只说明资源约束，不能证明账务冲正。</p><div class="x-focus"><a href="hax.html#fn-03f0258">hax　229 · account_usage</a><a href="hax.html#fn-03f0087">hax　228 · agent_session_add_attempt_usage</a><a href="janas.html#fn-36f3444">janas　191 · janas_metrics_first_token</a><a href="janas.html#fn-36f3446">janas　191 · janas_metrics_refused</a><a href="janas.html#fn-36f1663">janas　247 · over_quota</a><a href="ds4.html#fn-34f1339">ds4　028 · append_openai_usage_json</a></div><p class="x-boundary"><b>读到哪里</b>　目录字节和条目配额与尝试用量、业务计费口径不同。</p><p class="hint">交叉核对　重复尝试后逐次核用量，再核独立账本。</p><p class="note">独立验证　对被拒、重试和取消分别建账，按任务和尝试核预留、实扣、退回与差额。没有独立流水时保持未证。</p><div class="hint">相关问题　<a class="" href="abilities.html#V-05">V-05 请求追踪、日志与隐私边界</a>、<a class="" href="abilities.html#V-07">V-07 Token 用量、请求归集与单任务成本</a>、<a class="" href="abilities.html#V-08">V-08 配额预留、扣减、冲正与账务核对</a></div><div class="links"><a href="engineering.html#step-21">工程 21</a>　<a href="engineering.html#step-D6">工程 D6</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-19"><div class="eyebrow">问题　19</div><h2>设备命令与重连</h2><p>比较节点分发与驱动、连接代次、硬件抽象执行及工具接收入口。三者不共享同一实机结论。</p><div class="x-focus"><a href="esp-openclaw-node.html#fn-09f0007">esp-openclaw-node　096 · esp_openclaw_node_dispatch_command</a><a href="esp-openclaw-node.html#fn-09f0019">esp-openclaw-node　097 · handle_gpio_write</a><a href="esp-openclaw-node.html#fn-09f0059">esp-openclaw-node　101 · handle_ws_disconnected</a><a href="esp-openclaw-node.html#fn-09f0079">esp-openclaw-node　102 · handle_connect_response</a><a href="openvela-agent.html#fn-08f0761">openvelaAgent　172 · watch_hal_execute</a><a href="tclaw.html#fn-07f0072">TClaw　061 · __handle_tools_call</a></div><p class="x-boundary"><b>读到哪里</b>　示例中先尝试驱动再组装回执。回执分配失败不能推出动作没有发生。</p><p class="hint">交叉核对　分别查调用记录、设备读回和物理反馈。</p><p class="note">独立验证　重连后注入旧回执并重复下发，分开看驱动次数、响应和独立传感器，主机模拟仍需实机复验。</p><div class="hint">相关问题　<a class="" href="abilities.html#X-01">X-01 设备能力描述、命令与前置条件</a>、<a class="" href="abilities.html#X-02">X-02 下发、应答与独立物理反馈</a>、<a class="" href="abilities.html#X-03">X-03 弱网、失效保护与人工接管</a></div><div class="links"><a href="engineering.html#step-22">工程 22</a>　<a href="engineering.html#step-23">工程 23</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-20"><div class="eyebrow">问题　20</div><h2>媒体与时间边界</h2><p>将输入封装、转写时间段、播放与设备会话分开。只取应用边界，模型内部计算留给第二篇。</p><div class="x-focus"><a href="ds4.html#fn-34f2094">ds4　016 · ds4_chat_append_multimodal_message</a><a href="janas.html#fn-36f4182">janas　217 · janas_llm_speech_transcribe</a><a href="janas.html#fn-36f4165">janas　323 · add_segment</a><a href="openvela-agent.html#fn-08f1173">openvelaAgent　154 · tts_stream_cb</a><a href="esp-openclaw-node.html#fn-09f0347">esp-openclaw-node　133 · esp_openclaw_transcription_event</a></div><p class="x-boundary"><b>读到哪里</b>　分片播放、识别时间戳以及设备事件只作应用接口。</p><p class="hint">交叉核对　改变输入分片及末片到达时点，核最终状态和重复事件。</p><p class="note">独立验证　空媒体、乱序时间、切换会话和中途停止后，查片段、来源、错误返回和释放。识别质量另验。</p><div class="hint">相关问题　<a class="" href="abilities.html#B-09">B-09 多模态输入、视觉依据与媒体任务</a>、<a class="" href="abilities.html#B-10">B-10 语音交互、流式片段与合成反馈</a>、<a class="" href="abilities.html#D-06">D-06 语音转写与时间片段入库</a></div><div class="links"><a href="engineering.html#step-S1">工程 S1</a><a href="#use">回到开头</a></div></section><section class="x-case" id="case-21"><div class="eyebrow">问题　21</div><h2>应用接口接回推理</h2><p>从外部服务结束、聊天输入整理、请求解析到生成调度，保留应用接口和控制逻辑，跳过算子内部。</p><div class="x-focus"><a href="hax.html#fn-03f0473">hax　153 · chat_events_finalize</a><a href="janas.html#fn-36f0032">janas　204 · janas_llm_chat_prepare</a><a href="ds4.html#fn-34f1268">ds4　028 · parse_chat_request</a><a href="ds4.html#fn-34f1245">ds4　028 · render_request_chat</a><a href="ds4.html#fn-34f0851">ds4　028 · generate_job_inner</a></div><p class="x-boundary"><b>读到哪里</b>　流结束与业务完成分开。异常终止应留下可识别的状态。</p><p class="hint">交叉核对　用同一请求替换模型提供方，核内容、工具回填及结束信号。</p><p class="note">独立验证　换后端后按相同输入、终止、失败和取消协议复核业务断言。生成词面差异与业务结果分别判。</p><div class="hint">相关问题　<a class="" href="abilities.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a>、<a class="" href="abilities.html#I-01">I-01 模型服务适配与多模型替换</a>、<a class="" href="abilities.html#V-01">V-01 服务接口、兼容回归和异步状态</a></div><div class="links"><a href="engineering.html#step-X1">工程 X1</a>　<a href="engineering.html#step-02">工程 02</a>　<a href="engineering.html#step-20">工程 20</a><a href="#use">回到开头</a></div></section>
 <section id="missing"><h2>四项须自行补齐的证据</h2>
 <p>在一个请求上同时核对允许的动作、实际提交、终态和对用户的回答。能读取源码后仍需独立设计和验证这四项。</p>
 <dl>
@@ -468,7 +577,7 @@ html{scroll-padding-top:1rem}
 <div><dt>8.5　第一篇建设</dt><dd>同一能力保留各仓不同实现，核明输入、权限、时序、状态与失败恢复。设计自己的纯 C 接口，记录选择及舍弃理由。额外阅读和重复知识的投入分开，覆盖范围不等于必读工时。</dd></div>
 <div><dt>8.6　模型接口</dt><dd>把请求、停止、流式交付与用量带到第二篇。后端替换后重验<a href="#case-21">应用约定</a>。推理数值与模型内部另行验收。</dd></div>
 <div><dt>8.7　联验</dt><dd>沿同一业务键核<a href="engineering.html#p5">五项独立设计</a>与<a href="engineering.html#accept">18 种情形</a>，区分回放、真实模型、异源协议端、模拟与实机。再换题、延迟复验和独立交付。</dd></div>
-</dl></section><div class="pager reading-nav"><a href="index.html#guides">← 九份指南</a><a href="engineering.html#p5">五项独立设计 →</a><a class="" href="#top">返回页首 ↑</a></div></article></div></main><footer>第一篇　·　Agent Harness 与 AI 应用工程　　<a class="" href="index.html">第一篇目录</a>　·　<a class="" href="../about.html">版本与来源</a><br>静态阅读页。正文和交互可离线使用。仓库源码与外部资料需联网查阅。</footer><script>(() => {
+</dl></section><div class="pager reading-nav"><a href="index.html#guides">← 九份指南</a><a href="engineering.html#p5">五项独立设计 →</a><a class="" href="#top">返回页首 ↑</a></div></article></div></main><footer>第一篇　·　Agent Harness 与 AI 应用工程　　<a class="" href="index.html">第一篇目录</a>　·　<a class="" href="route.html">原学习路线</a>　·　<a class="" href="contrast.html">原同题对读</a>　·　<a class="" href="../about.html">版本与来源</a><br>静态阅读页。正文和交互可离线使用。仓库源码与外部资料需联网查阅。</footer><script>(() => {
   'use strict';
   const $ = s => document.querySelector(s);
   const rows = Array.from(document.querySelectorAll('.file'));
@@ -540,6 +649,7 @@ html{scroll-padding-top:1rem}
     const a = event.target.closest('a[href^="#"]');
     if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const id = a.getAttribute('href').slice(1);
+    if (/^(fn|study|read)-/.test(id)) return;
     const target = document.getElementById(id);
     if (!target) return;
     if (target.closest('details')) {
@@ -655,9 +765,22 @@ html{scroll-padding-top:1rem}
   const D = JSON.parse($('xdata').content.textContent);
   const order = Object.keys(D.files).sort(); // '100' etc. are integer-like object keys.
   const files = D.files, fn = D.fn, all = D.caps, ctx = D.labels;
-  const names = ['全部业务逻辑代码', '8.2 选定代码', '不去重8.2版本'];
+  const deep=D.deep;
+  const topics=deep ? deep.topics : {};
+  for (const [id,g] of Object.entries(topics)) {
+    for (const k of g.keys) {
+      const t=fn[k];
+      if(t.study)throw Error('重复的功能归属 '+k);
+      t.study=id;
+      if(deep.cuts[k])t.cut=intervals(deep.cuts[k]);
+    }
+  }
   const anchors = ['original', 'selected82', 'expanded'];
   const fields = ['xquery', 'xstar', 'xcap', 'xgroup', 'xrelation'].map($);
+  if(deep){
+    anchors.push('deep');
+    fields.push($('xdtopic'),$('xdstage'));
+  }
   const views = Array.from($('xbar').querySelectorAll('[data-view]'));
   const catalogue = $('xlist'), guide = $('xguide'), counter = $('xcounts');
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -742,6 +865,10 @@ html{scroll-padding-top:1rem}
       const t=fn[k], g=D.groups[t.g];
       const base=[t.n,t.id,t.g,g.title,t.ask||'',...list(t.types), ...list(t.args), ...list(t.write)].join(' ');
       for (const p of t.parts) {
+        if(t.study){
+          p.deepRuns = t.cut ? intersect(p.s,t.cut) : p.s;
+          p.deepNet = size(p.deepRuns);
+        }
         p.z = uniq(p.z);
         p.old = size(p.r); p.picked=size(p.e); p.alt=size(p.v);
         p.topicKeys = uniq([...p.c, ...list(t.notes).map(u=>u[0]), ...p.z.flatMap(z => {
@@ -754,8 +881,13 @@ html{scroll-padding-top:1rem}
     addresses[id]=[whole.reduce((n,p)=>n+p.old,0)+list(f.extra).reduce((n,e)=>n+size(e[3]),0),
       whole.reduce((n,p)=>n+p.picked,0)+list(f.test).reduce((n,e)=>n+size(e[3]),0),
       whole.reduce((n,p)=>n+p.h,0)];
+    f.studyNet=whole.reduce((n,p)=>n+(p.deepNet||0),0);
     if (addresses[id].some((n,j)=>n!==f.tot[j])) throw Error('目录行数不一致 '+id);
   }
+  if (deep && (order.reduce((n,k)=>n+files[k].studyNet,0)!==deep.lines ||
+     order.filter(k=>files[k].studyNet).length!==deep.files)) throw Error('选读复算不一致');
+  const topicName=t=>t.study+' '+topics[t.study].title;
+  const showBounds=t=>scope===3 && t.cut ? [t.cut[0][0],t.cut[t.cut.length-1][1]] : [t.a,t.b];
   function job(c) {
     const j=c.field;
     const pairs=[['direct','字段主题'],['excerpt','摘录'],['derived','工程推导']];
@@ -807,16 +939,26 @@ html{scroll-padding-top:1rem}
         return '<li>'+fnRef(k)+'　'+where+'</li>';
       }).join('');
     };
-    const call=list(t.call), from=list(reverse[t.id]);
+    const inside=ln=>scope!==3||!t.cut||t.cut.some(([a,b])=>a<=ln&&ln<=b);
+    const call=list(t.call).filter(x=>inside(x[1])), from=list(reverse[t.id]);
     const staticList=[
       [call,'本函数依赖',false],[from,'谁使用它',true]
     ].filter(([v])=>v.length).map(([v,label,r])=>more(label+' · '+uniq(v.map(x=>x[0])).length+' 个',tip('点击函数名查实现，右边的行号打开使用处。静态引用不保证这次运行进入该分支。')+'<ul>'+draw(v,r)+'</ul>')).join('');
-    const other=list(t.other),decl=list(t.decl);
+    const other=list(t.other).filter(x=>inside(x[0])),decl=list(t.decl).filter(x=>inside(x[3]));
     const outer=other.length?more('接口及动态目标待核 · '+other.length,'<ul>'+other.map(([l,n,r])=>'<li>'+mono(n)+'　'+source(f,l)+'　'+esc(r)+'</li>').join('')+'</ul>'):'';
     const declarations=decl.length?more('前置类型和契约 · '+decl.length,'<ul>'+decl.map(([id,n,l,r])=>'<li>'+fileRef(id)+'　'+mono(n)+' '+source(files[id],l)+' → '+source(f,r)+'</li>').join('')+'</ul>'):'';
     const symbols=row('入口参数',terms(t.args))+row('类型线索',terms(t.types))+row('读字段',terms(t.read))
       +row('写字段',terms(t.write))+row('返回符号',terms(t.returns));
-    let out='<div class="x-links">'+esc(f.id+' · '+f.p)+'　'+source(f,t.a,t.b)+'　'+anchor('source-reader','筛选与返回')+'</div>';
+    let out='<div class="x-links">'+esc(f.id+' · '+f.p)+'　'+source(f,...showBounds(t))+'　'+anchor('source-reader','筛选与返回')+'</div>';
+    if(t.study) {
+      const group=topics[t.study];
+      const related=group.caps.map(z=>link('gaps.html#gap-'+z,z+' '+D.titles[z])).join('　');
+      out+=tip(anchor('feature-'+t.study,topicName(t))+'　'+esc(group.stage)+'　'+anchor('read-'+t.study,'只看本组'));
+      if(scope===3){
+        out+=more('本组学习目标和技术缺口',tip('以下为整组功能的研究范围。每个函数只承担部分职责。区段知识点和星级沿用原扩充版。')+related);
+        if(t.cut)out+='<p class="note">本次只读 '+esc(deep.cuts[t.id])+' 行的浏览器启动确认。完整函数见 '+anchor('fn-'+t.id,'原扩充范围')+'。</p>';
+      }else out+=tip(anchor('study-'+t.id,'查看深读范围和选段'));
+    }
     if(previous) out+='<button type="button" class="x-ref" data-pop>← 返回刚才的位置</button>';
     if(t.first) out+='<p class="x-links">'+anchor('first-read','← 返回 hax 五处首读')+'</p>';
     out+='<p class="stamp">'+esc(t.g)+'　'+esc(g.title)+'</p>';
@@ -828,23 +970,23 @@ html{scroll-padding-top:1rem}
     out+=more('这组函数共同解决什么问题', '<p>'+esc(g.job)+'</p>'+tip('对读　'+esc(g.why)+'。'+esc(t.role)+'。各函数只承担其中一部分。'));
     out+=tip('下列静态线索按完整函数列出，可能超出本次筛选。');
     if (t.ring) out+=tip('函数合读组 '+t.ring+'　先读相互调用的接口，再回查状态和退出条件。');
-    if (symbols) out+=more('核对入参、字段、状态和返回值','<dl>'+symbols+'</dl>');
+    if (symbols && !(scope===3 && t.cut)) out+=more('核对入参、字段、状态和返回值','<dl>'+symbols+'</dl>');
     for (const [c,q,n] of list(t.notes)) out+='<p class="note">'+esc(c+'　'+q+' '+n)+'</p>';
     out+=parts.map(p=>{
       const net=portion(p);
       const marks1=marks(f,p);
       const tag=ctx[p.topic];
-      const positions=scope===0?p.r:scope===1?(p.matchRuns || p.e):p.s;
+      const positions=scope===0?p.r:scope===1?(p.matchRuns || p.e):scope===3?p.deepRuns:p.s;
       const seg=intervals(positions);
-      const shown=scope===1 && seg.length ? source(f,seg[0][0],seg[seg.length-1][1]) : source(f,p.a,p.b);
+      const shown=(scope===1 || (scope===3 && t.cut)) && seg.length ? source(f,seg[0][0],seg[seg.length-1][1]) : source(f,p.a,p.b);
       const reading=p.only ? '原定位相交　'+esc(p.only)+' · '+esc(p.relation) :
         '职责主题　'+p.c.map(k=>esc(k+' '+D.titles[k])).join('、');
       const weight=ctx[p.why].startsWith('该处直接决定')?'核对本段与关键决策的关系，区分委托入口、校验与实际执行':ctx[p.why];
       const lines=(scope!==2 ? '本范围实际计入 '+positions+'。' : '')+'扩充净行位置 '+p.s+'。'+(p.v ? '静态条件外或待核 '+p.v+'。':'');
       return '<div class="x-band"><div class="x-pos">'+stars(p.star)+' '+shown+'　'+net+' 行　'+esc(p.note)+' · '+esc(p.role)+'</div>'
         +tip(reading)
-        +'<p>'+esc(t.scopeNote && t.parts.length===1 ? ctx[p.q] : tag)+'</p>'
-        +tip(esc(weight)+'。'+(t.scopeNote && t.parts.length===1 ? '' : esc(ctx[p.q])+'。'))
+        +'<p>'+esc(p.cut ? '观察交互线程何时收到请求，怎样提问与返回答复。' : t.scopeNote && t.parts.length===1 ? ctx[p.q] : tag)+'</p>'
+        +tip(p.cut?'局部确认不保证所有工具经过审批。':esc(weight)+'。'+(t.scopeNote && t.parts.length===1 ? '' : esc(ctx[p.q])+'。'))
         +tip('扩充 '+p.h+' · 原业务 '+p.old+' · 原选段 '+p.picked+' · 主读及衔接 '+(p.w+p.m)+' · 静态条件可见 '+(p.h-p.alt)+' 行。')
         +(p.z.length?tip('相交原定位　'+p.z.map(z=>anchor(z,z)).join(' · ')):'')
         +more('计量位置与分支线索',tip('区段跨度和净行有别。仅按下列有效物理地址计入。条件、唤醒与释放依据静态特征定位，需回到源码核理由。')+'<p class="x-address">'+esc(lines)+'</p>'+(marks1?'<dl>'+marks1+'</dl>':''))
@@ -855,14 +997,14 @@ html{scroll-padding-top:1rem}
     out+='<div class="links">'+anchor('source-reader','返回筛选')+link('contrast.html','同题对读')+source(f,t.a,t.b,'函数全段 ↗')+'</div>';
     return out;
   }
-  let scope=0, previous=null;
+  let scope=deep ? 3 : 0, previous=null;
   const live = new Map();
   // Native fragment scrolling at first load may happen after the initial script.
   // Anchor the fragment at the actual heading while its record is visible.
   const locations = $('source-reader').querySelector('.x-targets');
-  const locators = [...locations.querySelectorAll('span[id^="fn-"]')];
-  const portion = p=>[p.old,p.matchRuns ? size(p.matchRuns) : p.picked,p.h][scope];
-  const rescope = n => [D.count.旧目录,D.count.原选定,D.count.新版][n];
+  const locators = [...locations.querySelectorAll('span[id^="fn-"],span[id^="study-"]')];
+  const portion = p=>[p.old,p.matchRuns ? size(p.matchRuns) : p.picked,p.h,p.deepNet||0][scope];
+  const rescope = n => [D.count.旧目录,D.count.原选定,D.count.新版,deep?.files][n];
   function classify(f) {
     if(scope===1) return list(f.ranges).filter(a=>a[3]!=='接线').map(a=>a[0]+' '+a[3]).join(' · ');
     const titles=uniq(list(f.k).map(k=>D.groups[fn[k].g].title));
@@ -886,10 +1028,13 @@ html{scroll-padding-top:1rem}
     }
     for (const k of list(f.k)) {
       const t=fn[k];
+      if(scope===3 && (!t.study || fields[5].value && fields[5].value!==t.study ||
+         fields[6].value && fields[6].value!==topics[t.study].stage))continue;
+      const groupWords=scope===3 ? ' '+lower(topicName(t)) : '';
       if ((group && t.g!==group) || !exact.every(word=>word===lower(t.n)||word===lower(k)))continue;
       const found=[];
       for (const p of t.parts) {
-        if (!portion(p) || !pass(p.terms))continue;
+        if (!portion(p) || !pass(p.terms+groupWords))continue;
         if (star && !(star.endsWith('+') ? p.star>=Number(star[0]):p.star===Number(star)))continue;
         if (mask) {
           const pos=intersect(p.e,mask.all);
@@ -899,6 +1044,12 @@ html{scroll-padding-top:1rem}
           const relation=directHit && nearHit?'目标与相邻对照':directHit?'目标机制':'相邻对照';
           const z=uniq(mask.included.filter(r=>intersect(pos,intervals(r[8]))).map(r=>r[0]));
           found.push({...p,matchRuns:pos,only:cap,relation,z});
+        } else if(scope===3 && t.cut) {
+          const local=topics[t.study].caps;
+          if(!cap || local.includes(cap)){
+            const trace=Object.fromEntries(Object.entries(p.trace).map(([k,r])=>[k,intersect(r,t.cut)]).filter(([,r])=>r));
+            found.push({...p,c:local,topicKeys:local,role:'浏览器启动确认',trace,cut:true});
+          }
         } else if(!cap||p.topicKeys.includes(cap)) found.push(p);
       }
       if (!found.length)continue;
@@ -924,11 +1075,15 @@ html{scroll-padding-top:1rem}
     }
     let legend=classify(f);
     const searchFiles = !query.length || pass(lower([legend,...list(f.ranges).map(r=>r[4])].join(' ')));
-    const interfaceOnly = !f.tot[scope] && searchFiles && !star&&!cap&&!group&&!exact.length;
+    const interfaceOnly = scope!==3 && !f.tot[scope] && searchFiles && !star&&!cap&&!group&&!exact.length;
     if(!total&&!interfaceOnly)return null;
     if(parts.length && (star||cap||group||query.length)){
       const headings=uniq(parts.map(p=>D.groups[fn[p.k].g].title));
       legend=headings.slice(0,2).join('、')+(headings.length>2?' 等 '+headings.length+' 组':'');
+    }
+    if(scope===3) {
+      const choices=uniq(parts.map(p=>topicName(fn[p.k])));
+      legend=choices.slice(0,2).join('、')+(choices.length>2?' 等 '+choices.length+' 组':'');
     }
     return {f,parts,unmatched,total,max,different,historicTest,legend,segments,direct,near};
   }
@@ -971,11 +1126,11 @@ html{scroll-padding-top:1rem}
     if (r.parts.length) {
       h+='<div class="x-banner">按依赖读函数　·　'+r.parts.length+' 个，'+r.segments+' 段</div>';
       h+=r.parts.map(({k,found,h,rank})=>{
-        const t=fn[k],gu=D.groups[t.g],sub=found.length===1 && t.parts.length>1 ? ctx[found[0].topic] : gu.title;
-        const extra=found.length>1?' · '+found.length+' 段':'';
+        const t=fn[k],gu=D.groups[t.g],sub=scope===3 && t.cut?topics[t.study].title:found.length===1 && t.parts.length>1 ? ctx[found[0].topic] : gu.title;
+        const extra=(found.length>1?' · '+found.length+' 段':'')+(scope===3?' · '+t.study:'');
         return '<details class="x-fn" data-key="'+k+'" id="entry-'+k+'"><summary><span class="x-id">'+String(t.order).padStart(3,'0')+'</span>'
           +'<span><code>'+esc(t.n)+'</code><span class="x-sub">'+esc(sub)+' · '+esc(found[0].role)+extra+(t.ring?' · 合读 '+t.ring:'')+'</span></span>'
-          +'<span class="x-meters">'+stars(rank)+' '+nums(h)+' 行<span class="x-sub">'+lineName(t.a,t.b)+'</span></span></summary></details>';
+          +'<span class="x-meters">'+stars(rank)+' '+nums(h)+' 行<span class="x-sub">'+lineName(...showBounds(t))+'</span></span></summary></details>';
       }).join('');
     }
     if(r.unmatched.length) {
@@ -1022,7 +1177,7 @@ html{scroll-padding-top:1rem}
     live.clear();let text='';
     for (const id of order) {
       const f=files[id];
-      if(![f.old,f.orig,f.use][scope])continue;
+      if(![f.old,f.orig,f.use,f.studyNet][scope])continue;
       const r=match(f,parts,star,c,group);
       if(!r)continue;
       live.set(id,r);
@@ -1031,10 +1186,13 @@ html{scroll-padding-top:1rem}
       text+='<details class="x-file" id="path-'+id+'" data-index="'+id+'">'+fileSummary(r)+'</details>';
     }
     const n=live.size;
+    if(scope===3 && !n && fields[6].value && fields[5].value && topics[fields[5].value].stage!==fields[6].value){
+      catalogue.setAttribute('data-conflict','stage');
+    }else catalogue.removeAttribute('data-conflict');
     const offer=precise && Object.values(fn).some(t=>t.parts.some(p=>p.topicKeys.includes(c)));
     const empty=offer ? '在当前条件下没有 8.2 原定位。可改看扩充版的同题实现，近似主题不代表已经验证。'
       : '没有匹配的文件。可以清除筛选，或试试另一个范围。';
-    catalogue.innerHTML=text||'<p class="note">'+empty+(offer?
+    catalogue.innerHTML=text||'<p class="note">'+(catalogue.dataset.conflict ? '此功能组属于「'+esc(topics[fields[5].value].stage)+'」，请更改阅读层次。' : empty)+(offer?
       ' <button class="x-ref" type="button" data-recover="'+esc(c)+'">查看 '+esc(c)+' 的扩充关联，清除其余筛选</button>':'')+'</p>';
     counter.dataset.net=stats.lines;
     counter.dataset.total=n;
@@ -1042,20 +1200,29 @@ html{scroll-padding-top:1rem}
     counter.dataset.near=stats.near;
     counter.dataset.defs=stats.func;
     counter.dataset.pieces=stats.seg;
-    const extra=scope===2?'　·　其中 '+nums(stats.newly)+' 行在原业务范围外':scope===1?'　·　含测试 '+stats.tests+' 行':'　·　指定测试在原目录单列';
-    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope===2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra+
+    const percent=(num,den)=>(Math.round(num*10000/den)/100).toFixed(2)+'%';
+    const extra=scope===3?'　·　占自有 C 实现 '+percent(stats.lines,deep.own)+'　·　占本次选读 '+percent(stats.lines,deep.lines):
+      scope===2?'　·　其中 '+nums(stats.newly)+' 行在原业务范围外':scope===1?'　·　含测试 '+stats.tests+' 行':'　·　指定测试在原目录单列';
+    counter.innerHTML='<b>'+nums(stats.lines)+' 净行</b>　'+n+' / '+rescope(scope)+' 份文件'+(scope>=2?'　·　'+nums(stats.func)+' 个函数　·　'+nums(stats.seg)+' 段':'')+extra+
       (precise?'<div class="x-split">'+esc(c)+'　原目标 '+nums(stats.direct)+' 行　·　相邻对照 '+nums(stats.near)+' 行</div>':'');
-    views.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===scope)));
+    views.forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.view)===scope)));
+    if(deep){
+      $('dwhere').hidden=scope!==3;
+      $('dstep').hidden=scope!==3;
+    }
     $('xback').hidden=!previous;
     const modeGuide=[
       '原业务配置，保留原有接口和测试文件位置。查扩充后的实现请切换至“不去重8.2版本”。',
       '主读、按需及测试沿用 8.2 的 105 个区段。后补衔接另列，原主读与衔接可在新旧差异中核对。',
-      '按本仓第一篇职责保留各分支。没有选中函数的接口文件只读约定。星级标在区段上，文件和函数显示当前最高等级。'
+      '按本仓第一篇职责保留各分支。没有选中函数的接口文件只读约定。星级标在区段上，文件和函数显示当前最高等级。',
+      '只计本次选中的实现。功能组和阅读层次按本轮研究划分。星级、知识点与业务职责仍按旧区段检索，未选依赖可点开查接口，查完可以返回。'
     ];
     const oldTests=c ? order.flatMap(id=>list(files[id].ranges).filter(x=>x[3]==='测试对照'&&x[6].concat(x[7]).includes(c)).map(x=>x[0])):[];
     const rule=precise?'只计原定位中与当前知识点对应的有效行。相邻对照仅帮助理解边界，不能当作目标实现。':
       c?'按职责主题、原定位相交或旁证查找。下列行数表示相关实现的阅读量。查原目标请切到 8.2 选定代码。':modeGuide[scope];
-    guide.innerHTML=tip(rule)+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
+    const topic=scope===3 && fields[5].value;
+    const about=topic?tip(anchor('feature-'+topic,topic+' '+topics[topic].title)+'　'+esc(topics[topic].stage)+' · 整组 '+nums(topics[topic].net)+' 行，其他筛选条件取交集。'):'';
+    guide.innerHTML=about+tip(rule)+(oldTests.length?tip('上游测试单列　'+oldTests.map(t=>anchor(t,t)).join(' · ')+'。8.2 选定代码可查测试，扩充范围只计实际业务。'):'')+(c ? ability(c) : '')+(group?'<p class="note">'+esc(D.groups[group].job)+' '+esc(D.groups[group].why)+'</p>':'');
   }
   function clear() {fields.forEach(el=>{el.value='';});fields[4].value='both';}
   function atTarget(id) {
@@ -1066,17 +1233,28 @@ html{scroll-padding-top:1rem}
     if (k) {
       const e=$('entry-'+id); if(!e)return;
       const label=e.querySelector('summary');
-      const marker=$('fn-'+id);
+      const marker=$((scope===3?'study-':'fn-')+id);
       if(marker) label.prepend(marker);
       openFn(e); e.open=true;scroll(label,true);
     } else scroll(el.querySelector('summary'),true);
   }
   function go(id,origin) {
     if (origin) previous={id:origin,scope,state:fields.map(el=>el.value),back:previous};
-    clear(); scope=fn[id] || files[id].use ? 2:0; display();atTarget(id);
+    const stay=origin && scope===3 && (fn[id] ? fn[id].study : files[id].studyNet);
+    clear(); scope=stay ? 3 : fn[id] || files[id].use ? 2:0; display();atTarget(id);
   }
   function jump(){
     const h=location.hash.slice(1);
+    if(deep && h.startsWith('chosen-') && files[h.slice(7)]?.studyNet){
+      previous=null;clear();scope=3;display();atTarget(h.slice(7));return;
+    }
+    if(deep && h.startsWith('study-') && fn[h.slice(6)]?.study){
+      previous=null;clear();scope=3;display();atTarget(h.slice(6));return;
+    }
+    if(deep && h.startsWith('read-') && Object.hasOwn(topics,h.slice(5))){
+      previous=null;clear();scope=3;fields[5].value=h.slice(5);
+      display();scroll($('source-reader'));return;
+    }
     if (h.startsWith('fn-') && fn[h.slice(3)]) {previous=null;go(h.slice(3));return;}
     const key=h.slice(6);
     if (anchors.includes(h) || h.startsWith('skill-') && all[key]) {
@@ -1119,19 +1297,63 @@ html{scroll-padding-top:1rem}
   }));
   document.addEventListener('click',ev=>{
     const l=ev.target.closest('a[href^="#"]');
-    if (l && l.hash===location.hash && (l.hash.startsWith('#fn-')||anchors.includes(l.hash.slice(1)))) {
+    if (ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+    if (l && l.hash===location.hash && (/^#(fn|study|read|chosen)-/.test(l.hash)||anchors.includes(l.hash.slice(1)))) {
       ev.preventDefault();jump();
     }
   });
   window.addEventListener('hashchange',jump);
   window.addEventListener('pageshow',() => {
     const target=location.hash.slice(1);
-    if(!target.startsWith('fn-'))return;
-    const label=$('entry-'+target.slice(3))?.querySelector('summary');
+    if(!/^(fn|study)-/.test(target))return;
+    const label=$('entry-'+target.slice(target.indexOf('-')+1))?.querySelector('summary');
     if(label)requestAnimationFrame(()=> {
       if(label.isConnected && label.parentElement.open && target===location.hash.slice(1))scroll(label);
     });
   });
   display();jump();
+})();
+
+/* Search the public findings without sending queries or storing reading history. */
+(() => {
+  'use strict';
+  const get=id=>document.getElementById(id);
+  const query=get('g-query');
+  if(!query)return;
+  const status=get('g-status'), level=get('g-level'), count=get('g-count');
+  const rows=Array.from(document.querySelectorAll('details.dc-gap'),el=>[el,el.textContent.toLowerCase()]);
+  function update(){
+    const words=query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let n=0;
+    for(const [el,txt] of rows){
+      el.hidden=Boolean((status.value && status.value!==el.dataset.status) ||
+        (level.value && level.value!==el.dataset.level) || words.some(w=>!txt.includes(w)));
+      if(!el.hidden)n++;
+    }
+    count.textContent='显示 '+n+' / '+rows.length+' 项'+(n?'':'　请清除部分条件后重试。');
+    count.dataset.matches=n;
+  }
+  function clear(){
+    query.value=status.value=level.value='';
+    update();
+  }
+  function reveal(hash){
+    if(!hash.startsWith('#gap-'))return;
+    const el=get(hash.slice(1));
+    if(!el || !el.classList.contains('dc-gap'))return;
+    if(el.hidden)clear();
+    el.open=true;
+    requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));
+  }
+  for(const ref of [query,status,level])ref.addEventListener('input',update);
+  query.addEventListener('compositionend',update);
+  get('g-reset').addEventListener('click',()=>{clear();query.focus({preventScroll:true});});
+  document.addEventListener('click',event=>{
+    const ref=event.target.closest('a[href^="#gap-"]');
+    if(ref && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) reveal(ref.hash);
+  },true);
+  window.addEventListener('hashchange',()=>reveal(location.hash));
+  update();
+  reveal(location.hash);
 })();
 </script></body></html>

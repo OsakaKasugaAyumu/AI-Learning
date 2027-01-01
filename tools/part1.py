@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 from expand import Expansion
+import dual
 
 base = Path(__file__).resolve().parents[1]
 here = base / "content" / "part-1"
@@ -31,8 +32,8 @@ keys = (
 )
 guides = {g["key"]: g for g in map(load, keys)}
 caps = load("capabilities")
-css = "\n".join((theme / f).read_text("utf-8") for f in ["reader.css", "part1.css", "expand.css"])
-js = "\n".join((theme / v).read_text("utf-8") for v in ("part1.js", "expand.js"))
+css = "\n".join((theme / f).read_text("utf-8") for f in ["reader.css", "part1.css", "expand.css", "dual.css"])
+js = "\n".join((theme / v).read_text("utf-8") for v in ("part1.js", "expand.js", "dual.js"))
 
 
 def e(s):
@@ -103,9 +104,10 @@ def head(title, label, lead, after=""):
 def page(title, body, nav, active="guide", pager=""):
     ll = [
         ("home", "index.html", "第一篇"),
-        ("route", "route.html", "学习路线"),
-        ("guide", "index.html#guides", "九份指南"),
-        ("contrast", "contrast.html", "同题对读"),
+        ("hax", "hax.html", "hax"),
+        ("ds4", "ds4.html", "ds4"),
+        ("gaps", "gaps.html", "技术缺口"),
+        ("guide", "index.html#guides", "九仓档案"),
         ("design", "engineering.html", "综合工程"),
         ("matrix", "abilities.html", "能力索引"),
     ]
@@ -132,6 +134,7 @@ def page(title, body, nav, active="guide", pager=""):
         "<footer>第一篇　·　Agent Harness 与 AI 应用工程　　"
         + a("index.html", "第一篇目录")
         + "　·　"
+        + a("route.html", "原学习路线") + "　·　" + a("contrast.html", "原同题对读") + "　·　"
         + a("../about.html", "版本与来源")
         + "<br>静态阅读页。正文和交互可离线使用。仓库源码与外部资料需联网查阅。</footer><script>"
         + js
@@ -537,8 +540,12 @@ def readpage(g):
         ("verify", "独立验收"),
         ("scope", "统计边界与版本"),
     ]
-    if g["key"] == "03":
-        slot.insert(0, ("first-read", "首读 · 五处源码"))
+    i=g["key"]
+    pair=i in dual.books
+    if pair:
+        hero=dual.gate(i,head)
+        slot=[("features","功能清单"),("source-reader","四种范围与筛选"),("ledger","文件与百分比")]+[p for p in slot if p[0]!="source-reader"]
+        slot.insert(0, ("first-read","首读 · 100 行") if i=="03" else ("first-ds4","首读 · 113 行"))
     side = (
         navlinks(slot)
         + '<div class="guide-nav"><div class="aside-title">8.2 选段 · 原编号</div>'
@@ -739,13 +746,24 @@ def readpage(g):
         if ix < len(keys) - 1
         else a("engineering.html", "综合工程 →")
     )
+    begin=xread.first(i)
+    if pair:
+        if i=='34':
+            begin=dual.ds4_first(xread.chapters[i])
+        begin+=dual.features(i,xread.chapters[i],caps)+xread.reader(i)+dual.breakdown(dual.books[i],table)
+        begin+='<details class="x-legacy"><summary>历史选段与 8.3A 原问题</summary>'+xread.focus(i)+'</details>'
+        pager=a("index.html#both","← 两仓总览")+ (a("ds4.html","下一项 · ds4 →") if i=="03" else a("gaps.html","技术缺口 →"))
+        side=navlinks(slot)+a("gaps.html","技术缺口 →")+'<div class="aside-title">按功能回查</div>'+navlinks([("feature-"+d["id"],d["id"]+"　"+d["title"])for d in dual.books[i]["groups"]])
+    else:
+        begin+=xread.focus(i)+xread.reader(i)
     return page(
         g["name"] + " · 从底向上源码阅读指南",
         hero,
-        (side, xread.first(g["key"]) + xread.focus(g["key"]) + xread.reader(g["key"])
+        (side, begin
          + xread.contrast_for(g["key"]) + xread.difference(g["key"], table)
          + '<details class="x-legacy"><summary>原 8.3 指南 · 按旧编号查业务链与全部区段</summary>'
          + numbers + first + catalog + "</details>" + verify + scope),
+        active=g["slug"] if pair else "guide",
         pager=pager,
     )
 
@@ -1779,6 +1797,7 @@ def engineering_page():
 def pages():
     result = volume_pages()
     result["part-1/index.html"] = landing()
+    result["part-1/gaps.html"] = dual.gap_page(head,page,navlinks,table,caps,eng,sources)
     result["part-1/contrast.html"] = xread.comparison(page, head, navlinks, grid, caplist)
     result["part-1/engineering.html"] = engineering_page()
     return result
@@ -1786,24 +1805,21 @@ def pages():
 
 def landing():
     text = head(
-        "Agent Harness 与 AI 应用工程",
-        "第一篇　/　从底向上读纯 C 源码",
-        "模型说“工单已经建好”。你能沿着源码找到实际执行的位置，再从接收端核实它只提交了一次吗？先用一条只读查询看清行动循环，随后加入资料、权限、恢复与设备。",
+        "从 <b>hax</b> 到 <b>ds4</b>",
+        "第一篇　/　Agent Harness 与 AI 应用工程",
+        "模型看见了结果，工具就一定执行过吗？反过来，动作已经发生，模型却没有收到结果，该怎么查？沿着两个纯 C 项目的真实调用链，分清提议、执行、回填和业务事实。",
         '<div class="links">'
-        + a("hax.html#first-read", "首读 hax · 100 行 →", "primary")
-        + a("route.html#step-01", "从第一项任务开始")
-        + a("#expansion", "不去重8.2版本 ↓")
-        + a("#guides", "打开九份指南 ↓")
-        + a("contrast.html", "21 个同题对读")
-        + a("engineering.html#decision", "试一次业务对账")
-        + "</div>",
+        + a("hax.html#first-read","首读 hax · 100 行 →","primary")
+        + a("ds4.html#first-ds4","首读 ds4 · 113 行")
+        + a("gaps.html","技术缺口")
+        + a("#measure","代码量与占比")
+        + a("#guides","九仓档案") + "</div>",
     )
-    order = list(guides.values())
-    side = (
-        navlinks([("first-project", "第一站选什么"), ("expansion", "8.3A · 新旧对比"), ("start", "从哪里开始"), ("guides", "九份源码指南")])
-        + "".join(a("#book-" + g["key"], g["name"]) for g in order)
-        + navlinks([("compare", "读多少代码"), ("method", "版本与计量"), ("verify", "怎样确认掌握")])
-    )
+    order=list(guides.values())
+    side=(navlinks([("both","两仓阅读入口"),("compare-paths","同题对读"),("measure","代码量与占比"),("extension","后续扩展")])
+          +a("gaps.html","查 112 项能力 →")
+          +'<div class="aside-title">旧版查阅</div>'
+          +navlinks([("first-project","原首读比较"),("expansion","8.3A · 扩充"),("guides","九仓资料"),("start","原任务入口"),("compare","原范围对照"),("method","版本与计量"),("verify","独立验收")]))
     options = [
         (
             "查任务、先修和首读位置",
@@ -1835,7 +1851,9 @@ def landing():
         "先应用后算法。第一篇以独立设计和交付纯 C Agent Harness 为目标。先用受控提议或外部模型与向量接口，第二篇再实现自己的简化推理引擎并接回。",
         "note",
     )
-    out = xread.entry() + xread.landing(table, grid) + section("start", "按你手上的问题进入", intro)
+    out = dual.main_intro(table)
+    out += '<details class="x-legacy dc-legacy"><summary>查阅原首读比较、8.3A 与原九仓路线</summary>'
+    out += xread.entry() + xread.landing(table, grid) + section("start", "按你手上的问题进入", intro) + '</details>'
     t = p(
         "每份指南从一个业务问题进入。下方数字与选段沿用原 8.3 口径。查全目录可从 001 依次看文件依赖。只想先看行动决策时，可直接打开 hax 首读。"
     )
@@ -1888,7 +1906,7 @@ def landing():
         "保存单页后，正文、文件筛选、页内定位和展开功能可离线使用。要从一份指南离线跳到其他章节，请保持整个 docs 目录结构。上游链接和资料原文需要联网。",
         "hint",
     )
-    out += section("guides", "九份独立源码阅读指南", t)
+    out += section("guides", "九仓资料与离线下载", p("当前只深读 hax 与 ds4。原有九份指南仍可按需打开，其他七仓不列为并行任务。")+t)
     rows = []
     for g in order:
         s = g["stat"]
@@ -1970,7 +1988,7 @@ def landing():
         text,
         (side, out + section("verify", "读完以后，怎样确认会了", right)),
         "home",
-        a("../index.html", "← 学习手册") + a("route.html", "学习路线 →"),
+        a("../index.html", "← 学习手册") + a("hax.html", "先读 hax →"),
     )
 
 
