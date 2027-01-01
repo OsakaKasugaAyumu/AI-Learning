@@ -2,9 +2,9 @@
 
 [目录][index] · [源码指南][guide] · [原文件][source] · [在线编辑][edit]
 
-**起始日期** —　·　**最近修改** [提交记录][history]　·　[查看自动日期][review]
+**起始日期** — · [最近修改][history] · [自动日期][review]
 
-> **面试追问**　一次 Agent 循环里，模型提议、实际执行和结果回填分别在哪一步发生？如何证明动作只执行了一次？
+> **面试追问** 一次 Agent 循环里，模型提议、实际执行和结果回填分别在哪一步发生？如何证明动作只执行了一次？
 
 <!-- 公开笔记。直接在下方写，没想好的小节可留空。起始日期可把上面的破折号改为 YYYY-MM-DD，留空时复习页按首次修改计算。 -->
 
@@ -26,7 +26,7 @@
 
 ---
 
-**定位**　[`worker_run_turn`][p1] · [`agent_execute_tool_call`][p2] · [`agent_worker_compact_transcript`][p3]
+**定位** [`worker_run_turn`][p1] · [`agent_execute_tool_call`][p2] · [`agent_worker_compact_transcript`][p3]
 
 [面试复习][review] · [查看历史][history]
 

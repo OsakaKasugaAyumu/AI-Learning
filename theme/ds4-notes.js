@@ -4,6 +4,9 @@
   const $ = id => document.getElementById(id);
   const repo = 'OsakaKasugaAyumu/AI-Learning';
   const api = 'https://api.github.com/repos/' + repo;
+  // Each note started with one empty template, then a narrow-screen layout fix.
+  // Ignore the first edition and count changes *after* the final blank template.
+  const initialEdition = '073cd116f7c701f19e657f6ba41ec5c9dacd5c5f';
   const cards = Array.from(document.querySelectorAll('#cards article'));
   const byId = new Map(cards.map(card => [card.id, card]));
   const notes = new Map();
@@ -71,16 +74,17 @@
       const page = Number(new URL(last[1]).searchParams.get('page'));
       if (!Number.isSafeInteger(page) || page < 2) throw Error('pagination');
       oldest = JSON.parse((await get(url + '&page=' + page)).body);
-      if (oldest.length === 1) {
-        // The last page may consist solely of the blank initial template.
+      if (oldest.length <= 2) {
+        // The last page may contain only template revisions.
         const prior = page === 2 ? recent : JSON.parse((await get(url + '&page=' + (page - 1))).body);
-        oldest = [prior[prior.length - 1], oldest[0]];
+        oldest = prior.slice(-2).concat(oldest);
       }
     } else if (result.link.includes('rel="next"')) {
       throw Error('incomplete history');
     }
+    oldest = oldest.filter(entry => entry.sha !== initialEdition);
     const change = oldest[oldest.length - 2];
-    if (!change && recent.length > 1) throw Error('missing first edit');
+    if (!change && (recent.length > 2 || last)) throw Error('missing first edit');
     return {rev: recent[0].sha,
       start: change ? calendar(change.commit.committer.date) : '',
       last: change ? calendar(recent[0].commit.committer.date) : ''};

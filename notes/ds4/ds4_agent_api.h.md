@@ -2,9 +2,9 @@
 
 [目录][index] · [源码指南][guide] · [原文件][source] · [在线编辑][edit]
 
-**起始日期** —　·　**最近修改** [提交记录][history]　·　[查看自动日期][review]
+**起始日期** — · [最近修改][history] · [自动日期][review]
 
-> **面试追问**　四个工具调用都收齐了，却少了最后的 `[DONE]`。程序还会写文件吗？你会用哪两条证据回答？
+> **面试追问** 四个工具调用都收齐了，却少了最后的 `[DONE]`。程序还会写文件吗？你会用哪两条证据回答？
 
 <!-- 公开笔记。直接在下方写，没想好的小节可留空。起始日期可把上面的破折号改为 YYYY-MM-DD，留空时复习页按首次修改计算。 -->
 
@@ -26,7 +26,7 @@
 
 ---
 
-**定位**　[`api_validate`][p1] · [`api_complete`][p2] · [`api_execute`][p3] · [`api_turn`][p4]
+**定位** [`api_validate`][p1] · [`api_complete`][p2] · [`api_execute`][p3] · [`api_turn`][p4]
 
 [首读四函数][start] · [对照 `tools` 与 `missing_done`][cases]
 

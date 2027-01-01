@@ -2,9 +2,9 @@
 
 [目录][index] · [源码指南][guide] · [原文件][source] · [在线编辑][edit]
 
-**起始日期** —　·　**最近修改** [提交记录][history]　·　[查看自动日期][review]
+**起始日期** — · [最近修改][history] · [自动日期][review]
 
-> **面试追问**　前缀相同就一定能复用缓存吗？遇到截断文件或空间不足，你会检查哪一步？
+> **面试追问** 前缀相同就一定能复用缓存吗？遇到截断文件或空间不足，你会检查哪一步？
 
 <!-- 公开笔记。直接在下方写，没想好的小节可留空。起始日期可把上面的破折号改为 YYYY-MM-DD，留空时复习页按首次修改计算。 -->
 
@@ -26,7 +26,7 @@
 
 ---
 
-**定位**　[`ds4_kvstore_find_text_prefix`][p1] · [`ds4_kvstore_try_load_text`][p2] · [`ds4_kvstore_evict`][p3]
+**定位** [`ds4_kvstore_find_text_prefix`][p1] · [`ds4_kvstore_try_load_text`][p2] · [`ds4_kvstore_evict`][p3]
 
 [面试复习][review] · [查看历史][history]
 
