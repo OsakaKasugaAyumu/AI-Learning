@@ -1,6 +1,6 @@
-# AI Learning · 纯 C 学 AI
+# 用纯 C 学 AI
 
-**[第一篇最终版 · 用 ds4 读懂 Agent →](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/)**
+**[第一篇最终版 · 用 ds4 读懂 Agent](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/)**
 
 在 [antirez/ds4](https://github.com/antirez/ds4/tree/18495dccf94a1f15c5e3442437dcfc01f1649859) 的 C 源码中追踪一次工具调用。模型提出请求，宿主决定是否执行，再把结果交给模型。
 
@@ -15,13 +15,11 @@
 
 ## 按需查阅
 
-| 入口 | 可以查什么 |
-| --- | --- |
-| [源码指南](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/source.html) | 按依赖读 33 份文件，可按函数名、知识点或星级筛选 |
-| [业务地图](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/map.html) | 从工具调用、上下文、并发等 60 个主题定位函数 |
-| [原仓验证](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/lab.html) | 查构建命令、测试结果、断点和调用栈 |
-| [能力与缺口](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/skills.html) | 核对 112 项能力中哪些已有实证、哪些仍待验证 |
-| [独立验收](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/verify.html) | 用重复投递、回执丢失和重启恢复检验自己的实现 |
+- [源码指南](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/source.html) · 按依赖读 33 份文件
+- [业务地图](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/map.html) · 按 60 个主题查函数
+- [原仓验证](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/lab.html) · 看断点和测试结果
+- [能力与缺口](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/skills.html) · 核对 112 项能力
+- [独立验收](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/verify.html) · 测幂等、对账与恢复
 
 <details>
 <summary>练习、笔记与往期版本</summary>
