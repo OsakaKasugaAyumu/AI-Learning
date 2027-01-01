@@ -66,25 +66,22 @@ def example(key, mark, sub=None):
 
 
 def intro():
-    first = ['''<div class="opening">
-<p class="overline">第一篇　 /　 ds4 源码阅读</p>
-<h1>模型说要写文件，程序就会写吗？</h1>
-<p>模型发来了四个工具调用，却少了最后的 <code>[DONE]</code>。先读 <code>ds4_agent_api.h</code> 的四个函数，共 144 个有效代码行。顺着高亮往下看，找出程序停在哪一步。</p>
-</div>''']
+    panels = {}
+    opening = '''<p>模型发来了四个工具调用，却少了最后的 <code>[DONE]</code>。程序还会写文件吗？</p>'''
+    summary = '''<p class="takeaway">按实际运行顺序再走一遍。<code>api_turn</code> 发起这一轮，<code>api_complete</code> 收完响应后请 <code>api_validate</code> 校验。回到 <code>api_turn</code>，只有成功且存在工具调用，才会进入 <code>api_execute</code>。</p>'''
     for i, (anchor, name, key, mark, text) in enumerate(STEPS, 1):
-        first.append(f'''<section id="{anchor}" class="step-read" data-file="025">
+        panels[anchor] = f'''<section id="{anchor}" class="step-read" data-file="025">
 <h2><span>0{i}</span><code>{e(F[key]["name"])}</code><small>{name}</small></h2>
-<p>{text}</p>{example(key, mark)}</section>''')
-    first.append('''<p class="takeaway">按实际运行顺序再走一遍。<code>api_turn</code> 发起这一轮，<code>api_complete</code> 收完响应后请 <code>api_validate</code> 校验。回到 <code>api_turn</code>，只有成功且存在工具调用，才会进入 <code>api_execute</code>。</p>''')
-    first.append(f'''<section id="next" class="step-read" data-file="024">
+{opening if i == 1 else ''}<p>{text}</p>{example(key, mark)}{summary if i == 4 else ''}</section>'''
+    panels['next'] = f'''<section id="next" class="step-read" data-file="024">
 <h2><span>05</span>追到文件写入</h2>
 <p>如果收到了完整响应，写文件的请求会去哪儿？跟着第 773 行的 <code>agent_execute_tool_call</code>，在 <code>ds4_agent.c</code> 找到 <code>write</code> 分支。</p>
 {example('f0298','10104',(10098,10109))}
 <p><code>agent_tool_write</code> 取出路径和内容。缺任意一项都会提前返回。第 7587 行把写入交给 <code>agent_replace_file</code>。</p>
 {example('f0507','7583,7584,7587')}
 <p>只看替换文件的关键分支。旧文件通过检查后用 <code>rename</code> 替换。新文件用 <code>link</code>，如果别人抢先创建了同名文件，这一步会失败。</p>
-{example('f0511','7768,7771',(7760,7776))}</section>''')
-    first.append(f'''<section id="witness" class="step-read" data-file="025">
+{example('f0511','7768,7771',(7760,7776))}</section>'''
+    panels['witness'] = f'''<section id="witness" class="step-read" data-file="025">
 <h2><span>06</span>对照两次原仓测试</h2>
 <p>原仓的 Python 脚本在本机模拟模型服务，接收消息和执行工具的是 C 程序 <code>ds4-agent</code>。先看脚本怎样控制最后一个事件。</p>
 <div class="origin"><code>{TEST}</code>{original(TEST,114,116)}</div>{listing(TEST, [[114,116]],'115,116')}
@@ -92,13 +89,8 @@ def intro():
 <div class="origin"><code>{TEST}</code>{original(TEST,158,164)}</div>{listing(TEST,[[158,164]],'161,164')}
 <p><strong>少了结尾 · <code>missing_done</code></strong>　这个用例进入下方的失败分支。第 181 行同时检查退出状态和目标文件是否存在。</p>
 <div class="origin"><code>{TEST}</code>{original(TEST,180,181)}</div>{listing(TEST, [[180,181]],'181')}
-<p class="takeaway"><b>不会写。</b> 第 528 行发现响应缺尾，第 594 行的条件不成立，第 847 行拦住整批调用。测试确认没有创建 <code>out</code>。这个结论只适用于这里的模拟响应和宿主行为。</p></section>''')
-    return '\n'.join(first)
-
-
-def name_plate(label, name, path, a, b, suffix=''):
-    return (f'<div class="plate"><h3><span>{e(label)}</span><code>{e(name)}</code></h3>'
-            + original(path, a, b) + '</div>' + (f'<p class="context">{e(suffix)}</p>' if suffix else ''))
+<p class="takeaway"><b>不会写。</b> 第 528 行发现响应缺尾，第 594 行的条件不成立，第 847 行拦住整批调用。测试确认没有创建 <code>out</code>。这个结论只适用于这里的模拟响应和宿主行为。</p></section>'''
+    return panels
 
 
 def declarations(path, file):
@@ -112,49 +104,44 @@ def declarations(path, file):
             decls.append([a, b, [sym], typ])
     for a, b, symbols, kind in decls:
         ident = f'decl-{file["path"].split("/")[-1].replace(".", "-")}-{a}'
-        label = symbols[0] + (f' 等 {len(symbols)} 项' if len(symbols)>1 else '')
-        yield (f'<article id="{ident}" class="entry" data-symbols="{e(" ".join(symbols))}">'
-               + name_plate(kind if len(symbols)==1 else '接口', label, path, a, b)
-               + listing(path, [[a,b]]) + '</article>')
+        yield [ident, symbols, a, b, kind if len(symbols)==1 else '接口']
 
 
-def function(key):
-    f = F[key]
-    path = W[f['file']]['path']
-    spans = ranges(key)
-    topics = list(dict.fromkeys(T[p['t']]['name'] for p in f['parts']))
-    subject = ' · '.join(topics) if len(topics) <= 2 else topics[0] + f'等 {len(topics)} 个主题'
-    label = f'{f["i"]:03d}'
-    part = ' · 只显示第一篇选段' if f['omit'] else ''
-    focus = f'<p class="guide">{e(f["focus"])}</p>' if f.get('focus') else ''
-    extra = f' data-topics="{e(" ".join(topics))}"' if len(topics)>2 else ''
-    return (f'<article class="entry" id="{key}"{extra}>'
-            + name_plate(label, f['name'], path, f['a'], f['b'], subject + part)
-            + focus + listing(path, spans, hint=f['name']) + '</article>')
-
-
-def files():
-    entries = defaultdict(list)
-    for k, f in F.items():
-        entries[f['file']].append(k)
-    yield '''<section id="catalogue" class="break">
-<p class="overline">按文件阅读</p><h2>从接口到实现</h2>
-<p>下面按依赖排出第一篇的 33 份文件。想继续跟工具调用，直接在左栏找 <code>024</code> 和 <code>025</code>。想读请求排队，找 <code>026</code> 的 <code>enqueue</code>。</p>
-<p>文件内按阅读顺序排列，右侧保留原行号。跳过的区段以省略号标出。首读示例也会出现在所属文件里，净行只统计一次。</p></section>'''
+def book():
+    """Only local reading hints and positions. Do not pre-render the code entries."""
+    panels = intro()
+    panels['catalogue'] = '''<section id="catalogue" class="break">
+<p class="overline">第一篇　 /　 33 份文件</p><h2>按文件阅读</h2>
+<p>在目录点一个文件，从它的第一处声明或函数开始。点「下一处」顺序读，或用「查本文件」找函数。长函数分段显示，每段最多 96 行。</p>
+<p>跟工具调用看 <code>024</code> 和 <code>025</code>，查请求排队看 <code>026</code> 的 <code>enqueue</code>。按行号搜索可以输入 <code>ds4_agent_api.h:528</code>。</p></section>'''
+    definitions = defaultdict(list)
+    for key, f in F.items():
+        definitions[f['file']].append(key)
+    entries = {}
     for n, w in W.items():
         path = w['path']
-        keys = sorted(entries[n], key=lambda k:F[k]['i'])
-        focus = '、'.join(f'<code data-key="{e(k)}">{e(F[k]["name"] if k in F else k)}</code>'
-                          for k in ds4_notes.NOTES[n]['focus'])
+        keys = sorted(definitions[n], key=lambda k:F[k]['i'])
         amount = f'{w["count"]} 个定义 · {w["lines"]:,} 净行' if keys else '接口或数据入口'
-        yield f'''<section id="F{n}" class="file-read" data-file="{n}">
+        panels['F'+n] = f'''<section id="F{n}" class="file-read" data-file="{n}">
 <p class="overline">{n}　 /　 {amount}</p><h2><code>{e(path)}</code></h2>
-<p><b>{e(w['title'])}。</b>{e(w['read'])}</p>
-<p class="targets">重点看 {focus}。</p>'''
-        yield from declarations(path, w)
-        for k in keys:
-            yield function(k)
-        yield '<p class="takeaway"><b>读完想一想</b>　'+e(ds4_notes.NOTES[n]['question'])+'</p></section>'
+<p class="file-guide"><b>{e(w['title'])}。</b>{e(w['read'])}</p>
+<p class="takeaway"><b>读完想一想</b>　{e(ds4_notes.NOTES[n]['question'])}</p></section>'''
+        # [old anchor, symbol(s), start, end, ordinal or kind, topics?, selected spans?, hint?]
+        entries[n] = list(declarations(path, w))
+        for key in keys:
+            f = F[key]
+            row = [key, f['name'], f['a'], f['b'], f['i'],
+                   list(dict.fromkeys(p['t'] for p in f['parts']))]
+            if f['omit'] or f.get('focus'):
+                row.append(ranges(key) if f['omit'] else None)
+            if f.get('focus'):
+                row.append(f['focus'])
+            entries[n].append(row)
+    panels['edition'] = references()
+    return dict(sha=SHA, pins=PINS, panels=panels, entries=entries,
+                paths={n:w['path'] for n,w in W.items()},
+                focus={n:ds4_notes.NOTES[n]['focus'] for n in W},
+                topics={k:v['name'] for k,v in T.items()})
 
 
 def sidebar():
@@ -175,7 +162,8 @@ def sidebar():
 <h2><a href="#catalogue">按文件定位 <span>33</span></a></h2>{anchors}
 <a href="#edition" class="references">版本与备查</a></div>
 <div id="matches" hidden><p role="status" id="match-status"></p><div id="hit-list"></div></div></nav>
-<div class="notebook"><div id="current-file">ds4_agent_api.h</div>
+<div class="notebook" hidden><div class="note-head"><span id="current-file"></span>
+<button id="in-file" hidden>查本文件</button></div>
 <div id="points" hidden></div>
 <div><a id="edit-note" href="{ds4_notes.address('025','edit')}" target="_blank" rel="noopener noreferrer">写公开笔记 ↗</a>
 <a id="review" href="../ds4-notes/index.html#F025" target="_blank" rel="noopener">复习笔记 ↗</a></div></div>
@@ -186,28 +174,31 @@ def references():
     return f'''<section id="edition" class="break">
 <p class="overline">第一篇　 /　 备查</p><h2>版本与资料</h2>
 <p>按 {link(UP+'tree/'+SHA,'antirez/ds4 @ '+SHA[:12],'mono')} 阅读。第一篇共 1,601 个定义，37,929 个有效净行。类型、声明和原仓测试另列。模型内部算法留给第二篇。</p>
-<p>滚动到代码附近时，浏览器从 GitHub 读取固定版本并验证文件摘要，仅按文本展示。{link(BASE+'LICENSE','源码许可与署名')}。离线时可查标题、原行号与读法。笔记在 GitHub 公开保存。</p>
+<p>点选后才从 GitHub 读取当前文件并校验摘要。切换文件会清除上一份源码。{link(BASE+'LICENSE','源码许可与署名')}。离线时可查标题、原行号与读法。笔记在 GitHub 公开保存。</p>
 <p class="extra">{link('source.html','完整函数索引与筛选')} · {link('map.html','业务地图')} · {link('lab.html','原仓验证')} · {link('skills.html','能力与缺口')} · {link('verify.html','独立验收')}</p>
 <p class="extra">{link('../ds4-notes/index.html','笔记目录')} · {link('../index.html','学习手册')}</p></section>'''
 
 
 def page():
     css = '\n'.join((THEME/x).read_text('utf8') for x in ('reader.css','ds4-reader.css'))
-    data = dict(sha=SHA, pins=PINS, paths={n:w['path'] for n,w in W.items()})
-    config = json.dumps(data, ensure_ascii=False, separators=(',',':')).replace('<','\\u003c')
+    config = json.dumps(book(), ensure_ascii=False, separators=(',',':')).replace('<','\\u003c')
     js = (THEME/'ds4-reader.js').read_text('utf8')
     return f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ds4 源码阅读 · 第一篇</title>
-<meta name="description" content="顺着一笔写文件的请求，读四个 C 函数和原仓测试。左侧可定位第一篇 33 份文件与函数。">
+<meta name="description" content="点选一个章节、文件或函数，单独阅读对应的 ds4 源码和原仓测试。">
 <style>{css}</style></head>
 <body id="top"><a class="skip" href="#reading">跳至正文</a>
 {sidebar()}
 <main id="reading" tabindex="-1">
-<noscript><p class="takeaway">启用 JavaScript 后本页会显示上游代码。也可以通过行号打开原文。</p></noscript>
-{intro()}
-{''.join(files())}
-{references()}
+<div class="opening" id="welcome">
+<p class="overline">第一篇　 /　 ds4 源码阅读</p>
+<h1>模型说要写文件，程序就会写吗？</h1>
+<p><span class="desk">在左侧点</span><span class="phone">点左上角「目录」，再选</span>「<a href="#first">01　检查响应</a>」，从 <code>api_validate</code> 第 528 行开始。</p>
+<p class="hint">一次只打开你选的内容。按行号查找时，输入 <code>ds4_agent_api.h:528</code>。</p>
+<noscript><p class="takeaway">请启用 JavaScript 按需阅读，或打开<a href="source.html">完整函数索引</a>查看原文链接。</p></noscript>
+</div>
+<div id="panel"></div>
 </main>
 <script>const readerData={config};
 {js}</script></body></html>

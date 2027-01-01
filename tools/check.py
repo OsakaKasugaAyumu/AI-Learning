@@ -133,10 +133,11 @@ def check_pages():
         html = (OUT/name).read_text('utf-8')
         require(html == expected and '@/' not in html and '\ufffd' not in html, name)
         require(not PRIVATE.search(html), (name, 'review for private data'))
+        views = ()
         if name.startswith('part-1/'):
             verify_inline(name, html, require)
         elif name.startswith('part-1-final/'):
-            verify_final(name, html, require)
+            views = verify_final(name, html, require)
         elif name == ds4_notes.BOOK:
             for asset in ('reader.css', 'ds4-notes.css', 'ds4-notes.js'):
                 require((THEME/asset).read_text('utf8') in html, (name, asset))
@@ -146,6 +147,9 @@ def check_pages():
                         (n, 'missing review or editor'))
         parser = Markup(name)
         parser.feed(html)
+        # Check links, IDs and allowed markup in every on-demand panel as well.
+        for view in views:
+            parser.feed(view)
         parser.close()
         require(all(parser.tags[t] == 1 for t in ('h1', 'html', 'head', 'main', 'title', 'body')),
                 (name, 'missing or duplicated headings'))
