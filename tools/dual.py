@@ -48,9 +48,9 @@ def gate(i,head):
                     f'<div><b>{v}</b>{e(label)}</div>' for v,label in [
                     (len(b['groups']),'功能组'),(fmt(b['net']),'选读有效行'),(percent(b['net'],b['own']),'占自有 C 实现'),(percent(b['net'],b['scope']),'占第一篇扩充')])+'</div>'
                 +links([href('#first-read' if i=='03' else '#first-ds4','先看 100 行' if i=='03' else '先看 113 行','primary'),
-                        href('#features','按功能读'),href('#deep','按源码依赖读'),href('#ledger','核算占比'),href('gaps.html','两仓技术缺口')]))
+                        href(b['slug']+'-original.html','运行原仓测试'),href('#features','按功能读'),href('#deep','按源码依赖读'),href('#ledger','核算占比'),href('gaps.html','两仓技术缺口')]))
 def breakdown(b,table):
-    body='<p>页首主比例以本仓全部自有、非测试 C 函数实现为分母。首读和原主读已经包含在选读里，不能再加一次。文件数只计含选中实现的文件。</p>'
+    body='<p>页首主比例以归入自有产品文件的 C 函数实现为分母。文件内的条件测试仍计入分母。首读和原主读已经包含在选读里，不能再加一次。文件数只计含选中实现的文件。</p>'
     body+=table(['分母','选中行','基数','比例'],[[e(t['口径']),fmt(t['选中']),fmt(t['总行']),e(t['占比'])]for t in fileshare(b)])
     body+='<p class="hint">净行对净行，物理行对物理行。详细边界见 '+href('index.html#measure','统计口径')+'。同一文件同一行只分给一个主功能，能力标签可以多选。</p>'
     idx=next(z for z in books if books[z]['slug']==b['slug'])
@@ -61,7 +61,7 @@ def breakdown(b,table):
     body+='<details class="dc-support"><summary>逐文件核对行数与功能</summary><p class="hint">点路径，在深读目录中打开该文件。比例以该文件的自有 C 实现为分母。</p>'+table(['目录号','含选段的文件','函数','选段 / 文件','功能编号'],rows)+'</details>'
     classes=list(dict.fromkeys(x[1] for x in inventory))
     body+='<details class="dc-support"><summary>复算全仓分母 · '+str(len(inventory))+' 份文件</summary>'
-    body+='<p class="hint">以下按固定提交的真实路径列出。自有产品包含工具、评测程序和基准程序。单列的测试与对照目录、第三方、其他语言及专用后端头文件不进入自有产品函数数值。空白表示不纳入这类净行统计。</p>'
+    body+='<p class="hint">以下按固定提交的真实路径列出。自有产品包含工具、评测程序、基准程序和文件内的测试分支。单列的测试与对照目录、第三方、其他语言及专用后端头文件不进入自有产品函数数值。空白表示不纳入这类净行统计。</p>'
     for cat in classes:
         subset=[x for x in inventory if x[1]==cat]
         col=3 if cat=='自有产品' else 4 if cat=='测试比照' else None
@@ -90,7 +90,7 @@ def features(i,book,caps):
             text+=('<details class="dc-topic" id="feature-'+k+'"><summary>'+chip(k)+'<span>'+e(g['title'])+
                    '<small>'+e(g['ask'])+'</small></span><span class="dc-num">'+fmt(g['net'])+' 行<small aria-label="功能重要性 '+str(g['rank'])+' 星">'+'★'*g['rank']+'</small></span></summary>')
             text+='<div class="dc-in"><p>'+e(g['flow'])+'</p>'
-            text+=links([href('#read-'+k,'筛选这组 · '+str(len(g['keys']))+' 个函数','primary'),href('#features','回到功能清单')])
+            text+=links([href('#read-'+k,'筛选这组 · '+str(len(g['keys']))+' 个函数','primary'),href(b['slug']+'-original.html#case-'+k,'原测试与断点'),href('#features','回到功能清单')])
             text+=tags([('关键函数',' → '.join(loc(x) for x in g['anchors'])),
                         ('前置问题','　'.join(href('#feature-'+x,x+' '+topics[x]['title'])for x in g['prev'])or '先认数据结构和生命周期，可直接从这里开始。'),
                         ('状态与资源',e(g['owner'])),('易误判之处',e(g['risk'])),
@@ -143,8 +143,9 @@ def main_intro(table):
         def value(x):return fmt(x['选中'])+' / '+fmt(x['总行'])+'<br><b>'+e(x['占比'])+'</b>'
         tbl.append([r['口径']]+[value(v) for v in data['shares'] if v['口径']==r['口径']])
     body+=sec('measure','选了多少，分母是什么',table(['口径','hax','ds4','合并'],tbl)+
-        '<p>自有 C 实现合计 <b>180,536</b> 行，选中 <b>21,925</b> 行，占 <b>12.14%</b>。第一篇的 62,151 行是两仓原扩充范围。分母改变，含义也会变。</p>'
-        '<p>有效行按固定版本逐函数统计，包含头文件实现。剔除空行、纯注释、预处理指令和第三方，测试与对照单列。不同条件分支按物理位置并集，同一仓的同一行只分给一个功能。类型、声明与宏仍要查阅。</p>'
+        '<p>按自有产品文件归类的 C 函数净行合计 <b>180,536</b> 行，选中 <b>21,925</b> 行，占 <b>12.14%</b>。第一篇的 62,151 行是两仓原扩充范围。分母改变，含义也会变。</p>'
+        '<p>有效行按固定版本逐函数统计，包含头文件实现。剔除空行、纯注释、预处理指令和第三方，单独的测试及对照文件另列。产品文件内的测试分支仍在分母中。不同条件分支按物理位置并集，同一仓的同一行只分给一个功能。类型、声明与宏仍要查阅。</p>'
+        + links([href('original.html#numbers','核对条件测试与实际执行行'),href('hax-original.html','跑 hax 原仓测试'),href('ds4-original.html','跑 ds4 原仓测试')])+
         '<details><summary>看全仓物理行，包括其他语言、测试与构建文件</summary>'
         '<p>全仓物理行以文件原始行数为准，包含注释、空行、测试、随仓依赖和构建脚本。选中范围在此也改用对应源码区段的物理跨度。只比较相同口径。hax 为 477 份源文件与构建文件，ds4 为 411 份。文档、数据集、图片和仓库配置不计。</p>'
         '<p>文件后缀包括 .c、.h、.py、.sh、.m、.metal、.cu、.cuh、.cpp、.inc、.mk、.build，另计 Makefile 与 version.h.in。物理行比例不表示技术覆盖或学习工时。</p></details>'
@@ -157,7 +158,7 @@ def main_intro(table):
 def gap_page(head,page,navlinks,table,caps,eng,refs):
     introtext=head('读完 hax 和 ds4，还缺什么？','第一篇　/　技术缺口与独立验收',
         '先确认能否亲自核实一笔动作，再决定要补哪项技术。只按这两个固定版本的选读内容判断，不按仓库功能数量推断个人掌握。',
-        links([href('#coverage','查询 112 项能力','primary'),href('#goals','五项 P5 目标'),href('#scenarios','18 种联合情形')]))
+        links([href('#coverage','查询 112 项能力','primary'),href('#goals','五项 P5 目标'),href('#scenarios','18 种联合情形'),href('original.html#joint','查原仓验证边界')]))
     nav=navlinks([('priorities','最值得留意的缺口'),('grounds','岗位与课程'),('goals','五项独立目标'),('coverage','逐项反查'),('scenarios','联合情形'),('extension','何时扩展')])
     out=sec('priorities','一条会话不能证明一次提交',tags([
         ('动作能否查实','hax 重读会话时可能清理没有结果的调用。ds4 的动作已经执行，模型仍可能只看到短错误。保留独立业务流水，区别未发送、未生效、已生效和暂时未知。'+href('#gap-S-04','查业务对账')),

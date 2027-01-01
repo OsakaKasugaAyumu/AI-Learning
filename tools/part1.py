@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import quote
 from expand import Expansion
 import dual
+import original
 
 base = Path(__file__).resolve().parents[1]
 here = base / "content" / "part-1"
@@ -106,6 +107,7 @@ def page(title, body, nav, active="guide", pager=""):
         ("home", "index.html", "第一篇"),
         ("hax", "hax.html", "hax"),
         ("ds4", "ds4.html", "ds4"),
+        ("original", "original.html", "原仓实测"),
         ("gaps", "gaps.html", "技术缺口"),
         ("guide", "index.html#guides", "九仓档案"),
         ("design", "engineering.html", "综合工程"),
@@ -117,7 +119,7 @@ def page(title, body, nav, active="guide", pager=""):
     )
     return (
         '<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        "<title>" + e(title) + " · 纯 C 学 AI</title><style>" + css + "</style></head><body>"
+        "<title>" + e(title) + " · 纯 C 学 AI</title><style>" + css + ("\n"+original.css if active=="original" else "") + "</style></head><body>"
         '<a class="part-skip" href="#reading">跳到正文</a><header><div class="wrap"><a class="brand" href="../index.html"><b>AI Learning</b>　纯 C 学 AI</a><nav class="nav" aria-label="第一篇导航">'
         + menu
         + "</nav></div></header>"
@@ -137,7 +139,7 @@ def page(title, body, nav, active="guide", pager=""):
         + a("route.html", "原学习路线") + "　·　" + a("contrast.html", "原同题对读") + "　·　"
         + a("../about.html", "版本与来源")
         + "<br>静态阅读页。正文和交互可离线使用。仓库源码与外部资料需联网查阅。</footer><script>"
-        + js
+        + js + ("\n"+original.js if active=="original" else "")
         + "</script></body></html>\n"
     )
 
@@ -697,7 +699,7 @@ def readpage(g):
             ),
             (
                 "全仓分类",
-                f"{st[0]} 份 .c 与 .h。自有非测试 {st[3]} 份，{st[4]} 个已识别函数、{st[5]} 净行。仓内测试 {st[6]} 份，{st[7]} 个函数、{st[8]} 净行。另有 {st[1]} 份外部和 {st[2]} 份生成数据。",
+                f"{st[0]} 份 .c 与 .h。按自有产品文件归类 {st[3]} 份，{st[4]} 个已识别函数、{st[5]} 净行。仓内测试 {st[6]} 份，{st[7]} 个函数、{st[8]} 净行。另有 {st[1]} 份外部和 {st[2]} 份生成数据。",
             ),
             (
                 "第一篇范围",
@@ -753,7 +755,7 @@ def readpage(g):
         begin+=dual.features(i,xread.chapters[i],caps)+xread.reader(i)+dual.breakdown(dual.books[i],table)
         begin+='<details class="x-legacy"><summary>历史选段与 8.3A 原问题</summary>'+xread.focus(i)+'</details>'
         pager=a("index.html#both","← 两仓总览")+ (a("ds4.html","下一项 · ds4 →") if i=="03" else a("gaps.html","技术缺口 →"))
-        side=navlinks(slot)+a("gaps.html","技术缺口 →")+'<div class="aside-title">按功能回查</div>'+navlinks([("feature-"+d["id"],d["id"]+"　"+d["title"])for d in dual.books[i]["groups"]])
+        side=navlinks(slot)+a(g["slug"]+"-original.html","原测试与应用 →")+a("gaps.html","技术缺口 →")+'<div class="aside-title">按功能回查</div>'+navlinks([("feature-"+d["id"],d["id"]+"　"+d["title"])for d in dual.books[i]["groups"]])
     else:
         begin+=xread.focus(i)+xread.reader(i)
     return page(
@@ -1796,6 +1798,7 @@ def engineering_page():
 
 def pages():
     result = volume_pages()
+    result.update(original.pages(page,head,navlinks,table))
     result["part-1/index.html"] = landing()
     result["part-1/gaps.html"] = dual.gap_page(head,page,navlinks,table,caps,eng,sources)
     result["part-1/contrast.html"] = xread.comparison(page, head, navlinks, grid, caplist)
@@ -1811,12 +1814,14 @@ def landing():
         '<div class="links">'
         + a("hax.html#first-read","首读 hax · 100 行 →","primary")
         + a("ds4.html#first-ds4","首读 ds4 · 113 行")
+        + a("original.html","原仓实测 · 跟到断点")
         + a("gaps.html","技术缺口")
         + a("#measure","代码量与占比")
         + a("#guides","九仓档案") + "</div>",
     )
     order=list(guides.values())
     side=(navlinks([("both","两仓阅读入口"),("compare-paths","同题对读"),("measure","代码量与占比"),("extension","后续扩展")])
+          +a("original.html","原仓测试与应用 →")
           +a("gaps.html","查 112 项能力 →")
           +'<div class="aside-title">旧版查阅</div>'
           +navlinks([("first-project","原首读比较"),("expansion","8.3A · 扩充"),("guides","九仓资料"),("start","原任务入口"),("compare","原范围对照"),("method","版本与计量"),("verify","独立验收")]))
@@ -1906,7 +1911,7 @@ def landing():
         "保存单页后，正文、文件筛选、页内定位和展开功能可离线使用。要从一份指南离线跳到其他章节，请保持整个 docs 目录结构。上游链接和资料原文需要联网。",
         "hint",
     )
-    out += section("guides", "九仓资料与离线下载", p("当前只深读 hax 与 ds4。原有九份指南仍可按需打开，其他七仓不列为并行任务。")+t)
+    out += section("guides", "九仓资料与离线下载", p("当前只深读 hax 与 ds4。原有九份指南仍可按需打开，其他七仓不列为并行任务。")+a("original.html#method","保存两仓实测页与源码指南 ↓")+t)
     rows = []
     for g in order:
         s = g["stat"]

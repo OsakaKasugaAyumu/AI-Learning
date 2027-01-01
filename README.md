@@ -4,6 +4,12 @@
 
 **[先读 hax 的 100 行](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax.html#first-read)**　·　**[再看 ds4 的 113 行](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html#first-ds4)**　·　**[两仓技术缺口](https://osakakasugaayumu.github.io/AI-Learning/part-1/gaps.html)**
 
+**[8.3D · 原仓测试与应用 →](https://osakakasugaayumu.github.io/AI-Learning/part-1/original.html)**　·　[跟跑 hax](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax-original.html#build)　·　[跟跑 ds4 前端](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4-original.html#build)
+
+- **先看一个真实断点。** 沿 [H04 工具拒绝](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax-original.html#case-H04) 或 [D03 观察构造失败](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4-original.html#case-D03)，从原测试查到 C 实现。32 组功能中，30 组停在目标业务函数。其余两组单列依赖和局限。
+- **再跑原程序。** hax 有 [7 份交互回放](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax-original.html#replay)和 [15 种 HTTP 情形](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax-original.html#http)。ds4 已核 CPU 前端，正式 Agent 与模型服务仍[缺兼容权重](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4-original.html#model)。两仓未完成真实模型联调。
+- **查到行号。** 在 [hax](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax-original.html#lines) 或 [ds4](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4-original.html#lines) 输入函数名，查看正计数、零计数和无计数位置。联合测试中，1,028 个选读函数有 817 个至少一行命中。另查[计量边界](https://osakakasugaayumu.github.io/AI-Learning/part-1/original.html#numbers)和[18 种情形](https://osakakasugaayumu.github.io/AI-Learning/part-1/original.html#joint)。
+
 工具被禁用，模型却收到了一条结果。工具执行完毕，模型却没有看到结果。沿着这两种情形，分别核对模型提议、宿主决定、实际动作和会话记录。
 
 | 选读项目 | 功能 | 文件 | 函数 | 选读净行 / 自有 C 实现 | 占比 | 选读物理行 / 全语言源码及构建 | 占比 |
@@ -15,7 +21,7 @@
 - **[hax · 运行时与工具循环](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax.html#deep)**　从[拒绝与回填](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax.html#feature-H04)进入会话恢复、流式接收、参数装配、重试与上下文管理。
 - **[ds4 · 原生 Agent 与服务端](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html#deep)**　从[工具执行与记录提交](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html#feature-D03)进入容量检查、服务队列、并发取消、流式交付与续接。模型数值内核留给第二篇。
 - **[同题对读](https://osakakasugaayumu.github.io/AI-Learning/part-1/#compare-paths)**　选中功能可查固定源码、前置、状态变化、限制和独立验收。两个项目各自的起步、深读与对照范围分别计量。首读已含在起步范围。
-- **[完整统计口径](https://osakakasugaayumu.github.io/AI-Learning/part-1/#measure)**　自有 C 实现按非测试的有效函数行计，包含头文件实现。同仓同一物理地址只计一次。全语言统计另按实际跨度计算，含注释、测试、第三方和构建文件。可查 [hax 逐文件明细](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax.html#ledger)和 [ds4 逐文件明细](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html#ledger)。
+- **[完整统计口径](https://osakakasugaayumu.github.io/AI-Learning/part-1/#measure)**　自有 C 实现按归入自有产品文件的有效函数行计，含头文件实现和文件内的条件测试。ds4 的 7,209 行专用测试分支和另计的 416 行正向钩子均不与深读选段相交。同仓同一物理地址只计一次。全语言统计另按实际跨度计算，含注释、测试、第三方和构建文件。可查 [hax 逐文件明细](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax.html#ledger)和 [ds4 逐文件明细](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html#ledger)。
 - **[112 项能力对照](https://osakakasugaayumu.github.io/AI-Learning/part-1/gaps.html#coverage)**　区分直接机制、可借鉴内容、仍需独立补足和待核证据。保留[五项独立设计目标](https://osakakasugaayumu.github.io/AI-Learning/part-1/gaps.html#goals)与[18 种联合情形](https://osakakasugaayumu.github.io/AI-Learning/part-1/gaps.html#scenarios)。源码阅读和本人掌握分别验收。
 
 两份指南默认打开 **8.3C 深度研究版**。可按功能组、阅读层次、星级、知识点和函数名筛选。试试在 ds4 输入 <code>=worker_run_turn</code>，核对 10 个区段、601 净行。固定版本为 [hax 8db3f4b](https://github.com/OleksandrChekhovskyi/hax/tree/8db3f4b5c649092c39d36f35943253e091872526) 和 [ds4 f2593ef](https://github.com/antirez/ds4/tree/f2593ef876c0bdbd4456b4fcf98004f261edec6b)。
@@ -88,6 +94,7 @@ python tools/check.py
 
 - 双项目的功能、区段边界与能力缺口见 [dual.json](content/dual.json)，分母逐文件明细与原始文件指纹见 [dual-lines.json](content/dual-lines.json)。页面由 `tools/dual.py`、`theme/dual.css` 和 `theme/dual.js` 配合原指南生成。检查器同时校对功能与文件合计、原选段、定位、各项百分比和前置关系。
 - 第一篇发布用的选读数据在 `content/part-1/`。扩充索引和首读说明在 `content/part-1a/`。用 `tools/part1.py` 生成九份指南、统一入口、对读、路线、综合工程与能力索引，原版 `reader.css`、补充样式与本地交互随页内嵌。整站生成命令会更新第一篇。核对脚本检查依赖、选段、阅读量、能力和验收关系。
+- `content/original.json` 保存原仓测试入口、命令、观测、源码定位与分行计数。运行 `python tools/check.py` 会重建页面并复核公开索引，不会执行上游代码。实测指南只需保存对应 HTML 文件即可离线查阅，跨页跳转需保留相对目录。
 - `content/tasks.json` 保存每题的目标、前置和验收条件，`guides.json` 提供场景与自测，`practice.json` 提供概念说明、学习理由与三步练习。
 - 新增公开笔记时，可以参考 [第一篇笔记](content/notes/01-model-tool.json)。在 `content/notes/` 中按同样结构新建一份 UTF-8 JSON，文件名使用数字、小写字母和连字符。填入问题、正文、反例、关联练习和验证方法，重新生成即可更新目录和相邻页。
 - `content/part-1a/` 保留公开的函数索引、净行位置与对读问题，原 `content/part-1/` 独立保存。`tools/expand.py` 和 `theme/expand.js` 将筛选器与本地数据嵌入指南。

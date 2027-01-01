@@ -194,7 +194,9 @@
     if(t.study) {
       const group=topics[t.study];
       const related=group.caps.map(z=>link('gaps.html#gap-'+z,z+' '+D.titles[z])).join('　');
-      out+=tip(anchor('feature-'+t.study,topicName(t))+'　'+esc(group.stage)+'　'+anchor('read-'+t.study,'只看本组'));
+      const original = t.study[0]==='H' ? 'hax-original.html' : 'ds4-original.html';
+      out+=tip(anchor('feature-'+t.study,topicName(t))+'　'+esc(group.stage)+'　'+anchor('read-'+t.study,'只看本组')+
+        '　'+link(original+'#line-'+t.id,'查本函数执行行')+'　'+link(original+'#case-'+t.study,'原测试与断点'));
       if(scope===3){
         out+=more('本组学习目标和技术缺口',tip('以下为整组功能的研究范围。每个函数只承担部分职责。区段知识点和星级沿用原扩充版。')+related);
         if(t.cut)out+='<p class="note">本次只读 '+esc(deep.cuts[t.id])+' 行的浏览器启动确认。完整函数见 '+anchor('fn-'+t.id,'原扩充范围')+'。</p>';

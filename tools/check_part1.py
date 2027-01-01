@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 
 from check_expand import check_expansion
 from check_dual import check_dual
+import original
+from check_original import check_original
 from part1 import (
     xread,
     at,
@@ -28,6 +30,7 @@ from part1 import (
 def check_volume(require):
     check_expansion(xread, require)
     check_dual(xread, caps, eng, require)
+    check_original(xread, require)
     require(
         {p.stem for p in here.glob("*.json")}
         == set(keys) | {"capabilities", "references", "engineering", "route"},
@@ -159,13 +162,15 @@ def check_volume(require):
 
 
 def verify_inline(name, html, require):
+    page_js = js + ("\n"+original.js if name in original.outputs else "")
+    page_css = css + ("\n"+original.css if name in original.outputs else "")
     require(
         html.count("<script") == 1
         and html.count("</script>") == 1
-        and "<script>" + js + "</script>" in html,
+        and "<script>" + page_js + "</script>" in html,
         (name, "unexpected inline script"),
     )
     require(
-        html.count("<style") == 1 and "<style>" + css + "</style>" in html,
+        html.count("<style") == 1 and "<style>" + page_css + "</style>" in html,
         (name, "unexpected inline style"),
     )
