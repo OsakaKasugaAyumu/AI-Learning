@@ -64,7 +64,7 @@ def page():
 <div class="head">
 <h3><span class="num">{n}</span> <a class="file" href="#F{n}"><code>{escape(path)}</code></a>
 <span class="subject">{escape(file['title'])}</span></h3>
-<div class="actions"><a href="../part-1-final/source.html#F{n}">源码指南</a>
+<div class="actions"><a href="../part-1-final/index.html#F{n}">读源码</a>
 <a class="pen" href="{address(n,'edit')}" aria-label="写笔记 · {escape(path)}">写笔记 ↗</a></div></div>
 <details class="promptbox"><summary>{question}</summary>
 <div class="answerbox">
@@ -81,7 +81,7 @@ def page():
 <style>{css}</style></head>
 <body id="top"><a class="skip" href="#reading">跳至正文</a>
 <header><div class="wrap"><a class="brand" href="../part-1-final/index.html"><b>AI Learning</b>　第一篇</a>
-<nav class="nav" aria-label="阅读导航"><a href="../part-1-final/source.html">源码指南</a><a href="../part-1-final/lab.html#api">原仓验证</a>
+<nav class="nav" aria-label="阅读导航"><a href="../part-1-final/index.html">单页阅读</a><a href="../part-1-final/index.html#witness">原仓测试</a>
 <a href="#top" aria-current="page">源码笔记</a></nav></div></header>
 <main id="reading"><div class="hero"><p class="eyebrow">DS4　/　源码自读　·　面试复习</p>
 <h1>ds4 源码笔记</h1>
@@ -103,7 +103,7 @@ def page():
 <p>网页只摘出笔记正文，完整 Markdown 排版、图片和历史可在 GitHub 查看。提交后若尚未刷新，重新打开页面。离线或 GitHub 暂时无法提供数据时，目录和问题仍可用。</p></details>
 <noscript><p>请选择「写笔记」或「GitHub 原笔记」。自动日期与筛选需开启 JavaScript。</p></noscript>
 <div id="cards">{''.join(cards)}</div></section>
-<nav class="pager" aria-label="返回"><a href="../part-1-final/source.html#first">← 首读四函数</a><a href="#top">回到页首 ↑</a><a href="{INDEX}">GitHub 目录 ↗</a></nav>
+<nav class="pager" aria-label="返回"><a href="../part-1-final/index.html#first">← 首读四函数</a><a href="#top">回到页首 ↑</a><a href="{INDEX}">GitHub 目录 ↗</a></nav>
 </main><footer>第一篇　·　<a href="https://github.com/antirez/ds4/tree/{SHA}">antirez/ds4 @ {SHA[:12]}</a>　·　笔记沿用源码相对路径并追加 <code>.md</code>。</footer>
 <script>const noteIndex={data};
 {js}</script></body></html>

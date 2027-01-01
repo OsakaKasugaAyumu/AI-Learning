@@ -152,14 +152,14 @@ def page(path,title,active,body,wide=False):
 
 def index():
     intro=hero('纯 C 学 AI　 /　 第一篇最终版','用 ds4 读懂 Agent',
-        '工具参数已经收齐，为什么程序还不能写文件？先读四个 C 函数，再用原仓测试对照实际结果。第一篇从 Agent Harness 出发，沿着一个项目理解 AI 应用工程。',
-        links([a('part-1-final/index.html','第一篇最终版 · 开始阅读 →','primary'),a('part-1-final/source.html#first','开篇 144 行'),a('part-1-final/source.html','源码目录'),a('part-1-final/lab.html','原仓验证')]))
+        '模型发来了四个工具调用，程序会写文件吗？从第一处判断往下读，源码和原仓测试都在同一页。左栏可按文件名或函数名定位。',
+        links([a('part-1-final/index.html','打开 ds4 单页阅读 →','primary')]))
     start=pair([card('01　/　先判断','读三条请求，在纸上写明什么时候可以查、什么时候需要问。','tasks/01.html','判断模型该做什么'),
       card('02　/　再跟踪','跟着一个调用号走到 C 回调，查清读数究竟属于哪次请求。','tasks/02.html','追踪一次工具回合'),
       card('05　/　查出假成功','让程序报告成功，却不创建工单。看你的测试能不能发现。','tasks/05.html','检验你的测试')])
     volume=section('part-1-final','第一篇　 /　 Agent Harness 与 AI 应用工程','只读一个项目，把一次行动查清楚',
-        dl([('查实现',a('part-1-final/map.html','按业务查 60 个主题')+'　或从 '+a('part-1-final/source.html#F025','远程工具调用')+' 进入 33 份文件的源码指南。'),
-            ('看实证',a('part-1-final/lab.html#api','成功写入与拒绝执行')+'　查原仓用例、双断点记录与验证边界。'),
+        dl([('查实现',a('part-1-final/index.html#F025','远程工具调用')+'　按文件读源码，或查'+a('part-1-final/map.html','业务地图')+'。'),
+            ('看实证',a('part-1-final/index.html#witness','成功写入与拒绝执行')+'　同页对照两次原仓测试。'),
             ('查缺口',a('part-1-final/skills.html','112 项能力')+'　与 '+a('part-1-final/verify.html','五项独立设计目标')+' 对照，分清局部实现和本人验收。')]))
     volume+=section('part-1','版本归档　 /　 保留原有书签','往期研究与扩展入口',
         details('查看双仓、九仓和原仓验证',

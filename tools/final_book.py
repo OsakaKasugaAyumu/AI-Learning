@@ -92,42 +92,8 @@ def book(key,title,subtitle,intro,content,js='',style=''):
 {program}</script></body></html>
 '''
 def home():
-    ks=['e0034','e0035','e0042','e0045']
-    assert lines(ks)==144
-    intro='''<p class="lead">四个工具调用都收齐了，却少了最后的结束事件。程序能写文件吗？</p>'''
-    intro+=links(link('#first','先读 4 个函数 · 144 行 →','primary'),link('lab.html#api','对照上游用例'),link('source.html','打开完整目录'))
-    intro+=links(link(ds4_notes.address('025','edit'),'写 025 公开笔记 ↗'),link('../ds4-notes/index.html','源码笔记与面试复习'))
-    rows=[]
-    for j,(k,question,answer) in enumerate(zip(ks,[
-        '这一批请求完整吗？','谁能把响应交出去？','每一个结果交给谁？','什么时候继续下一轮？'],[
-        '先查结束原因和事件尾标记，再逐笔核名称、编号与参数。如果有一笔解析失败，整批不会交给工具执行。这里仍未检查每种业务的真实权限。',
-        '传输结束后把缓冲区尾部处理完。第 594 行同时检查传输结果、整批校验与中断状态，它决定上层拿到成功还是失败。',
-        '按顺序处理工具，把结果挂回原调用号。图像另放在后面，避免插进尚未回齐的工具消息。中途取消也要交代剩余调用。',
-        '先看第 845–857 行。成功时记录回答，有工具才执行，再释放本轮响应。无工具或已中断时结束，有工具时还要看下一轮输入。']),1):
-        f=F[k]
-        rows.append((f'<span class="num">{j:02}</span>'+fun(k)+f'<br><span class="hint">{f["n"]} 净行　'+src(pos(W[f['file']]['path'],f['a'],f['b']),f'L{f["a"]}–{f["b"]}')+'</span>',
-                     '<strong>'+question+'</strong><br>'+answer))
-    page=sec('first','先找到“允许执行”的那一行',
-        '<p>从文件 <code>025　ds4_agent_api.h</code> 读起。这份头文件实现了远程模型会话。先读校验，再读谁调用它，最后把执行和下一轮接起来。</p>'+
-        dl(rows,'start-list')+
-        '<p class="note"><b>读完再回放一次。</b> 实际调用从 <code>api_turn</code> 进入，<code>api_complete</code> 调用 <code>api_validate</code>。完成检查后，<code>api_turn</code> 才可能调用 <code>api_execute</code>。工具分派继续到 '+fun('f0298')+'。</p>'+
-        links(link('source.html#first','在源码指南中只看这 144 行'),link('source.html#F025','看同一文件的 50 个定义')),'01　/　从底向上')
-    page+=sec('witness','对照两次运行，文件为什么只出现了一次？',
-        '<p>上游的 Python 脚本扮演模型服务，真正接收响应、校验和执行的是 C 程序 <code>ds4-agent</code>。这两例都在本地回环完成，无需真实模型账号。</p>'+
-        dl([(labkey('@tools'),'收到完整工具批次。原脚本检查输出文件的实际内容、四个回填编号、下一轮消息次序和图像。'),
-            (labkey('@missing_done'),'即使已有结束原因，流式响应还少了最后的 <code>[DONE]</code>。进程返回失败，目标文件没有创建。')])+
-        '<p>这能解释一次提议如何被拦住。若文件已改好、回执却丢了，光看会话记录还不知道该不该重试。</p>'+
-        links(link('lab.html#build','查看原仓命令和实测条件'),link('verify.html#joint05','继续看回执丢失的边界')),'02　/　看得到的结果')
-    page+=sec('next','沿着一个项目读下去',dl([
-        (link('map.html','业务地图'),'按九类问题查 60 个主题，区分本地行动轮、远程模型调用和服务端请求。'),
-        (link('source.html','从底向上源码阅读指南'),'33 份文件、1,601 个函数定义、1,729 个区段。五档星级全部保留，按原件链接回看前置、调用点和分支。'),
-        (link('lab.html','原仓验证'),'查 15 组运行、21 组双断点记录和仍需真实模型或产物的入口。'),
-        (link('skills.html','能力与缺口'),'112 项逐一标明源码能支持到哪里，再看岗位、课程、研究依据与独立验收。'),
-        (link('verify.html','独立验收'),'用接收端记录检查一次动作和一次重启。五个独立设计目标都需要本人完成。')]),'03　/　按问题选读')
-    page+=sec('edition','本版读到哪里',f'''<p>第一篇只读 ds4 的 Agent Harness 与 AI 应用工程。本版固定在 2026 年 12 月 30 日的上游提交 {link(UP+'commit/'+SHA,SHA[:12],'mono')}。与上次固定版本相隔 12 个提交，17 个文件有变化。其中，{link(UP+'commit/2be6726c4a424bdd9950c48951cf461ff2fceab4','12 月 28 日的更新')} 增加了远程工具循环和回环测试。</p>
-<p>第一篇共取 <strong>37,929 个有效净行</strong>，占本版 54 份自有产品 C 文件与头文件中 144,867 个函数净行的 26.18%。这是可检索的阅读范围。首次对照只需上面的四个函数。引擎内部算法留到第二篇。</p>'''+
-        links(link('map.html#measure','核对计量与星级'),link(UP+'compare/'+R['prior']+'...'+SHA,'查看上游差异'),link('source.html#F020','应用与引擎接口')))
-    return book('index','读懂一次 Agent 行动','Agent Harness 与 AI 应用工程',intro,page,style='prose')
+    from ds4_reader import page
+    return page()
 
 def map_page():
     cards=[];index=[]
@@ -285,7 +251,7 @@ def verify_page():
 
 def code_page():
     intro='<p class="lead">先看一条调用如何结束，再从最小依赖往上读。每个文件独立编号，筛选只改变显示范围。展开函数即可查逐段原文、调用位置、命中证据和独立核验。</p>'
-    intro+=links(link('#first','只看开篇 144 行','primary'),link('#F024','024 行动轮'),link('#F025','025 远程会话'),link('#F026','026 模型服务'),link('map.html#measure','计量口径'))
+    intro+=links(link('index.html','回到单页阅读','primary'),link('#first','只看开篇 144 行'),link('#F024','024 行动轮'),link('#F025','025 远程会话'),link('#F026','026 模型服务'),link('map.html#measure','计量口径'))
     intro+=links(link('../ds4-notes/index.html','源码笔记与面试复习'),link(ds4_notes.address('025','edit'),'写 025 公开笔记 ↗'))
     keys={k for z in T.values()for k in z['keys']}
     controls=(search('query','搜索函数、文件、区段或符号','如 api_turn、回填、ds4_server.c')+
@@ -313,7 +279,7 @@ def code_page():
     for n,v in W.items():
         title=f'<span class="num">{n}</span><code>{e(v["path"])}</code><span class="about-file">{e(v["title"])}</span><span class="subcount" id="count{n}">{v["count"]} 个定义 · {v["lines"]:,} 行</span>'
         info='<div class="file-read"><p>'+e(v['read'])+'</p><p><b>核验</b>　'+e(v['test'])+'</p>'
-        info+=links(src(v['path'],'固定原件 ↗'),link(ds4_notes.address(n,'edit'),'写公开笔记 ↗'),
+        info+=links(link('index.html#F'+n,'单页读本文件'),src(v['path'],'固定原件 ↗'),link(ds4_notes.address(n,'edit'),'写公开笔记 ↗'),
                     link('../ds4-notes/index.html#F'+n,'复习本文件'),link('#F'+n,'文件直达'),link('#find','回到筛选'))+'<div class="aux"></div>'
         if v['decl']:
             decl=''.join('<li>'+e(typ)+'　'+src(pos(v['path'],a,b),name)+'　<span class="numsmall">L'+str(a)+('–'+str(b) if a!=b else '')+'</span></li>'for name,typ,a,b in v['decl'])

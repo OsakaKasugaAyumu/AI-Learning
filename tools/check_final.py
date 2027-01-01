@@ -89,8 +89,44 @@ def check_final(require):
         require(t['frames'][-1][0]==t['key'] and F[t['key']]['name']==t['via'],id)
     print('Final ds4 volume OK: 33 files, 1,601 functions, 1,729 sections, 37,929 net lines, 112 capabilities.')
 
+def check_reader(html, require):
+    from ds4_reader import FIRST, PINS, ROUTE, TEST, ranges
+    require(set(PINS) == {w['path'] for w in W.values()} | {TEST}, 'upstream file set')
+    require(all(re.fullmatch('[a-f0-9]{64}',v) for v in PINS.values()),'pinned source hashes')
+    require(sum(F[k]['n'] for k in FIRST)==144 and
+            all(F[k]['file']=='025' for k in FIRST), 'intro functions')
+    require('<details' not in html and html.count('<nav ')==1 and
+            html.count('<aside ')==1, 'one flat locator')
+    require(all(f'id="{a}"' in html for a in ('top','reading','catalogue','edition',*(k for k,_ in ROUTE))),
+            'reader locations')
+    entries = re.findall(r'<article class="entry" id="([ef]\d+)"',html)
+    require(entries==sorted(F,key=lambda k:(F[k]['file'],F[k]['i'])), 'definition order')
+    symbols = re.findall(r'data-symbols="([^"]*)"',html)
+    require(Counter(' '.join(symbols).split())==Counter(row[0] for w in W.values() for row in w['decl']),
+            'all declaration names')
+    require(re.findall(r'<section id="F(\d{3})"',html)==list(W),'file order')
+    require(re.findall(r'<a href="#F(\d{3})" class="path-link"',html)==list(W),'locator order')
+    for k,f in F.items():
+        spans = set().union(*(set(range(a,b+1)) for a,b in ranges(k)))
+        needed = set().union(*(positions(seg['runs']) for seg in f['parts']))
+        require(needed<=spans and min(spans)>=f['a'] and max(spans)<=f['b'], (k, 'code outside selection'))
+        if f['omit']:
+            require(spans==set().union(*(set(range(seg['a'],seg['b']+1)) for seg in f['parts'])),
+                    (k,'omitted code'))
+    blocks = re.findall(r'data-path="([^"]+)" data-lines="([^"]+)"(?: data-mark="([^"]*)")?',html)
+    require({path for path,_,_ in blocks}==set(PINS),'reader files')
+    for path,runs,marks in blocks:
+        require(positions(marks)<=positions(runs),(path,runs,marks))
+    for (path,span,_),key in zip(blocks[:4],FIRST,strict=True):
+        require(path==W['025']['path'] and span==f'{F[key]["a"]}-{F[key]["b"]}',key)
+    print(f'Single page OK: {len(entries)} definitions, {len(blocks)} code blocks, {len(PINS)} file hashes.')
+
 def inline(name, html, require):
-    for file in ('reader.css','final.css','final.js'):
+    reader = name==BOOK+'index.html'
+    if reader:
+        check_reader(html,require)
+    assets=('ds4-reader.css','ds4-reader.js') if reader else ('final.css','final.js')
+    for file in ('reader.css',*assets):
         require((THEME/file).read_text('utf8') in html, (name,file))
     require(html.count('<script>')==html.count('</script>')==1 and '<script ' not in html and ' src=' not in html,(name,'inline assets'))
     require('part-1/' not in html and 'SHA_PLACEHOLDER' not in html, (name,'independent pages'))
