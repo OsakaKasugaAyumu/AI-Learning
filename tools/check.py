@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import re
 
+from check_final import check_final, inline as verify_final
 from check_part1 import check_volume, verify_inline
 from build import (
     OUT, CONTENT, THEME, PAGES, build, load, checks, tasks, guides, repos,
@@ -41,7 +42,7 @@ class Markup(HTMLParser):
             require(a['id'] and a['id'] not in self.ids, (self.path, a['id']))
             self.ids.add(a['id'])
         if tag == 'script':
-            if self.path.startswith('part-1/'):
+            if self.path.startswith(('part-1/', 'part-1-final/')):
                 require(not attrs, (self.path, 'guide must have one local inline script'))
             else:
                 require(a.get('src') in ('study.js', '../study.js'), (self.path, 'script'))
@@ -71,6 +72,7 @@ class Markup(HTMLParser):
 
 def check_content():
     check_volume(require)
+    check_final(require)
     require(len(tasks) == len(load('tasks')) == len(order) == 32, 'task count')
     require(set(tasks) == set(order) == set(guides) == set(practice), 'missing guide')
     require(len(checks) == len(load('checks')) == 95, 'check count')
@@ -131,6 +133,8 @@ def check_pages():
         require(not PRIVATE.search(html), (name, 'review for private data'))
         if name.startswith('part-1/'):
             verify_inline(name, html, require)
+        elif name.startswith('part-1-final/'):
+            verify_final(name, html, require)
         parser = Markup(name)
         parser.feed(html)
         parser.close()

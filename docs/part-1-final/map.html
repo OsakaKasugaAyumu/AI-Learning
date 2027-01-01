@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>业务地图 · ds4 · 第一篇最终版</title><meta name="description" content="九类问题与 60 个技术主题"><style>:root {
+  color-scheme:light;
+  --paper:#faf7ee; --ink:#202c2a; --muted:#53625c; --line:#cbcdc0;
+  --green:#075d53; --terra:#863b27; --tint:#f1f2e8;
+  --serif:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;
+  --ui:system-ui,"Microsoft YaHei",sans-serif;
+  --code:Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1.05rem/1.85 var(--serif)}
+html{scroll-padding-top:1.2rem}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+a{color:var(--green);text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{color:var(--terra)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+[hidden]{display:none!important}
+header{border-top:5px solid var(--green);border-bottom:1px solid var(--line)}
+.wrap,main,footer{max-width:65rem;margin:auto;padding-inline:clamp(1rem,4vw,3.2rem)}
+.wrap,.nav,.links,.pair,.pager,.tools,.tagrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:.36rem 1.2rem}
+.wrap,.pager{justify-content:space-between}
+.wrap{padding-block:.7rem;font:600 .88rem/1.6 var(--ui)}
+.brand,.nav a{text-decoration:none;color:var(--ink)}
+.brand b{color:var(--green);letter-spacing:.055em}
+.nav{justify-content:start;gap:.15rem 1.5rem;padding-block:.12rem 0}
+.nav a{padding:.14rem 0 .52rem;border-bottom:3px solid transparent;color:var(--muted)}
+.nav a:hover,.nav a[aria-current]{color:var(--green);border-color:currentColor}
+.eyebrow,.stamp,.num{font:650 .76rem/1.65 var(--ui);letter-spacing:.075em;color:var(--terra)}
+.hero{padding:clamp(1.4rem,4vw,2.8rem) 0 1.15rem;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.9rem,4.2vw,3.05rem);letter-spacing:-.025em;line-height:1.26;margin:.35rem 0 .7rem}
+h2{font-size:clamp(1.28rem,2.8vw,1.7rem);line-height:1.45;margin:.15rem 0 .55rem}
+h3{font-size:clamp(1.18rem,2.45vw,1.53rem);line-height:1.45;margin:.26rem 0 .4rem}
+.lead{font-size:1.12rem;max-width:49rem}
+section{padding:1.35rem 0 .25rem}
+section+section{border-top:1px solid var(--line);margin-top:1.28rem}
+.pair,.entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.25rem;align-items:stretch;margin:.75rem 0}
+.choice{background:var(--tint);border-top:3px solid var(--green);padding:.85rem 1rem .95rem;font-size:.98rem}
+.links,.pager,.hint,.meta,.flag,footer,.tools,summary,.next{font:.9rem/1.75 var(--ui)}
+.links,.pager,.tools,.meta{margin-top:.63rem}
+.links a,.pager a,summary,.next a{font-weight:600}
+.hint,.meta,footer{color:var(--muted)}
+.note,.prompt{font:.92rem/1.75 var(--ui);border-left:3px solid var(--green);padding-left:.8rem;margin:.8rem 0}
+.prompt{background:var(--tint);padding:.65rem .9rem;margin:1.05rem 0}
+.prompt p+p{margin-top:.5rem}
+dl{margin:.8rem 0}
+dl>div{display:grid;grid-template-columns:minmax(11rem,1fr) minmax(0,3.15fr);gap:.2rem 1rem;border-top:1px solid var(--line);padding:.58rem 0}
+dt{color:var(--green);font:650 .94rem/1.8 var(--ui)}
+dd{font-size:.99rem}
+code,.mono{font: .9em/1.6 var(--code);overflow-wrap:anywhere}
+p,dd,h1,h2,h3,.pager,.entries,aside,.meta{overflow-wrap:anywhere}
+footer{margin-top:1.9rem;padding-block:1rem 2.35rem;border-top:1px solid var(--line)}
+summary{color:var(--green);cursor:pointer}
+details{margin-top:.8rem}
+.tools{gap:.5rem}
+button,input{font:inherit;color:var(--green);border:1px solid var(--line);background:transparent;padding:.26rem .7rem;border-radius:.23rem;cursor:pointer}
+input{min-width:0;width:min(100%,28rem);border-color:#899991;cursor:text;background:#fffdf7;color:var(--ink)}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.entries{gap:0 1.65rem;list-style:none;padding:0}
+.entries li{border-top:1px solid var(--line);padding:.65rem 0 .85rem}
+.tagrow{gap:.2rem .7rem;align-items:center}
+.flag{font-size:.77rem;color:var(--terra);font-weight:600}
+.entries li a{font:600 .99rem/1.55 var(--code)}
+.entries p{font-size:.98rem}
+.road{display:flex;gap:.25rem 1rem;flex-wrap:wrap;padding-top:.65rem;font:.89rem/1.7 var(--ui)}
+.lesson{max-width:75rem}
+.layout{display:grid;grid-template-columns:minmax(11.5rem,15rem) minmax(0,1fr);gap:clamp(1.8rem,4vw,3.5rem);padding-top:1.45rem;align-items:start}
+aside{position:sticky;top:1rem;border-top:2px solid var(--green);padding:.7rem 0;max-height:calc(100vh - 2rem);overflow:auto;font:.87rem/1.65 var(--ui)}
+aside h2{color:var(--green);font:650 .9rem/1.65 var(--ui)}
+aside a{display:block;text-decoration:none;padding:.23rem .16rem}
+aside a[aria-current]{font-weight:650;background:#e4ebdc;border-left:3px solid var(--green);padding-left:.48rem}
+aside a:hover{text-decoration:underline}
+aside details{border-top:1px solid var(--line);padding-top:.5rem}
+article{min-width:0}
+article h1{font-size:clamp(1.45rem,3.3vw,2.18rem)}
+article h2{font-size:1.26rem;margin-top:1.12rem}
+article .lead{font-size:1.03rem}
+.pager{border-block:1px solid var(--line);padding:.7rem 0}
+.pins{list-style:none;padding:0;margin:.5rem 0 1rem}
+.pins li{border-top:1px solid var(--line);padding:.3rem 0;font:.86rem/1.65 var(--code)}
+.pins a{display:grid;grid-template-columns:4.25rem minmax(0,1fr);text-decoration:none;gap:.2rem}
+.pins span{color:var(--terra)}
+.pins code{font-size:1em}
+.dep{font:.88rem/1.9 var(--ui);margin-top:.35rem}
+.dep a{white-space:normal;margin-right:.65rem;overflow-wrap:anywhere}
+.source{overflow-x:auto;background:#fffdf6;border-block:1px solid var(--line);margin:.8rem 0;font:.89rem/1.63 var(--code);tab-size:4}
+.row{display:flex;min-width:100%;width:max-content;white-space:pre;scroll-margin-top:4rem}
+.row:target{background:#f9e6b6;box-shadow:inset 3px 0 var(--terra)}
+.row:hover:not(:target){background:#eff2e9}
+.ln{display:inline-block;width:4.1rem;text-align:right;color:#65736b;border-right:1px solid #deded2;padding-right:.76rem;margin-right:.82rem;user-select:none;text-decoration:none;position:sticky;left:0;background:#f4f3e9}
+.row:target .ln{background:#f3dda5;color:var(--terra)}
+.srcbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;padding:.5rem 0;background:var(--paper);font:600 .83rem/1.6 var(--ui);gap:.3rem .65rem;border-bottom:1px solid var(--line)}
+.srcbar a{overflow-wrap:anywhere}
+.srcbar button{padding:.05rem .4rem}
+.source.soft .row{width:100%;white-space:pre-wrap}
+.source.soft .line{min-width:0;overflow-wrap:anywhere;padding-right:.45rem}
+.ln{flex:none}
+.c,.cm,.c1,.cs,.ch{color:#5a7064;font-style:italic}
+.k,.kd,.kr,.kn,.kt,.kc,.o+.k{color:#075d53;font-weight:600}
+.s,.s1,.s2,.sc,.se,.cpf{color:#943c24}
+.cp,.m,.mi,.mh,.mf{color:#734981}
+.nf{color:#145586;font-weight:600}
+@media(max-width:52rem){
+.layout{display:block}aside{position:static;max-height:none;margin:0 0 1.35rem;border-bottom:1px solid var(--line)}
+aside .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .5rem}
+.source{font-size:.82rem}.ln{width:3rem;padding-right:.5rem;margin-right:.5rem}
+}
+@media(max-width:44rem){
+.pair,.entries,dl>div{grid-template-columns:minmax(0,1fr)}.nav{column-gap:.9rem}.stamp{display:none}
+.wrap{font-size:.83rem}.lead{font-size:1.02rem}.pager{gap:.45rem}.hero{padding-top:1.3rem}
+}
+@media print{aside,.tools,.srcbar,.pager,.nav{display:none}.layout{display:block}.row{white-space:pre-wrap;width:100%}.source{font-size:9pt}.line{overflow-wrap:anywhere}.choice{break-inside:avoid}}
+
+@media(max-width:44rem){
+ .source.soft .line>.w:first-child{font-size:.22em}
+ .source.soft .line{line-height:1.65}
+ .source.soft .row{padding:.08rem 0}
+}
+
+.primary{color:#fff;background:var(--green);padding:.42rem .9rem;text-decoration:none;border-radius:.15rem}
+.primary:hover{color:#fff;background:var(--terra)}
+.step dd,.focus{font:.94rem/2 var(--code)}
+.step dd a{display:inline-block;max-width:100%}
+.step dl>div{grid-template-columns:5.5rem minmax(0,1fr)}
+.step:target h2{color:var(--green)}
+.focus{font:.9rem/1.9 var(--ui);padding:.6rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.focus div a:not(:first-child){font-family:var(--code);white-space:nowrap}
+.walk{border-top:1px solid var(--line);padding:.65rem 0 0}
+.walk summary{font-weight:600;font-size:1rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.9rem/1.7 var(--code);color:#153a35;background:var(--tint);padding:.85rem}
+#run h3{margin-top:1rem;font-size:1.12rem}
+#run h3 a{font:600 .86rem/1.7 var(--ui)}
+@media(max-width:44rem){.step dl>div{grid-template-columns:minmax(0,1fr)}.step dd{font-size:.87rem}}
+
+@media(min-width:55rem){.pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:44.01rem) and (max-width:54.99rem){.pair>.choice:last-child{grid-column:1/-1}}
+.path{display:block;line-height:2.1}
+.path a{display:inline-block}
+.choice h3{font-size:1.21rem}
+.choice summary{font-size:.88rem}
+.choice details{border-top:1px solid var(--line);padding-top:.55rem}
+.choice details p{margin-top:.4rem}
+.num{font:600 .84rem var(--code);margin-right:.45rem}
+.step .hint{margin:.2rem 0;color:var(--ink)}
+
+
+/* This supplement keeps the paper, type scale and reading rhythm of reader.css. */
+:root{--fern:#e9eee3;--soft:#fffdf6}
+.skip{position:fixed;left:1rem;top:-10rem;padding:.4rem .85rem;background:var(--soft);z-index:10}
+.skip:focus{top:.5rem}
+.prose{max-width:58rem}
+header .nav{gap:.2rem 1.14rem}
+h1{font-size:clamp(1.95rem,4.25vw,2.9rem)}
+main>section p+p,main>section>p+ul,main>section>p+ol,details p+p{margin-top:.64rem}
+.hero .lead{max-width:43rem}
+.hero .links{margin:1rem 0 .18rem}
+.hero .links .primary{padding:.52rem .96rem}
+.ref,.mono,.label{font-family:var(--code);overflow-wrap:anywhere}
+section,dl,summary,dd,li,nav,div,select,button,pre,a{min-width:0;overflow-wrap:anywhere}
+dl>div{grid-template-columns:minmax(10.8rem,1fr) minmax(0,2.75fr)}
+dl.start-list>div{grid-template-columns:12.1rem minmax(0,1fr);padding:.9rem 0}
+.start-list dt a.mono{font-size:1.04rem}
+summary{line-height:1.68}
+summary:focus-visible,select:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+summary:hover{color:var(--terra)}
+a[target="_blank"]{text-underline-offset:.3em}
+.spread,.file,.fn{border-top:1px solid var(--line);margin:0;padding:0}
+.spread>summary,.file>summary,.fn>summary{padding:.78rem .12rem}
+.spread[open],.file[open]{padding-bottom:.95rem}
+.spread>summary{font-size:1rem}
+.spread[open]>summary,.file[open]>summary{color:var(--terra)}
+.spread:target>summary,.file:target>summary,.fn:target>summary,dt span:target{background:var(--fern);box-shadow:inset 3px 0 var(--green);padding-left:.6rem}
+.spread dl{margin-top:.6rem}
+:target{scroll-margin-top:.5rem}
+.trace{padding-left:1.6rem;font-size:1rem}
+.trace li{margin:.25rem 0}
+.subcount,.num,.numsmall{font:500 .84rem/1.66 var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
+.num{font:600 .88rem/1.75 var(--code);color:var(--terra)}
+.numsmall{font:.81rem/1.75 var(--code)}
+.subcount{margin-left:.45rem}
+.stars{font:.85rem/1.5 var(--ui);color:var(--terra);white-space:nowrap;letter-spacing:.025rem}
+.file>summary,.fn>summary{list-style:none;display:grid;grid-template-columns:1rem 2rem minmax(0,1.24fr) minmax(0,1fr) auto;gap:.35rem .6rem;align-items:baseline}
+.file>summary::-webkit-details-marker,.fn>summary::-webkit-details-marker{display:none}
+.fn>summary{padding:.44rem .25rem;grid-template-columns:.8rem 2.3rem minmax(0,1fr) auto auto}
+.file>summary::before,.fn>summary::before{content:"＋";font-family:var(--ui);color:var(--green);font-size:.9rem}
+.file[open]>summary::before,.fn[open]>summary::before{content:"−"}
+.file>summary code{font-size:1rem}
+.file[open]>summary{border-bottom:1px solid var(--line);background:var(--tint)}
+.file>summary .subcount,.fn>summary .subcount{font-variant-numeric:tabular-nums;white-space:normal}
+.file-read{margin:.85rem 0 1.2rem}
+.file-read p{margin-bottom:.36rem}
+.fn>summary code{font:.94rem/1.5 var(--code)}
+.fn[open]{border-top:2px solid var(--green)}
+.fn[open]>summary{background:var(--fern)}
+.fn-info{padding:.7rem 0 1.35rem}
+.fn-info>.links{margin-top:0}
+.fn-info h3{font-size:1.15rem}
+.fn-info p,.file-read p{font-size:.99rem}
+.part{border-left:2px solid var(--line);margin:1rem 0;padding:.22rem 0 .32rem 1rem}
+.part[data-star="5"]{border-color:var(--terra)}
+.part h3{margin-top:0}
+.part summary,.fn-info details summary{font-size:.9rem}
+.part:target{background:var(--tint)}
+.pins a{display:inline}
+.pins li{padding:.45rem 0;font: .88rem/1.72 var(--ui)}
+.pins li a{font-family:var(--code)}
+.lite{display:flex;align-items:baseline;gap:.1rem .95rem;flex-wrap:wrap;font:.88rem/1.68 var(--ui);margin:.58rem 0}
+.lite a{font-family:var(--code);display:inline-block;max-width:100%}
+.toolbar{padding:.65rem 0 .75rem;font:600 .89rem/1.7 var(--ui)}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem .92rem}
+.filters label{display:block;min-width:0}
+.filters label.query{grid-column:span 2}
+.filters select,.filters input{color:var(--ink);background:var(--soft);max-width:100%;width:100%;font:400 .92rem/1.6 var(--ui);border:1px solid #939a8d;border-radius:.18rem;height:2.5rem;margin-top:.2rem;padding:0 .43rem}
+.toolbar button{font-weight:600;min-height:2.19rem}
+.results{margin:.7rem 0 0;border-block:1px solid var(--line);padding:.55rem .4rem;color:var(--green);font:600 .94rem/1.78 var(--ui);background:var(--tint);font-variant-numeric:tabular-nums}
+.results b{color:var(--terra)}
+.tools{gap:.5rem .66rem}
+.controls{display:flex;gap:.35rem .86rem;flex-wrap:wrap}
+.liveinfo{color:var(--muted);font:.86rem/1.72 var(--ui)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem;list-style:none;padding:0}
+.split li{border-top:1px solid var(--line);padding:.42rem 0;font-size:.94rem}
+.inset{margin:.7rem 0;border-left:3px solid var(--green);padding:.2rem .85rem}
+.verdict,.key{font:600 .87rem/1.63 var(--ui);color:var(--terra)}
+.key{min-width:3.1rem;display:inline-block;font-family:var(--code)}
+.spread[open]>.inset{margin-top:.15rem}
+.booknote{color:var(--muted);font:.88rem/1.7 var(--ui);margin:.8rem 0}
+.foldfoot{margin-top:1rem}
+.float-tools{position:sticky;bottom:.35rem;z-index:2;display:flex;gap:.7rem;justify-content:flex-end;pointer-events:none}
+.float-tools a{background:var(--soft);border:1px solid var(--line);padding:.26rem .6rem;font:600 .86rem/1.7 var(--ui);text-decoration:none;pointer-events:auto;box-shadow:0 2px 6px #202c2a0c}
+@media(max-width:54rem){
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .file>summary{grid-template-columns:.9rem 1.85rem minmax(0,1fr) auto}
+ .file>summary .about-file{grid-area:2/3/3/-1;color:var(--muted);font-size:.84rem}
+ .file>summary code{font-size:.92rem}.file>summary .subcount{font-size:.78rem}
+ .fn>summary{column-gap:.33rem}
+ .part{padding-left:.7rem}
+}
+@media(max-width:44rem){
+ .wrap{padding-top:.58rem}.wrap .nav{column-gap:1rem;row-gap:0}
+ .nav a{padding:.06rem 0 .24rem}.brand{display:block;width:100%}
+ dl>div,dl.start-list>div,.split{grid-template-columns:minmax(0,1fr)}
+ .subcount{display:block;margin-left:0}
+ .file>summary{grid-template-columns:.72rem 1.7rem minmax(0,1fr);gap:.1rem .52rem}
+ .file>summary .about-file{grid-area:2/3/3/4}.file>summary .subcount{grid-area:3/3/4/4}
+ .fn>summary{grid-template-columns:.72rem 1.86rem minmax(0,1fr);gap:.1rem .45rem}
+ .fn>summary code{font-size:.88rem}.fn>summary .stars{grid-area:2/3/3/4;font-size:.72rem}
+ .fn>summary .subcount{grid-area:3/3/4/4;font-size:.78rem}
+ .file>.file-read{padding-left:.12rem}
+ .filters{gap:.55rem}.filters input,.filters select{font-size:1rem}
+ .part h3{font-size:1.05rem}
+ .tools button{min-height:2.55rem}
+ .hero .links{column-gap:1rem}
+}
+@media print{
+ .toolbar,.float-tools,.skip,.tools,.controls{display:none!important}
+ .spread>summary,.fn>summary,.file>summary{break-after:avoid}
+ .part,.trace li,dl>div{break-inside:avoid}.hero{padding-top:.7rem}
+}
+
+.file>summary .num,.fn>summary .numsmall{margin:0;white-space:nowrap;overflow-wrap:normal}
+.part.focused{background:var(--tint)}
+#advanced>.filters{padding-block:.4rem}
+.float-tools{right:.7rem;position:fixed;bottom:1.2rem}
+@media(max-width:64rem){
+ .float-tools{right:.1rem;bottom:.45rem}
+ .float-tools a{font-size:.75rem;opacity:.95;padding:.1rem .36rem}
+}
+@media(max-width:44rem){
+ header .nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1.1rem;row-gap:.23rem}
+ header .nav a{padding-block:.25rem;text-align:center}
+ .toolbar>.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.55rem}
+ .toolbar>.tools #restore{grid-column:1/-1}
+ .hero .links{display:flex;align-items:center;flex-wrap:wrap;gap:.48rem 1.2rem}
+ .hero .links .primary{width:100%;text-align:center}
+ .file>summary .num{font-size:.83rem}
+ .fn>summary{padding:.72rem .12rem}
+ .fn>summary .subcount{grid-area:2/3/3/4;margin-left:5.3rem;align-self:baseline}
+ .fn>summary .stars{grid-area:2/3/3/4;align-self:baseline;justify-self:start}
+}
+
+.fn .label{color:var(--muted);font:.78rem/1.65 var(--ui)}
+.fn .label:empty{display:none}
+.statline{display:flex;gap:.1rem 1rem;flex-wrap:wrap;font:.85rem/1.72 var(--ui);color:var(--muted)}
+.statline span{white-space:nowrap}
+</style></head>
+<body id="top" data-page="map">
+<a class="skip" href="#reading">跳至正文</a><header><div class="wrap">
+<a class="brand" href="index.html"><b>AI Learning</b>　第一篇最终版</a><nav class="nav" aria-label="篇内导航"><a href="index.html">开篇</a><a href="map.html" aria-current="page">业务地图</a><a href="source.html">源码指南</a><a href="lab.html">原仓验证</a><a href="skills.html">能力缺口</a><a href="verify.html">独立验收</a></nav>
+</div></header><main id="reading" class="prose"><div class="hero">
+<div class="eyebrow">DS4　/　02　·　九类问题与 60 个技术主题</div><h1>业务地图</h1><p class="lead">按业务查实现，按文件查依赖。展开一个主题，看它要解决的问题、关键函数、验证方法和实际阅读量。</p><div class="links"><a href="#atlas">九类问题</a><a href="#measure">统计口径</a><a href="#bound">只取一部分的函数</a></div></div>
+<section id="atlas"><h2>你想追到哪一步？</h2><dl class=""><div><dt><a href="#family1">01　远程模型与工具回填</a></dt><dd>6 个主题 · 1,015 行　先看收到什么。等整个响应验证完成，再看允许哪些工具进入执行。</dd></div><div><dt><a href="#family2">02　本地 Agent 的一轮行动</a></dt><dd>6 个主题 · 2,632 行　把分片解析、分派、回填和重复结果串起来。区分本地生成与远程 API 循环。</dd></div><div><dt><a href="#family3">03　文件、后台任务与人工确认</a></dt><dd>6 个主题 · 3,178 行　按真实效果读工具。已读、已改、已提交、已获批准四件事分别查证。</dd></div><div><dt><a href="#family4">04　上下文、会话和重启</a></dt><dd>7 个主题 · 5,035 行　先确定保存的对象。文件、聊天文本、模型状态和业务结果各有自己的有效期。</dd></div><div><dt><a href="#family5">05　交互与线程间交接</a></dt><dd>8 个主题 · 4,658 行　追一条输入从用户界面移交到工作线程，再回到操作者手中。</dd></div><div><dt><a href="#family6">06　模型服务的请求与输出</a></dt><dd>7 个主题 · 9,766 行　从请求字段到流式回复，逐个确认状态由谁产生、谁消费。</dd></div><div><dt><a href="#family7">07　排队、取消与服务关闭</a></dt><dd>6 个主题 · 2,877 行　比较空闲槽和可复用槽，核中断会释放什么、还有谁在等待。</dd></div><div><dt><a href="#family8">08　应用与引擎的边界</a></dt><dd>7 个主题 · 1,937 行　只跟应用需要的输入、返回、失效和释放。模型内的数值实现留到第二篇。</dd></div><div><dt><a href="#family9">09　运行条件与质量对照</a></dt><dd>7 个主题 · 6,831 行　先保证输入、参照与判定器可比，再讨论速度和资源。</dd></div></dl><p class="note">每一行只归一个主主题，同一函数可以在不同区段承担不同职责。能力与测试链接供对照，结论以各自的范围为准。</p></section><section id="family1"><p class="eyebrow">01　/　1,015 净行</p><h2>远程模型与工具回填</h2><p>先看收到什么。等整个响应验证完成，再看允许哪些工具进入执行。</p><details id="T84" class="spread"><summary><strong>从任意字节片段恢复一批工具请求</strong> <span class="subcount">14 个定义 · 270 行</span></summary><p>传输回调的结束位置与 SSE 行边界无关。按索引合并增量，核完终止原因和所有参数以后才放行。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#e0030" class="mono">api_receive</a>　<a href="source.html#e0025" class="mono">api_calls</a>　<a href="source.html#e0034" class="mono">api_validate</a></dd></div><div><dt>分星净行</dt><dd>5 星 179 行　3 星 91 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-api">远程行动轮与工具回填</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-05">I-05 流式接收、增量组装与中断</a>　<a href="skills.html#I-04">I-04 结构化输出与业务语义</a>　<a href="skills.html#T-01">T-01 工具目录、参数与返回契约</a>　<a href="skills.html#G-03">G-03 消息、事件和业务操作的身份</a></dd></div><div><dt>独立核验</dt><dd>对照多调用交错、流截断和重复完成事件。半批无效时核是否有工具提前执行。</dd></div></dl><div class="links"><a href="source.html#topic84">筛出本主题全部区段 →</a></div></details><details id="T82" class="spread"><summary><strong>远程模型连接、进度与取消</strong> <span class="subcount">6 个定义 · 159 行</span></summary><p>从可用配置建立连接。先辨认取消和空闲，再核 HTTP 完成、解析失败与输出所有权。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#e0035" class="mono">api_complete</a>　<a href="source.html#e0031" class="mono">api_cancel</a></dd></div><div><dt>分星净行</dt><dd>4 星 148 行　3 星 11 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-api">远程行动轮与工具回填</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#E01" class="mono">E01 api_cancel</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-01">I-01 模型服务适配与多模型替换</a>　<a href="skills.html#G-05">G-05 外部调用的时间、错误与取消契约</a>　<a href="skills.html#T-08">T-08 超时重试、退避和有限自我修正</a>　<a href="skills.html#V-05">V-05 请求追踪、日志与隐私边界</a></dd></div><div><dt>独立核验</dt><dd>让测试端分别继续给出增量和停在半条消息，检查能否区分等待、取消与有效完成。</dd></div></dl><div class="links"><a href="source.html#topic82">筛出本主题全部区段 →</a></div></details><details id="T83" class="spread"><summary><strong>消息历史、图像与请求预算</strong> <span class="subcount">12 个定义 · 238 行</span></summary><p>远程模型接收消息数组。跟踪原生工具身份、历史推理清理、图像编码与额度预留，区分估算和服务返回。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#e0033" class="mono">api_request</a>　<a href="source.html#e0039" class="mono">api_assistant</a></dd></div><div><dt>分星净行</dt><dd>5 星 88 行　4 星 32 行　3 星 118 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-api">远程行动轮与工具回填</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-03">I-03 提示模板、少样本与指令遵循</a>　<a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a>　<a href="skills.html#V-07">V-07 Token 用量、请求归集与单任务成本</a></dd></div><div><dt>独立核验</dt><dd>核对第二次请求的消息顺序、工具 ID 与保留内容。检查压缩以后仍需保留的用户意图。</dd></div></dl><div class="links"><a href="source.html#topic83">筛出本主题全部区段 →</a></div></details><details id="T85" class="spread"><summary><strong>远程行动轮、工具结果与压缩</strong> <span class="subcount">5 个定义 · 125 行</span></summary><p>先收齐远端提议，再进本地工具并按调用身份回填。核对坏图像、取消、历史压缩和下一轮的结果。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#e0045" class="mono">api_turn</a>　<a href="source.html#e0042" class="mono">api_execute</a></dd></div><div><dt>分星净行</dt><dd>5 星 90 行　3 星 35 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-api">远程行动轮与工具回填</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-09">T-09 独立设计 Agent Harness 的行动闭环</a>　<a href="skills.html#T-02">T-02 调用分派、异步结果关联和回填</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a>　<a href="skills.html#T-07">T-07 有界行动、澄清与停止</a></dd></div><div><dt>独立核验</dt><dd>查调用集合和实际结果的逐一关系。再用独立终态核对具体动作，不凭最终文本判成功。</dd></div></dl><div class="links"><a href="source.html#topic85">筛出本主题全部区段 →</a></div></details><details id="T86" class="spread"><summary><strong>本地与远程会话切换</strong> <span class="subcount">6 个定义 · 210 行</span></summary><p>在回合之间转换消息，区分本地已有的可复用前缀与待提交后缀，失败要保留可继续的会话。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#e0048" class="mono">api_import</a>　<a href="source.html#e0049" class="mono">api_local</a></dd></div><div><dt>分星净行</dt><dd>5 星 104 行　4 星 106 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-api">远程行动轮与工具回填</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-01">I-01 模型服务适配与多模型替换</a>　<a href="skills.html#V-03">V-03 模型路由、降级与可接受替代</a>　<a href="skills.html#S-01">S-01 持久事件、快照与证据冻结</a>　<a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a></dd></div><div><dt>独立核验</dt><dd>分别核切换成功、导入失败、重置与旧上下文。真实双向切换需要兼容权重。</dd></div></dl><div class="links"><a href="source.html#topic86">筛出本主题全部区段 →</a></div></details><details id="T92" class="spread"><summary><strong>关闭远程依赖后的本地分支</strong> <span class="subcount">9 个定义 · 13 行</span></summary><p>没有启用可选的 libcurl 时走另一组同名定义。对照能否进入远程路径和本地退出清理。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#e0052" class="mono">api_open</a></dd></div><div><dt>分星净行</dt><dd>2 星 13 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-01">I-01 模型服务适配与多模型替换</a>　<a href="skills.html#V-09">V-09 部署分层、环境重建与健康检查</a></dd></div><div><dt>独立核验</dt><dd>在不启用后端的构建核对提示与实际退出，不能据同名函数认定远程功能成立。</dd></div></dl><div class="links"><a href="source.html#topic92">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="family2"><p class="eyebrow">02　/　2,632 净行</p><h2>本地 Agent 的一轮行动</h2><p>把分片解析、分派、回填和重复结果串起来。区分本地生成与远程 API 循环。</p><details id="T8" class="spread"><summary><strong>系统提示、工具清单与时钟</strong> <span class="subcount">16 个定义 · 239 行</span></summary><p>系统约束、模型设置、时间和工具说明按什么顺序进入输入？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0397" class="mono">agent_append_system_prompt</a>　<a href="source.html#e0003" class="mono">agent_append_session_context</a></dd></div><div><dt>分星净行</dt><dd>5 星 30 行　4 星 70 行　3 星 133 行　2 星 6 行</dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#E04" class="mono">E04 agent_hints_note</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-03">I-03 提示模板、少样本与指令遵循</a>　<a href="skills.html#T-01">T-01 工具目录、参数与返回契约</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a></dd></div><div><dt>独立核验</dt><dd>检查第二轮是否重复插入系统文本，切换模型时比较角色、工具集合与时钟位置。</dd></div></dl><div class="links"><a href="source.html#topic8">筛出本主题全部区段 →</a></div></details><details id="T6" class="spread"><summary><strong>工具语法与参数组装</strong> <span class="subcount">36 个定义 · 733 行</span></summary><p>如何将不同模型的文本解释为有边界的一组调用？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0352" class="mono">agent_dsml_parse</a>　<a href="source.html#f0348" class="mono">agent_qwen_tool_parse</a></dd></div><div><dt>分星净行</dt><dd>5 星 454 行　3 星 238 行　2 星 41 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-agent">本地工具与会话单元</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D01" class="mono">D01 agent_dsml_feed</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-01">T-01 工具目录、参数与返回契约</a>　<a href="skills.html#I-04">I-04 结构化输出与业务语义</a>　<a href="skills.html#I-05">I-05 流式接收、增量组装与中断</a></dd></div><div><dt>独立核验</dt><dd>比较完整、截断和两笔交错请求的名称、参数、调用数。对照执行端是否真的接受。</dd></div></dl><div class="links"><a href="source.html#topic6">筛出本主题全部区段 →</a></div></details><details id="T10" class="spread"><summary><strong>增量预览的边界</strong> <span class="subcount">42 个定义 · 913 行</span></summary><p>工具参数还没有闭合时允许先显示哪些文本？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0452" class="mono">agent_stream_text</a></dd></div><div><dt>分星净行</dt><dd>5 星 162 行　4 星 64 行　3 星 659 行　2 星 12 行　1 星 16 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-agent">本地工具与会话单元</a>　<a href="lab.html#run-term">终端交互与工具展示</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D02" class="mono">D02 agent_stream_text</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-05">I-05 流式接收、增量组装与中断</a>　<a href="skills.html#J-04">J-04 前端协作、事件展示与用户确认</a>　<a href="skills.html#T-01">T-01 工具目录、参数与返回契约</a></dd></div><div><dt>独立核验</dt><dd>在标记和多字节字符中间切开输入。预览允许延迟，实际动作必须等完整校验。</dd></div></dl><div class="links"><a href="source.html#topic10">筛出本主题全部区段 →</a></div></details><details id="T4" class="spread"><summary><strong>工具分派与观察提交</strong> <span class="subcount">13 个定义 · 413 行</span></summary><p>执行得到的结果何时才真正对下一轮可见？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0298" class="mono">agent_execute_tool_call</a>　<a href="source.html#f0305" class="mono">agent_tool_observation_commit</a></dd></div><div><dt>分星净行</dt><dd>5 星 299 行　4 星 55 行　3 星 59 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-api">远程行动轮与工具回填</a>　<a href="lab.html#run-agent">本地工具与会话单元</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D03" class="mono">D03 agent_tool_observation_fits</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-02">T-02 调用分派、异步结果关联和回填</a>　<a href="skills.html#T-01">T-01 工具目录、参数与返回契约</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a></dd></div><div><dt>独立核验</dt><dd>让结果超过可用空间。区分执行前拒绝、已生效但无法回填、已回填三种终态。</dd></div></dl><div class="links"><a href="source.html#topic4">筛出本主题全部区段 →</a></div></details><details id="T87" class="spread"><summary><strong>跨回合重复检测与退出</strong> <span class="subcount">6 个定义 · 87 行</span></summary><p>把一轮行动和工具结果作为比较单位，检查连续相同、出现变化和开关关闭。重复告警本身不保证业务只提交一次。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#e0007" class="mono">agent_loop_record_round</a></dd></div><div><dt>分星净行</dt><dd>5 星 54 行　4 星 27 行　3 星 6 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-agent">本地工具与会话单元</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#E02" class="mono">E02 agent_loop_record_round</a>　<a href="lab.html#E03" class="mono">E03 worker_break_thinking_loop</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-07">T-07 有界行动、澄清与停止</a>　<a href="skills.html#T-08">T-08 超时重试、退避和有限自我修正</a>　<a href="skills.html#T-09">T-09 独立设计 Agent Harness 的行动闭环</a></dd></div><div><dt>独立核验</dt><dd>比较相同回合再现与其中一条观察变化时的计数，检查提示、退出和实际提交次数。</dd></div></dl><div class="links"><a href="source.html#topic87">筛出本主题全部区段 →</a></div></details><details id="T3" class="spread"><summary><strong>本地行动轮</strong> <span class="subcount">1 个定义 · 247 行</span></summary><p>用户输入进入工作线程后，回答、工具、压缩与中断在哪一步分流？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0292" class="mono">worker_run_turn</a></dd></div><div><dt>分星净行</dt><dd>5 星 247 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-09">T-09 独立设计 Agent Harness 的行动闭环</a>　<a href="skills.html#T-07">T-07 有界行动、澄清与停止</a>　<a href="skills.html#T-02">T-02 调用分派、异步结果关联和回填</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a></dd></div><div><dt>独立核验</dt><dd>同时核模型提议、实际调用数、回填和下一轮。没有工具时必须能结束，半截调用不可提交。</dd></div></dl><div class="links"><a href="source.html#topic3">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="family3"><p class="eyebrow">03　/　3,178 净行</p><h2>文件、后台任务与人工确认</h2><p>按真实效果读工具。已读、已改、已提交、已获批准四件事分别查证。</p><details id="T12" class="spread"><summary><strong>文件工具与读取范围</strong> <span class="subcount">19 个定义 · 368 行</span></summary><p>怎样将路径和行区间变成模型可以消化的有限结果？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0505" class="mono">agent_tool_read</a>　<a href="source.html#f0506" class="mono">agent_tool_more</a></dd></div><div><dt>分星净行</dt><dd>4 星 164 行　3 星 176 行　2 星 28 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#B-11">B-11 AI 编程、仓库理解与生成改动验证</a>　<a href="skills.html#T-06">T-06 外来内容、数据出域和任务边界</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a></dd></div><div><dt>独立核验</dt><dd>核范围越界、空内容、读取失败与截断标志。</dd></div></dl><div class="links"><a href="source.html#topic12">筛出本主题全部区段 →</a></div></details><details id="T14" class="spread"><summary><strong>工作区搜索与定位</strong> <span class="subcount">8 个定义 · 228 行</span></summary><p>命中如何关联到文件、行号及附近文本？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0534" class="mono">agent_tool_search</a></dd></div><div><dt>分星净行</dt><dd>4 星 69 行　3 星 159 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#B-11">B-11 AI 编程、仓库理解与生成改动验证</a>　<a href="skills.html#D-03">D-03 切片、上下文扩展与原文定位</a>　<a href="skills.html#T-05">T-05 执行隔离、受限工作区与产物审计</a></dd></div><div><dt>独立核验</dt><dd>固定已知命中集，核无命中、超量截断与不可读路径。文本搜索不能证明向量召回。</dd></div></dl><div class="links"><a href="source.html#topic14">筛出本主题全部区段 →</a></div></details><details id="T13" class="spread"><summary><strong>编辑预检与版本保护</strong> <span class="subcount">19 个定义 · 498 行</span></summary><p>文件已变或有多处匹配时，什么条件允许落下修改？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0523" class="mono">agent_edit_find_old_span</a>　<a href="source.html#f0511" class="mono">agent_replace_file</a></dd></div><div><dt>分星净行</dt><dd>5 星 199 行　4 星 147 行　3 星 135 行　2 星 17 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-agent">本地工具与会话单元</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D07" class="mono">D07 agent_replace_file</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#B-11">B-11 AI 编程、仓库理解与生成改动验证</a>　<a href="skills.html#T-05">T-05 执行隔离、受限工作区与产物审计</a>　<a href="skills.html#E-06">E-06 版本、失败归因、消融与修正复验</a></dd></div><div><dt>独立核验</dt><dd>用旧内容、重复片段和并发变化作对照，独立比对文件前后及异常清理。</dd></div></dl><div class="links"><a href="source.html#topic13">筛出本主题全部区段 →</a></div></details><details id="T15" class="spread"><summary><strong>网页工具与页面读取</strong> <span class="subcount">62 个定义 · 1,358 行</span></summary><p>请求、导航、提取和返回在何处交接？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0539" class="mono">agent_tool_visit_page</a></dd></div><div><dt>分星净行</dt><dd>4 星 353 行　3 星 952 行　2 星 35 行　1 星 18 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-web">浏览器目标恢复</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-06">T-06 外来内容、数据出域和任务边界</a>　<a href="skills.html#T-01">T-01 工具目录、参数与返回契约</a>　<a href="skills.html#D-01">D-01 多源导入、文档身份与增量更新</a></dd></div><div><dt>独立核验</dt><dd>分别核目标不可用、取消、恢复和正文为空。连接成功不能证明页面内容可信或审批齐备。</dd></div></dl><div class="links"><a href="source.html#topic15">筛出本主题全部区段 →</a></div></details><details id="T93" class="spread"><summary><strong>人工确认与迟到答复</strong> <span class="subcount">8 个定义 · 150 行</span></summary><p>哪一笔浏览器操作真的在等待人答复？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0370" class="mono">agent_web_confirm</a>　<a href="source.html#f0655" class="mono">agent_prompt_yes_no_ex</a></dd></div><div><dt>分星净行</dt><dd>5 星 126 行　4 星 14 行　3 星 3 行　2 星 7 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-api">远程行动轮与工具回填</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-04">T-04 人工确认与实际执行绑定</a>　<a href="skills.html#S-06">S-06 暂停、回调和取消竞态</a>　<a href="skills.html#J-04">J-04 前端协作、事件展示与用户确认</a></dd></div><div><dt>独立核验</dt><dd>查拒绝、超时与迟到确认，独立记录实际动作。局部提示框无法证明所有工具受控。</dd></div></dl><div class="links"><a href="source.html#topic93">筛出本主题全部区段 →</a></div></details><details id="T16" class="spread"><summary><strong>后台命令的生命周期</strong> <span class="subcount">24 个定义 · 576 行</span></summary><p>前台已返回，任务的结果和资源由谁继续管理？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0611" class="mono">agent_bash_start</a>　<a href="source.html#f0614" class="mono">agent_bash_observation</a></dd></div><div><dt>分星净行</dt><dd>4 星 297 行　3 星 279 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-agent">本地工具与会话单元</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D09" class="mono">D09 agent_bash_observation</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#W-07">W-07 后台队列、优先级与资源回收</a>　<a href="skills.html#S-06">S-06 暂停、回调和取消竞态</a>　<a href="skills.html#T-02">T-02 调用分派、异步结果关联和回填</a></dd></div><div><dt>独立核验</dt><dd>核正常完成、超时、取消与迟到输出，观察进程收尾和是否重复发布结果。</dd></div></dl><div class="links"><a href="source.html#topic16">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="family4"><p class="eyebrow">04　/　5,035 净行</p><h2>上下文、会话和重启</h2><p>先确定保存的对象。文件、聊天文本、模型状态和业务结果各有自己的有效期。</p><details id="T95" class="spread"><summary><strong>聊天记录与书签</strong> <span class="subcount">11 个定义 · 167 行</span></summary><p>一次回答写到一半，记录能否退回已确认的边界？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0772" class="mono">chatlog_checkpoint</a>　<a href="source.html#f0773" class="mono">chatlog_restore</a></dd></div><div><dt>分星净行</dt><dd>4 星 49 行　3 星 118 行</dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D06" class="mono">D06 chatlog_restore</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#S-01">S-01 持久事件、快照与证据冻结</a>　<a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a>　<a href="skills.html#G-03">G-03 消息、事件和业务操作的身份</a></dd></div><div><dt>独立核验</dt><dd>分开查文件位置、缓存位置和业务结果，不用文件可读替代动作恢复。</dd></div></dl><div class="links"><a href="source.html#topic95">筛出本主题全部区段 →</a></div></details><details id="T7" class="spread"><summary><strong>会话身份与保存</strong> <span class="subcount">29 个定义 · 735 行</span></summary><p>重启时如何判断历史消息和模型快照属于同一个会话？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0366" class="mono">agent_kv_save_path</a>　<a href="source.html#f0365" class="mono">agent_kv_load_path</a></dd></div><div><dt>分星净行</dt><dd>5 星 321 行　4 星 71 行　3 星 311 行　2 星 29 行　1 星 3 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#S-01">S-01 持久事件、快照与证据冻结</a>　<a href="skills.html#S-05">S-05 断点恢复与跨进程接续</a>　<a href="skills.html#C-01">C-01 工作记忆、长期记忆与任务工作区</a></dd></div><div><dt>独立核验</dt><dd>检查标识不一致、图像变化、写入中断和关闭失败。独立核动作记录，不能据缓存恢复推断业务提交。</dd></div></dl><div class="links"><a href="source.html#topic7">筛出本主题全部区段 →</a></div></details><details id="T11" class="spread"><summary><strong>切换、回放与历史裁剪</strong> <span class="subcount">37 个定义 · 1,024 行</span></summary><p>用户切换会话时要保留哪些内容，什么应失效？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0488" class="mono">agent_worker_switch_session</a></dd></div><div><dt>分星净行</dt><dd>5 星 75 行　4 星 302 行　3 星 614 行　2 星 11 行　1 星 22 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#S-01">S-01 持久事件、快照与证据冻结</a>　<a href="skills.html#S-05">S-05 断点恢复与跨进程接续</a>　<a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a></dd></div><div><dt>独立核验</dt><dd>交替打开两段相似历史，核标题、提示、输出和图像不串用。回放不能再次触发工具。</dd></div></dl><div class="links"><a href="source.html#topic11">筛出本主题全部区段 →</a></div></details><details id="T5" class="spread"><summary><strong>上下文压缩和尾部保留</strong> <span class="subcount">17 个定义 · 608 行</span></summary><p>摘要、未完成的调用与最近输入怎样共用有限窗口？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0320" class="mono">agent_worker_compact_transcript</a>　<a href="source.html#e0008" class="mono">agent_compact_clean_tail</a></dd></div><div><dt>分星净行</dt><dd>5 星 437 行　4 星 39 行　3 星 132 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-agent">本地工具与会话单元</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D04" class="mono">D04 agent_compact_tail_boundary</a>　<a href="lab.html#E05" class="mono">E05 agent_compact_clean_tail</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a>　<a href="skills.html#C-03">C-03 上下文来源选择与记忆效果对照</a>　<a href="skills.html#T-07">T-07 有界行动、澄清与停止</a></dd></div><div><dt>独立核验</dt><dd>逐次缩小可用空间，核完整工具对、未完助手状态、图像位置和旧推理片段。摘要失败需查原历史。</dd></div></dl><div class="links"><a href="source.html#topic5">筛出本主题全部区段 →</a></div></details><details id="T96" class="spread"><summary><strong>工具原文与下一轮记忆</strong> <span class="subcount">52 个定义 · 677 行</span></summary><p>模型生成的工具原文和接口规范化的工具结构何时需要同时保留？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0936" class="mono">tool_memory_attach_to_messages</a>　<a href="source.html#f0913" class="mono">tool_memory_put_locked</a></dd></div><div><dt>分星净行</dt><dd>5 星 100 行　4 星 155 行　3 星 422 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-02">T-02 调用分派、异步结果关联和回填</a>　<a href="skills.html#C-01">C-01 工作记忆、长期记忆与任务工作区</a>　<a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a></dd></div><div><dt>独立核验</dt><dd>按调用身份重建下一轮，比较缺项、改写及过期。短期工具记忆不替代知识库。</dd></div></dl><div class="links"><a href="source.html#topic96">筛出本主题全部区段 →</a></div></details><details id="T23" class="spread"><summary><strong>工具检查点与规范化</strong> <span class="subcount">10 个定义 · 392 行</span></summary><p>客户端看到的调用与缓存保存的内容如何保持可续接？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0898" class="mono">canonicalize_tool_checkpoint</a></dd></div><div><dt>分星净行</dt><dd>5 星 223 行　4 星 36 行　3 星 133 行</dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D15" class="mono">D15 build_tool_checkpoint_suffix</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#S-05">S-05 断点恢复与跨进程接续</a>　<a href="skills.html#T-02">T-02 调用分派、异步结果关联和回填</a>　<a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a></dd></div><div><dt>独立核验</dt><dd>比较重发、改写和继续，检查工具关联及可见文本。模型检查点不能替代业务提交记录。</dd></div></dl><div class="links"><a href="source.html#topic23">筛出本主题全部区段 →</a></div></details><details id="T24" class="spread"><summary><strong>磁盘前缀与缓存淘汰</strong> <span class="subcount">100 个定义 · 1,432 行</span></summary><p>哪段输入代表同一缓存，何时必须冷算？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1054" class="mono">ds4_kvstore_try_load_text</a>　<a href="source.html#f1050" class="mono">ds4_kvstore_store_live_prefix_text</a></dd></div><div><dt>分星净行</dt><dd>5 星 262 行　4 星 220 行　3 星 871 行　2 星 46 行　1 星 33 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-server">服务端协议和状态</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D16" class="mono">D16 ds4_kvstore_find_text_prefix</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#S-01">S-01 持久事件、快照与证据冻结</a>　<a href="skills.html#S-05">S-05 断点恢复与跨进程接续</a>　<a href="skills.html#C-01">C-01 工作记忆、长期记忆与任务工作区</a></dd></div><div><dt>独立核验</dt><dd>对照精确与部分匹配、超预算、损坏和重开。记录可见结果与缓存选择，不能用命中率替代正确性。</dd></div></dl><div class="links"><a href="source.html#topic24">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="family5"><p class="eyebrow">05　/　4,658 净行</p><h2>交互与线程间交接</h2><p>追一条输入从用户界面移交到工作线程，再回到操作者手中。</p><details id="T97" class="spread"><summary><strong>缓冲区、队列与所有权</strong> <span class="subcount">25 个定义 · 212 行</span></summary><p>消息交接经过哪些临时缓冲，谁接管字节和释放责任？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0761" class="mono">agent_buf_take</a>　<a href="source.html#f0759" class="mono">agent_buf_append</a></dd></div><div><dt>分星净行</dt><dd>4 星 40 行　3 星 69 行　2 星 103 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#G-04">G-04 纯 C 接口、资源所有权与失败清理</a>　<a href="skills.html#G-03">G-03 消息、事件和业务操作的身份</a></dd></div><div><dt>独立核验</dt><dd>对照空输入、连续增长和中途失败。核是否有唯一收尾者。</dd></div></dl><div class="links"><a href="source.html#topic97">筛出本主题全部区段 →</a></div></details><details id="T90" class="spread"><summary><strong>交互事件与输入归属</strong> <span class="subcount">14 个定义 · 329 行</span></summary><p>分开用户输入、终端应答和待处理队列，沿中断、提示恢复及异步输出追到原输入的保留或取消。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0815" class="mono">editor_filter_input_byte</a></dd></div><div><dt>分星净行</dt><dd>4 星 21 行　3 星 308 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-term">终端交互与工具展示</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#J-04">J-04 前端协作、事件展示与用户确认</a>　<a href="skills.html#S-06">S-06 暂停、回调和取消竞态</a>　<a href="skills.html#G-04">G-04 纯 C 接口、资源所有权与失败清理</a></dd></div><div><dt>独立核验</dt><dd>核正在输入时的异步提示和随后提交，确认终端应答不会成为用户消息。</dd></div></dl><div class="links"><a href="source.html#topic90">筛出本主题全部区段 →</a></div></details><details id="T94" class="spread"><summary><strong>线程消息、取消与用户队列</strong> <span class="subcount">26 个定义 · 324 行</span></summary><p>用户追加的输入由谁持有，取消、停止和重提时是否仍属原轮？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0783" class="mono">worker_submit</a>　<a href="source.html#f0785" class="mono">worker_interrupt</a>　<a href="source.html#f0804" class="mono">agent_prompt_queue_take_all</a></dd></div><div><dt>分星净行</dt><dd>4 星 150 行　3 星 174 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-agent">本地工具与会话单元</a>　<a href="lab.html#run-term">终端交互与工具展示</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#W-07">W-07 后台队列、优先级与资源回收</a>　<a href="skills.html#S-06">S-06 暂停、回调和取消竞态</a>　<a href="skills.html#G-03">G-03 消息、事件和业务操作的身份</a></dd></div><div><dt>独立核验</dt><dd>同一时刻送入下一条提示和取消，核消费次数、待处理消息和退出。另验跨进程。</dd></div></dl><div class="links"><a href="source.html#topic94">筛出本主题全部区段 →</a></div></details><details id="T17" class="spread"><summary><strong>工作线程与模式切换</strong> <span class="subcount">27 个定义 · 646 行</span></summary><p>提示、保存、压缩与停止在同一工作线程上怎样选路？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0645" class="mono">worker_main</a></dd></div><div><dt>分星净行</dt><dd>5 星 73 行　4 星 264 行　3 星 309 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#W-07">W-07 后台队列、优先级与资源回收</a>　<a href="skills.html#I-03">I-03 提示模板、少样本与指令遵循</a>　<a href="skills.html#T-07">T-07 有界行动、澄清与停止</a></dd></div><div><dt>独立核验</dt><dd>在工作中发出控制请求，核何时生效、哪些请求被延后、最终谁唤醒等待者。</dd></div></dl><div class="links"><a href="source.html#topic17">筛出本主题全部区段 →</a></div></details><details id="T9" class="spread"><summary><strong>事件发布与运行轨迹</strong> <span class="subcount">12 个定义 · 147 行</span></summary><p>工作线程发布的状态与持久记录有何区别？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0402" class="mono">agent_publish</a>　<a href="source.html#f0407" class="mono">agent_trace</a></dd></div><div><dt>分星净行</dt><dd>4 星 42 行　3 星 22 行　2 星 74 行　1 星 9 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-05">V-05 请求追踪、日志与隐私边界</a>　<a href="skills.html#E-04">E-04 轨迹、真实终态与回答的一致性</a>　<a href="skills.html#G-03">G-03 消息、事件和业务操作的身份</a></dd></div><div><dt>独立核验</dt><dd>按同一请求核事件次序、提交前后和错误记录，敏感字段不应随展示文本扩散。</dd></div></dl><div class="links"><a href="source.html#topic9">筛出本主题全部区段 →</a></div></details><details id="T19" class="spread"><summary><strong>交互进度与可见状态</strong> <span class="subcount">17 个定义 · 275 行</span></summary><p>异步增量显示与真实完成事件怎样区分？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0749" class="mono">renderer_process</a></dd></div><div><dt>分星净行</dt><dd>4 星 38 行　3 星 205 行　2 星 13 行　1 星 19 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-term">终端交互与工具展示</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#J-04">J-04 前端协作、事件展示与用户确认</a>　<a href="skills.html#I-05">I-05 流式接收、增量组装与中断</a></dd></div><div><dt>独立核验</dt><dd>保留短尾、工具预览与中止样本。核终端显示不会被误记成已提交的观察。</dd></div></dl><div class="links"><a href="source.html#topic19">筛出本主题全部区段 →</a></div></details><details id="T18" class="spread"><summary><strong>应用入口与退出</strong> <span class="subcount">40 个定义 · 939 行</span></summary><p>一次性与交互入口分别创建什么，在哪里共用执行逻辑？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0661" class="mono">run_agent_non_interactive</a>　<a href="source.html#f0662" class="mono">run_agent</a></dd></div><div><dt>分星净行</dt><dd>4 星 484 行　3 星 392 行　2 星 51 行　1 星 12 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-09">T-09 独立设计 Agent Harness 的行动闭环</a>　<a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a>　<a href="skills.html#J-04">J-04 前端协作、事件展示与用户确认</a></dd></div><div><dt>独立核验</dt><dd>对比同一提示的两条路径及中途退出，核线程和会话清理，区分本地与远程模式。</dd></div></dl><div class="links"><a href="source.html#topic18">筛出本主题全部区段 →</a></div></details><details id="T79" class="spread"><summary><strong>命令行生成与多轮交互</strong> <span class="subcount">57 个定义 · 1,786 行</span></summary><p>第二次输入复用了什么，取消后下轮从哪里继续？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f4474" class="mono">run_repl</a>　<a href="source.html#f4471" class="mono">chat_generate</a></dd></div><div><dt>分星净行</dt><dd>5 星 42 行　4 星 955 行　3 星 657 行　2 星 114 行　1 星 18 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-cli">命令行输出边界</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a>　<a href="skills.html#I-02">I-02 生成参数、上下文上限与停止原因</a>　<a href="skills.html#I-05">I-05 流式接收、增量组装与中断</a>　<a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a></dd></div><div><dt>独立核验</dt><dd>比较单轮与连续输入，检查中断时历史、输出、位置和释放。</dd></div></dl><div class="links"><a href="source.html#topic79">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="family6"><p class="eyebrow">06　/　9,766 净行</p><h2>模型服务的请求与输出</h2><p>从请求字段到流式回复，逐个确认状态由谁产生、谁消费。</p><details id="T26" class="spread"><summary><strong>消息与工具定义</strong> <span class="subcount">95 个定义 · 2,315 行</span></summary><p>外部消息怎样保留角色、调用身份、工具定义和参数顺序？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1162" class="mono">parse_messages</a>　<a href="source.html#f1165" class="mono">parse_anthropic_content_block</a></dd></div><div><dt>分星净行</dt><dd>5 星 152 行　4 星 575 行　3 星 1,358 行　2 星 224 行　1 星 6 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-01">V-01 服务接口、兼容回归和异步状态</a>　<a href="skills.html#I-04">I-04 结构化输出与业务语义</a>　<a href="skills.html#T-01">T-01 工具目录、参数与返回契约</a></dd></div><div><dt>独立核验</dt><dd>构造缺字段、无效组合和同名工具，核返回约束及部分对象的释放。</dd></div></dl><div class="links"><a href="source.html#topic26">筛出本主题全部区段 →</a></div></details><details id="T27" class="spread"><summary><strong>提示模板与输入前缀</strong> <span class="subcount">69 个定义 · 1,531 行</span></summary><p>从结构化消息变成实际模型输入时，边界和角色怎样保留？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1245" class="mono">render_request_chat</a>　<a href="source.html#f1259" class="mono">ds4_prompt_prefix_parse</a></dd></div><div><dt>分星净行</dt><dd>5 星 73 行　4 星 202 行　3 星 1,249 行　2 星 7 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-prefix">提示前缀</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D10" class="mono">D10 render_chat_prompt_text</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-03">I-03 提示模板、少样本与指令遵循</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a>　<a href="skills.html#I-06">I-06 多轮会话、指代和槽位修正</a></dd></div><div><dt>独立核验</dt><dd>打印或独立比对最终输入，改变系统提示、历史和工具顺序，检查何时不能复用旧前缀。</dd></div></dl><div class="links"><a href="source.html#topic27">筛出本主题全部区段 →</a></div></details><details id="T28" class="spread"><summary><strong>多种服务请求的归一化</strong> <span class="subcount">16 个定义 · 1,375 行</span></summary><p>不同请求协议如何进入同一内部结构？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1268" class="mono">parse_chat_request</a>　<a href="source.html#f1275" class="mono">parse_responses_request</a></dd></div><div><dt>分星净行</dt><dd>5 星 524 行　4 星 714 行　3 星 137 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-server">服务端协议和状态</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-01">V-01 服务接口、兼容回归和异步状态</a>　<a href="skills.html#I-01">I-01 模型服务适配与多模型替换</a>　<a href="skills.html#I-02">I-02 生成参数、上下文上限与停止原因</a></dd></div><div><dt>独立核验</dt><dd>同一意图分别核默认值、输入类型、停止条件及不支持项。区分协议兼容与回答一致。</dd></div></dl><div class="links"><a href="source.html#topic28">筛出本主题全部区段 →</a></div></details><details id="T29" class="spread"><summary><strong>从模型输出恢复工具结构</strong> <span class="subcount">49 个定义 · 1,470 行</span></summary><p>工具标记和可见正文混在一起时，哪些内容可成为结构化调用？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1295" class="mono">parse_deepseek_generated_message_ex</a></dd></div><div><dt>分星净行</dt><dd>5 星 773 行　4 星 123 行　3 星 529 行　2 星 45 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-server">服务端协议和状态</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D13" class="mono">D13 parse_generated_message_for_response_for_syntax</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#T-01">T-01 工具目录、参数与返回契约</a>　<a href="skills.html#I-04">I-04 结构化输出与业务语义</a>　<a href="skills.html#I-05">I-05 流式接收、增量组装与中断</a></dd></div><div><dt>独立核验</dt><dd>逐步截断参数或结尾，比较调用数、理由、正文和错误终态。不能把半截文本发给执行器。</dd></div></dl><div class="links"><a href="source.html#topic29">筛出本主题全部区段 →</a></div></details><details id="T30" class="spread"><summary><strong>停止串、字节尾部与用量</strong> <span class="subcount">50 个定义 · 1,022 行</span></summary><p>如何避免发出不完整字符、停止标记或重复结束？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1332" class="mono">utf8_stream_safe_len</a>　<a href="source.html#f1342" class="mono">sse_chat_finish</a></dd></div><div><dt>分星净行</dt><dd>5 星 288 行　4 星 276 行　3 星 458 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-server">服务端协议和状态</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D14" class="mono">D14 stop_list_stream_safe_len</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#I-02">I-02 生成参数、上下文上限与停止原因</a>　<a href="skills.html#V-02">V-02 流式发送、转发与背压</a>　<a href="skills.html#V-07">V-07 Token 用量、请求归集与单任务成本</a></dd></div><div><dt>独立核验</dt><dd>改变分片位置核拼接文本与终止次序，再查独立用量。用量与账务独立。</dd></div></dl><div class="links"><a href="source.html#topic30">筛出本主题全部区段 →</a></div></details><details id="T31" class="spread"><summary><strong>三类客户端的流式交付</strong> <span class="subcount">71 个定义 · 1,903 行</span></summary><p>同一生成结果如何表达成不同协议的事件序列？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1378" class="mono">openai_sse_stream_update</a>　<a href="source.html#f1410" class="mono">responses_sse_stream_update</a>　<a href="source.html#f1441" class="mono">anthropic_sse_stream_update</a></dd></div><div><dt>分星净行</dt><dd>5 星 630 行　4 星 200 行　3 星 1,073 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-server">服务端协议和状态</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-02">V-02 流式发送、转发与背压</a>　<a href="skills.html#V-01">V-01 服务接口、兼容回归和异步状态</a>　<a href="skills.html#G-05">G-05 外部调用的时间、错误与取消契约</a></dd></div><div><dt>独立核验</dt><dd>用独立接收方核恢复后的内容、调用 ID 和唯一终止事件。发送侧成功仅覆盖本端。</dd></div></dl><div class="links"><a href="source.html#topic31">筛出本主题全部区段 →</a></div></details><details id="T32" class="spread"><summary><strong>图像缓存与请求身份</strong> <span class="subcount">12 个定义 · 150 行</span></summary><p>复用图像时，内容与会话归属怎样共同限制命中？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1452" class="mono">server_image_cache_put</a>　<a href="source.html#f1451" class="mono">server_image_cache_get</a></dd></div><div><dt>分星净行</dt><dd>4 星 72 行　3 星 78 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#B-09">B-09 多模态输入、视觉依据与媒体任务</a>　<a href="skills.html#G-03">G-03 消息、事件和业务操作的身份</a>　<a href="skills.html#S-01">S-01 持久事件、快照与证据冻结</a></dd></div><div><dt>独立核验</dt><dd>同路径替换图像，再交换顺序或身份。检查失效、预算与释放。</dd></div></dl><div class="links"><a href="source.html#topic32">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="family7"><p class="eyebrow">07　/　2,877 净行</p><h2>排队、取消与服务关闭</h2><p>比较空闲槽和可复用槽，核中断会释放什么、还有谁在等待。</p><details id="T21" class="spread"><summary><strong>槽位复用与排队</strong> <span class="subcount">14 个定义 · 444 行</span></summary><p>哪一笔请求有资格使用空闲或已有前缀的槽位？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0860" class="mono">dispatch_jobs_locked</a>　<a href="source.html#f0852" class="mono">slot_probe_reuse_locked</a></dd></div><div><dt>分星净行</dt><dd>5 星 333 行　4 星 50 行　3 星 61 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-server">服务端协议和状态</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D11" class="mono">D11 dispatch_jobs_locked</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-04">V-04 副本负载、限流、排队与公平</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a>　<a href="skills.html#G-03">G-03 消息、事件和业务操作的身份</a></dd></div><div><dt>独立核验</dt><dd>比较同前缀、不同身份、满载和中途离队，确认没有错配和遗失。</dd></div></dl><div class="links"><a href="source.html#topic21">筛出本主题全部区段 →</a></div></details><details id="T22" class="spread"><summary><strong>预填与解码调度接口</strong> <span class="subcount">27 个定义 · 752 行</span></summary><p>如何在长输入和短请求之间交接执行机会？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0890" class="mono">decode_worker_main</a></dd></div><div><dt>分星净行</dt><dd>5 星 210 行　4 星 207 行　3 星 335 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-04">V-04 副本负载、限流、排队与公平</a>　<a href="skills.html#V-06">V-06 负载模型、时延、吞吐与资源预算</a>　<a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a></dd></div><div><dt>独立核验</dt><dd>对照排队、预填、首字延迟和解码时间。调度代码不提供实际吞吐结论。</dd></div></dl><div class="links"><a href="source.html#topic22">筛出本主题全部区段 →</a></div></details><details id="T20" class="spread"><summary><strong>服务端单请求生成</strong> <span class="subcount">1 个定义 · 183 行</span></summary><p>从拿到槽位到最终响应，哪些决策决定这次请求能否安全续接？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f0851" class="mono">generate_job_inner</a></dd></div><div><dt>分星净行</dt><dd>5 星 112 行　4 星 71 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-01">V-01 服务接口、兼容回归和异步状态</a>　<a href="skills.html#T-02">T-02 调用分派、异步结果关联和回填</a>　<a href="skills.html#V-02">V-02 流式发送、转发与背压</a>　<a href="skills.html#I-02">I-02 生成参数、上下文上限与停止原因</a></dd></div><div><dt>独立核验</dt><dd>分开核前缀、输入用量、生成、停止、取消和最终帧，异常退出后再查槽位可用性。</dd></div></dl><div class="links"><a href="source.html#topic20">筛出本主题全部区段 →</a></div></details><details id="T25" class="spread"><summary><strong>连接、取消与释放</strong> <span class="subcount">32 个定义 · 524 行</span></summary><p>客户端先断开时，排队请求和执行中请求分别如何结束？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1068" class="mono">server_cancel_job</a>　<a href="source.html#f1069" class="mono">wait_for_job_or_disconnect</a></dd></div><div><dt>分星净行</dt><dd>5 星 156 行　4 星 89 行　3 星 269 行　1 星 10 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-server">服务端协议和状态</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D12" class="mono">D12 server_cancel_job</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#G-05">G-05 外部调用的时间、错误与取消契约</a>　<a href="skills.html#S-06">S-06 暂停、回调和取消竞态</a>　<a href="skills.html#V-02">V-02 流式发送、转发与背压</a></dd></div><div><dt>独立核验</dt><dd>在受理前、排队和生成中分别切断，查等待方、写方、资源与最终记录。另验底层是否停止。</dd></div></dl><div class="links"><a href="source.html#topic25">筛出本主题全部区段 →</a></div></details><details id="T33" class="spread"><summary><strong>追踪与缓存诊断</strong> <span class="subcount">16 个定义 · 345 行</span></summary><p>如何为同一请求串起输入、复用、生成与结束？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1465" class="mono">trace_begin</a>　<a href="source.html#f1468" class="mono">trace_finish</a></dd></div><div><dt>分星净行</dt><dd>4 星 118 行　3 星 173 行　2 星 35 行　1 星 19 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-05">V-05 请求追踪、日志与隐私边界</a>　<a href="skills.html#E-06">E-06 版本、失败归因、消融与修正复验</a>　<a href="skills.html#V-07">V-07 Token 用量、请求归集与单任务成本</a></dd></div><div><dt>独立核验</dt><dd>核对取消、日志缺项、缓存失败和计量单位，追踪不代替独立接收记录。</dd></div></dl><div class="links"><a href="source.html#topic33">筛出本主题全部区段 →</a></div></details><details id="T34" class="spread"><summary><strong>服务配置与收尾</strong> <span class="subcount">13 个定义 · 629 行</span></summary><p>参数、资源初始化和就绪条件如何限制服务能力？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1478" class="mono">server_close_resources</a>　<a href="source.html#f1485" class="mono">main</a></dd></div><div><dt>分星净行</dt><dd>4 星 382 行　3 星 174 行　2 星 66 行　1 星 7 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-09">V-09 部署分层、环境重建与健康检查</a>　<a href="skills.html#V-04">V-04 副本负载、限流、排队与公平</a>　<a href="skills.html#G-04">G-04 纯 C 接口、资源所有权与失败清理</a></dd></div><div><dt>独立核验</dt><dd>分别检查参数冲突、部分初始化、正常退出和收尾。启动进程不代表模型可服务。</dd></div></dl><div class="links"><a href="source.html#topic34">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="family8"><p class="eyebrow">08　/　1,937 净行</p><h2>应用与引擎的边界</h2><p>只跟应用需要的输入、返回、失效和释放。模型内的数值实现留到第二篇。</p><details id="T38" class="spread"><summary><strong>消息到词元的应用接口</strong> <span class="subcount">31 个定义 · 421 行</span></summary><p>消息在何时变成引擎输入，哪些特殊标记决定应用停止？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f1756" class="mono">ds4_chat_append_message</a>　<a href="source.html#f1766" class="mono">ds4_token_is_stop</a></dd></div><div><dt>分星净行</dt><dd>4 星 92 行　3 星 329 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-session">会话状态与消息拼接</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D18" class="mono">D18 ds4_chat_append_message</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a>　<a href="skills.html#I-03">I-03 提示模板、少样本与指令遵循</a>　<a href="skills.html#I-02">I-02 生成参数、上下文上限与停止原因</a></dd></div><div><dt>独立核验</dt><dd>对照角色、空文本和停止标记。分词算法留给第二篇。</dd></div></dl><div class="links"><a href="source.html#topic38">筛出本主题全部区段 →</a></div></details><details id="T46" class="spread"><summary><strong>图像输入与模型交接</strong> <span class="subcount">14 个定义 · 454 行</span></summary><p>图像与文本如何对齐，解码错误由谁释放？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f2094" class="mono">ds4_chat_append_multimodal_message</a>　<a href="source.html#f2059" class="mono">ds4_image_decode_memory</a></dd></div><div><dt>分星净行</dt><dd>4 星 184 行　3 星 270 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-image">输入图像解码</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#B-09">B-09 多模态输入、视觉依据与媒体任务</a>　<a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a></dd></div><div><dt>独立核验</dt><dd>核坏图、次序变化和中途失败。图像特征计算与准确率另验。</dd></div></dl><div class="links"><a href="source.html#topic46">筛出本主题全部区段 →</a></div></details><details id="T59" class="spread"><summary><strong>引擎可见能力与选项</strong> <span class="subcount">35 个定义 · 249 行</span></summary><p>调用方应知道模型能做什么、有哪些约束？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f3105" class="mono">ds4_engine_open</a>　<a href="source.html#f3131" class="mono">ds4_engine_close</a></dd></div><div><dt>分星净行</dt><dd>4 星 7 行　3 星 212 行　2 星 4 行　1 星 26 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a>　<a href="skills.html#I-02">I-02 生成参数、上下文上限与停止原因</a>　<a href="skills.html#V-09">V-09 部署分层、环境重建与健康检查</a></dd></div><div><dt>独立核验</dt><dd>核启动参数、模型描述与失败后的句柄状态。权重装载和内部计算留给第二篇。</dd></div></dl><div class="links"><a href="source.html#topic59">筛出本主题全部区段 →</a></div></details><details id="T60" class="spread"><summary><strong>会话同步与前缀失效</strong> <span class="subcount">29 个定义 · 497 行</span></summary><p>前缀可以续用、需要回退或整段重建的条件是什么？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f3245" class="mono">ds4_session_sync_internal</a>　<a href="source.html#f3246" class="mono">ds4_session_rewrite_requires_rebuild</a></dd></div><div><dt>分星净行</dt><dd>4 星 284 行　3 星 213 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-session">会话状态与消息拼接</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a>　<a href="skills.html#I-07">I-07 上下文选择、压缩和预算分配</a>　<a href="skills.html#S-05">S-05 断点恢复与跨进程接续</a></dd></div><div><dt>独立核验</dt><dd>用冷算对照回退和失效，核取消时检查点是否仍有效。跨篇只查调用契约。</dd></div></dl><div class="links"><a href="source.html#topic60">筛出本主题全部区段 →</a></div></details><details id="T61" class="spread"><summary><strong>会话快照的调用接口</strong> <span class="subcount">5 个定义 · 83 行</span></summary><p>谁接收快照、何时允许安装、失败由谁释放？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f3350" class="mono">ds4_session_save_snapshot</a>　<a href="source.html#f3351" class="mono">ds4_session_load_snapshot</a></dd></div><div><dt>分星净行</dt><dd>4 星 67 行　3 星 16 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-session">会话状态与消息拼接</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#S-01">S-01 持久事件、快照与证据冻结</a>　<a href="skills.html#S-05">S-05 断点恢复与跨进程接续</a>　<a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a></dd></div><div><dt>独立核验</dt><dd>对照空和错误快照及成功恢复，核可见状态与所有权，内部布局后置。</dd></div></dl><div class="links"><a href="source.html#topic61">筛出本主题全部区段 →</a></div></details><details id="T88" class="spread"><summary><strong>快照暂存、格式检查与恢复提交</strong> <span class="subcount">13 个定义 · 226 行</span></summary><p>将有效检查点保存到暂存文件，确认长度、写入、关闭和格式校验。只读恢复的提交条件，张量载荷留给第二篇。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f3334" class="mono">ds4_session_stage_payload</a>　<a href="source.html#f3349" class="mono">ds4_session_load_payload</a></dd></div><div><dt>分星净行</dt><dd>4 星 105 行　3 星 58 行　2 星 63 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#S-01">S-01 持久事件、快照与证据冻结</a>　<a href="skills.html#S-05">S-05 断点恢复与跨进程接续</a>　<a href="skills.html#G-04">G-04 纯 C 接口、资源所有权与失败清理</a></dd></div><div><dt>独立核验</dt><dd>在版本不合、尾部多字节和截断时分别查错误、旧状态和清理。另查业务接收方记录。</dd></div></dl><div class="links"><a href="source.html#topic88">筛出本主题全部区段 →</a></div></details><details id="T62" class="spread"><summary><strong>一次生成步的调用边界</strong> <span class="subcount">1 个定义 · 7 行</span></summary><p>应用提交一个词元后，从哪个返回值决定能否继续？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f3363" class="mono">ds4_session_eval</a></dd></div><div><dt>分星净行</dt><dd>4 星 7 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a>　<a href="skills.html#I-02">I-02 生成参数、上下文上限与停止原因</a></dd></div><div><dt>独立核验</dt><dd>核输入、错误与下一步位置。前向数值运算后置。</dd></div></dl><div class="links"><a href="source.html#topic62">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="family9"><p class="eyebrow">09　/　6,831 净行</p><h2>运行条件与质量对照</h2><p>先保证输入、参照与判定器可比，再讨论速度和资源。</p><details id="T80" class="spread"><summary><strong>设备选择和后端选项</strong> <span class="subcount">5 个定义 · 181 行</span></summary><p>设备预算从文本转换为运行参数时在哪里拒绝错误？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f4485" class="mono">parse_gpu_vram_arg</a></dd></div><div><dt>分星净行</dt><dd>4 星 81 行　2 星 68 行　1 星 32 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-gpu">设备预算参数</a>　<a href="lab.html#run-args">五个程序的设备输入</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-09">V-09 部署分层、环境重建与健康检查</a>　<a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a></dd></div><div><dt>独立核验</dt><dd>对照不支持设备、超限参数与默认值。通过解析不代表设备已部署。</dd></div></dl><div class="links"><a href="source.html#topic80">筛出本主题全部区段 →</a></div></details><details id="T89" class="spread"><summary><strong>部署选项与可用性边界</strong> <span class="subcount">43 个定义 · 886 行</span></summary><p>从调用方读取部署选项、角色、就绪信号和资源档位。组网传输、分层推理与算子调度不在本篇。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f3816" class="mono">ds4_dist_prepare_engine_options</a></dd></div><div><dt>分星净行</dt><dd>4 星 184 行　3 星 666 行　2 星 15 行　1 星 21 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-args">五个程序的设备输入</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-09">V-09 部署分层、环境重建与健康检查</a>　<a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a>　<a href="skills.html#V-06">V-06 负载模型、时延、吞吐与资源预算</a></dd></div><div><dt>独立核验</dt><dd>给出有效与冲突配置，解释在哪里拒绝，明确何时仅解析通过、何时后端才就绪。</dd></div></dl><div class="links"><a href="source.html#topic89">筛出本主题全部区段 →</a></div></details><details id="T91" class="spread"><summary><strong>资源观测与运行信息</strong> <span class="subcount">5 个定义 · 42 行</span></summary><p>核对宿主内存读数与可见日志的来源。单个计数无法证明实际总峰值或端到端追踪。</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f3570" class="mono">ds4_linux_nonmovable_memory_parse</a></dd></div><div><dt>分星净行</dt><dd>4 星 19 行　3 星 7 行　2 星 10 行　1 星 6 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-memory">Linux 系统内存指标</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-06">V-06 负载模型、时延、吞吐与资源预算</a>　<a href="skills.html#V-05">V-05 请求追踪、日志与隐私边界</a>　<a href="skills.html#G-04">G-04 纯 C 接口、资源所有权与失败清理</a></dd></div><div><dt>独立核验</dt><dd>确认容量的单位和读取失败路径，区分观测量和推断量。</dd></div></dl><div class="links"><a href="source.html#topic91">筛出本主题全部区段 →</a></div></details><details id="T65" class="spread"><summary><strong>资源估算与启动预算</strong> <span class="subcount">9 个定义 · 172 行</span></summary><p>不同构建把相同参数交给哪条资源估算路径？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f2665" class="mono">ds4_context_memory_estimate_with_prefill_mode</a>　<a href="source.html#f3510" class="mono">ds4_context_memory_estimate_with_prefill_mode</a></dd></div><div><dt>分星净行</dt><dd>4 星 31 行　3 星 138 行　1 星 3 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-06">V-06 负载模型、时延、吞吐与资源预算</a>　<a href="skills.html#J-05">J-05 模型输入接口、生成结束与引擎回接</a></dd></div><div><dt>独立核验</dt><dd>按构建分别核参数、结果单位和估值。运行峰值另测。</dd></div></dl><div class="links"><a href="source.html#topic65">筛出本主题全部区段 →</a></div></details><details id="T76" class="spread"><summary><strong>题库、提取与复判</strong> <span class="subcount">112 个定义 · 2,742 行</span></summary><p>分数变化来自模型回答还是提取与判定规则？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f4286" class="mono">run_one_case</a>　<a href="source.html#f4280" class="mono">regrade_trace_file</a></dd></div><div><dt>分星净行</dt><dd>5 星 265 行　4 星 747 行　3 星 1,374 行　2 星 265 行　1 星 91 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-extract">答案提取与重新判定</a>　<a href="lab.html#run-cases">题目合法性</a></dd></div><div><dt>有断点的函数</dt><dd><a href="lab.html#D17" class="mono">D17 answer_matches</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#E-02">E-02 任务指标、分母和重复可靠性</a>　<a href="skills.html#E-03">E-03 自动评测、判定器自检与回归</a>　<a href="skills.html#E-06">E-06 版本、失败归因、消融与修正复验</a></dd></div><div><dt>独立核验</dt><dd>冻结同一批结果再复判，分列未答、不可评与错误。答案得分不验证动作终态。</dd></div></dl><div class="links"><a href="source.html#topic76">筛出本主题全部区段 →</a></div></details><details id="T98" class="spread"><summary><strong>参照输出与质量比较</strong> <span class="subcount">38 个定义 · 1,024 行</span></summary><p>怎样保证参考分布和被测结果对应同一输入位置？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f4336" class="mono">main</a></dd></div><div><dt>分星净行</dt><dd>4 星 311 行　3 星 572 行　2 星 134 行　1 星 7 行</dd></div><div><dt>原仓对照</dt><dd><a href="lab.html#run-quality">参照记录与质量指标</a></dd></div><div><dt>能力对照</dt><dd><a href="skills.html#E-02">E-02 任务指标、分母和重复可靠性</a>　<a href="skills.html#E-06">E-06 版本、失败归因、消融与修正复验</a>　<a href="skills.html#E-09">E-09 模型选型、适配前后评估与交接</a></dd></div><div><dt>独立核验</dt><dd>先核参考记录、词元对齐与统计分母。模型选择还需要独立样本及质量业务标准。</dd></div></dl><div class="links"><a href="source.html#topic98">筛出本主题全部区段 →</a></div></details><details id="T77" class="spread"><summary><strong>并发一致性与性能基准</strong> <span class="subcount">41 个定义 · 1,784 行</span></summary><p>怎样把批量与逐条执行放在同一输入和质量约束下比较？</p><dl class=""><div><dt>源码切入点</dt><dd><a href="source.html#f4398" class="mono">verify_batch_matches_sequential</a>　<a href="source.html#f4401" class="mono">run_cell</a></dd></div><div><dt>分星净行</dt><dd>4 星 638 行　3 星 1,045 行　2 星 71 行　1 星 30 行</dd></div><div><dt>能力对照</dt><dd><a href="skills.html#V-06">V-06 负载模型、时延、吞吐与资源预算</a>　<a href="skills.html#E-02">E-02 任务指标、分母和重复可靠性</a>　<a href="skills.html#E-06">E-06 版本、失败归因、消融与修正复验</a></dd></div><div><dt>独立核验</dt><dd>先比结果，再审计热身、预填、解码、并发与时延。未带权重不报告性能。</dd></div></dl><div class="links"><a href="source.html#topic77">筛出本主题全部区段 →</a></div></details><div class="links"><a href="#atlas">回到九类问题 ↑</a></div></section><section id="measure"><h2>为什么读这些行？</h2><p>先按任务、课程、先修和可独立验收的职责选区段。星级表示这个区段在学习中值得投入多少注意力。它不衡量作者水平、代码质量、实验成功率或岗位权重。</p><dl class=""><div><dt><a href="source.html#star5">★★★★★　关键决策</a></dt><dd><b>7,081 行</b>　先读放行、提交、回填、停止和恢复的决策点。</dd></div><div><dt><a href="source.html#star4">★★★★　重要机制</a></dt><dd><b>10,248 行</b>　查会改变后续状态或输出的重要分支。</dd></div><div><dt><a href="source.html#star3">★★★　业务支撑</a></dt><dd><b>18,585 行</b>　把上下游输入、转换和结果接起来。</dd></div><div><dt><a href="source.html#star2">★★　辅助约定</a></dt><dd><b>1,607 行</b>　在首次遇到时确认参数、资源和错误约定。</dd></div><div><dt><a href="source.html#star1">★　按需查阅</a></dt><dd><b>408 行</b>　需要定位配置、格式或辅助入口时回查。</dd></div></dl><p>统计按提交、相对路径和物理行号去重。计入签名、花括号和函数体的有效代码行，排除空行、纯注释及预处理指令行。含实现的头文件只计一次。单列的声明、类型、数据和宏不会额外计入函数净行。</p><dl class=""><div><dt>分母</dt><dd>核对上游 3,562 个普通文件。54 份自有产品 C 与头文件包含 4,580 个函数定义，合计 144,867 净行。第三方、独立测试文件、非 C 脚本和专用后端等不属于这一分母。</dd></div><div><dt>分子</dt><dd>第一篇 33 份文件中 21 份计入函数行，另 12 份仅查接口或数据。计入 1,601 个定义中的 1,729 段，共 37,929 净行。同一文件中的测试条件分支也不会算进第一篇。</dd></div><div><dt>条件编译</dt><dd>按受审源码分支取并集。远程传输开启时的实现与关闭时的替代逻辑分别记录。单次 CPU 构建不会进入所有分支。</dd></div><div><dt>链接与行数</dt><dd>原文链接保留阅读上下文，净行按区段内的有效地址累计。打开区段可查逐行范围、可计位置和实测命中。扣除空白、注释与未选分支后再比较数量。</dd></div><div><dt>实验观察</dt><dd>13,590 行在指定构建有命中，14,438 行有计数位置但未命中，9,901 行无独立计数位置。三者覆盖本版选区。某行执行过也可能返回错误。</dd></div></dl><details><summary>查看分母内另列的 106,938 行</summary><dl class=""><div><dt>后篇模型内部</dt><dd>94,178 行</dd></div><div><dt>额外对照</dt><dd>7,489 行</dd></div><div><dt>跨篇接口</dt><dd>2,880 行</dd></div><div><dt>界面布局及样式</dt><dd>1,467 行</dd></div><div><dt>其他职责</dt><dd>574 行</dd></div><div><dt>基础库算法</dt><dd>168 行</dd></div><div><dt>查阅与构建辅助</dt><dd>148 行</dd></div><div><dt>评分入口剔除测试钩子</dt><dd>34 行</dd></div></dl><p class="hint">对仅选部分代码的函数，类别指它的归属，数量只统计未选部分。</p></details></section><section id="bound"><h2>跨篇或测试区段怎样处理？</h2><p>11 个引擎相关定义只取调用契约、状态变化或错误返回。另一个评分程序入口剔除了测试钩子。同名定义按原文件与起始行区分。</p><dl class=""><div><dt><a href="source.html#f2665" class="mono">ds4_context_memory_estimate_with_prefill_mode</a></dt><dd>ds4.c　L41682　·　读 14 行，另列 74 行</dd></div><div><dt><a href="source.html#f3510" class="mono">ds4_context_memory_estimate_with_prefill_mode</a></dt><dd>ds4.c　L64209　·　读 17 行，另列 23 行</dd></div><div><dt><a href="source.html#f3348" class="mono">ds4_session_save_payload</a></dt><dd>ds4.c　L68219　·　读 17 行，另列 310 行</dd></div><div><dt><a href="source.html#f3349" class="mono">ds4_session_load_payload</a></dt><dd>ds4.c　L68573　·　读 33 行，另列 562 行</dd></div><div><dt><a href="source.html#f2090" class="mono">ds4_prompt_append_deepseek4_vision</a></dt><dd>ds4.c　L81241　·　读 43 行，另列 66 行</dd></div><div><dt><a href="source.html#f3131" class="mono">ds4_engine_close</a></dt><dd>ds4.c　L82130　·　读 4 行，另列 30 行</dd></div><div><dt><a href="source.html#f3213" class="mono">ds4_session_free</a></dt><dd>ds4.c　L82889　·　读 4 行，另列 77 行</dd></div><div><dt><a href="source.html#f3209" class="mono">ds4_session_create</a></dt><dd>ds4.c　L82311　·　读 15 行，另列 506 行</dd></div><div><dt><a href="source.html#f3219" class="mono">ds4_session_set_directional_steering_ffn</a></dt><dd>ds4.c　L83036　·　读 21 行，另列 33 行</dd></div><div><dt><a href="source.html#f3245" class="mono">ds4_session_sync_internal</a></dt><dd>ds4.c　L85013　·　读 64 行，另列 1,171 行</dd></div><div><dt><a href="source.html#f3253" class="mono">ds4_session_rewind</a></dt><dd>ds4.c　L96164　·　读 18 行，另列 28 行</dd></div><div><dt><a href="source.html#f4336" class="mono">main</a></dt><dd>gguf-tools/quality-testing/score_official.c　L672　·　读 482 行，另列 34 行</dd></div></dl><details><summary>查看上游 17 个变化文件</summary><ul><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/Makefile" class="ref">Makefile</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/QA_BEFORE_RELEASES.md" class="ref">QA_BEFORE_RELEASES.md</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/README.md" class="ref">README.md</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/docs/MODELS.md" class="ref">docs/MODELS.md</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/docs/SERVER.md" class="ref">docs/SERVER.md</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4.c" class="ref">ds4.c</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c" class="ref">ds4_agent.c</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent_api.h" class="ref">ds4_agent_api.h</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_help.c" class="ref">ds4_help.c</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_image.c" class="ref">ds4_image.c</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_image.h" class="ref">ds4_image.h</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c" class="ref">tests/ds4_agent_test.c</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py" class="ref">tests/test_agent_api.py</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_compaction.py" class="ref">tests/test_agent_compaction.py</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_image_decode.c" class="ref">tests/test_image_decode.c</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_mistral5_parity.py" class="ref">tests/test_mistral5_parity.py</a></li><li><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_session_state.c" class="ref">tests/test_session_state.c</a></li></ul></details></section>
+<nav class="pager" aria-label="前后页"><a href="index.html">← 开篇</a><a href="#top">回到页首 ↑</a><a href="source.html">源码指南 →</a></nav></main>
+<footer><div>第一篇最终版　·　纯 C 学 AI　/　<a href="https://github.com/antirez/ds4/tree/18495dccf94a1f15c5e3442437dcfc01f1649859" class="mono">antirez/ds4 @ 18495dccf94a</a>　·　核对日 2027-01-01</div>
+<div>可将本页单独保存为 HTML。离线跨页请保留同一目录，访问上游原文需要联网。　<a href="../index.html">返回书架</a></div></footer>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const all = (selector, base=document) => Array.from(base.querySelectorAll(selector));
+  const clean = text => text.toLowerCase().trim().replace(/\s+/gu,' ');
+  const format = n => n.toLocaleString('en-US');
+  const delay = fn => { let frame; return () => {cancelAnimationFrame(frame);frame=requestAnimationFrame(fn);}; };
+  const anchor = () => {try {return decodeURIComponent(location.hash.slice(1));}catch{return '';}};
+  const clearHash = () => {if (location.hash) history.replaceState(null,'',location.href.split('#')[0]);};
+  const reveal = node => {
+    if (!node) return;
+    let p = node;
+    while(p) { if(p.tagName==='DETAILS') p.open=true;p=p.parentElement; }
+    requestAnimationFrame(() => node.scrollIntoView({block:'start'}));
+  };
+  let jump = id => reveal($(id));
+  const floating=document.querySelector('.float-tools');
+  if(floating){
+    const showTools=()=>{floating.hidden=window.scrollY<900;};
+    window.addEventListener('scroll',delay(showTools),{passive:true});
+    showTools();
+  }
+  if(document.body.dataset.page==='skills') {
+    const sets=all('.skillset');
+    const make = (key) => $(key).value;
+    const filters=['query','scope','depth','level','group'];
+    const rows=all('.skill').map(node=>({node,search:clean(node.textContent+' '+node.id)}));
+    function find(replace=true) {
+      if(replace)clearHash();
+      let count=0;
+      const terms=clean(make('query')).split(' ');
+      for(const {node,search} of rows) {
+        const v=node.dataset;
+        const hit=(!make('scope')||v.status===make('scope'))&&(!make('depth')||v.depth===make('depth'))&&
+           (!make('level')||v.level===make('level'))&&(!make('group')||node.parentElement.dataset.topic===make('group'))&&
+           terms.every(t=>search.includes(t));
+        node.hidden=!hit;
+        if(hit)count++;else node.open=false;
+      }
+      for(const block of sets)block.hidden=!block.querySelector('.skill:not([hidden])');
+      $('total').textContent=count ? '当前 '+count+' / 112 项　·　点击能力查看证据与验收' : '没有相符条目。请减少条件或清空筛选。';
+    }
+    function reset(){for(const n of filters)$(n).value='';}
+    for(const n of filters)$(n).addEventListener(n==='query'?'input':'change',()=>find());
+    $('reset').onclick=()=>{ reset();find(); };
+    $('only-five').onclick=()=>{reset();$('depth').value='P5';find();};
+    $('only-missing').onclick=()=>{reset();$('scope').value='缺口';find();};
+    jump=id=>{
+      const node=$(id);
+      if(node?.hidden&&node.classList.contains('skill')){reset();find(false);}
+      reveal(node);
+    };
+    find(false);
+  }
+
+  if(document.body.dataset.page==='source') {
+    const {sha,files,fn,topics,reasons,skills,groups,tests,frames}=DS4;
+    const ext='https://github.com/antirez/ds4/blob/'+sha+'/';
+    const first=new Set(['e0034','e0035','e0042','e0045']);
+    const input=['query','file','star','topic','ability','reach','run'];
+    const h=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const a=(href,txt,css='')=>'<a class="'+css+'" href="'+h(href)+'">'+h(txt)+'</a>';
+    const path=(file,from,to)=>ext+file+(from?'#L'+from+(to&&to!==from?'-L'+to:''):'');
+    const fixed=(file,l,msg,end)=>a(path(file,l,end),msg||'L'+l,'ref');
+    const def=(k,label)=>a('#'+k,label||fn[k].name,'mono');
+    const ff=(i,label)=>a('#F'+i,label||i+' '+files[i].path,'mono');
+    const linelist=(file,s)=>s.split(',').filter(Boolean).map(x=>{
+      const [start,end]=x.split('-');return fixed(file,start,'L'+x,end);
+    }).join(' ');
+    const row=(t,c)=>c?'<div><dt>'+h(t)+'</dt><dd>'+c+'</dd></div>':'';
+    const fold=(label,body,klass='')=>body?'<details class="'+klass+'"><summary>'+h(label)+'</summary>'+body+'</details>':'';
+    const list=(entries,cls='pins')=>entries.length?'<ul class="'+cls+'">'+entries.map(v=>'<li>'+v+'</li>').join('')+'</ul>':'';
+    const lite=(links)=>links.length?'<div class="lite">'+links.join('')+'</div>':'';
+    const next = {}, entry = {}, called={}, ids=Object.keys(fn), dirs=Object.keys(files);
+    const stacks={};
+    const visible=new Map();
+    let starter=false,previousFilter=null;
+    const explanation=$('mode').textContent;
+    const back=$('restore');
+    const remember=()=>{
+      if(starter||input.some(n=>$(n).value)) {
+        previousFilter=[starter,...input.map(n=>$(n).value)];
+        back.hidden=false;
+      }
+    };
+    back.onclick=()=>{
+      if(!previousFilter)return;
+      starter=previousFilter[0];
+      input.forEach((n,i)=>{$(n).value=previousFilter[i+1];});
+      find();reveal($('find'));
+    };
+    for(const key of ids) {
+      const f=fn[key];
+      (entry[f.file] ||= []).push(key);
+      for(const [other,at,how] of f.uses)(called[other]||=[]).push([key,at,how]);
+      const data=clean([key, f.name, files[f.file].path, f.scope, f.types, f.args, f.write, f.iface.map(u=>u[1]).join(' ')].join(' '));
+      for(const seg of f.parts) {
+        const t=topics[seg.t];
+        seg.search=clean([data,seg.title,t.name,t.keys.join(' '),t.keys.map(k=>skills[k][0]).join(' '),seg.id].join(' '));
+      }
+    }
+    for(const id of dirs) {
+      const v=files[id], bound=$('F'+id);
+      v.search=clean(bound.querySelector('summary').textContent+' '+bound.querySelector('.file-read').textContent+' '+id);
+      const deps=v.before.map(n=>ff(n,n+(n>id?' ↩':'')));
+      const uses=v.before.map(n=>{
+        const rows=v.edges[n];
+        const samples=rows.map(([name,role,z,r])=>h(role)+'　'+fixed(files[n].path,z,name)+'　→　'+fixed(v.path,r));
+        return fold(n+' '+files[n].path+' · '+samples.length+' 处',list(samples));
+      });
+      const extra=(v.duo?'<p class="note">024 与 025 合读。先认宿主的工具和状态，再读远程传输。最后返回宿主核对线程切换。</p>':'');
+      bound.querySelector('.aux').innerHTML=extra+(deps.length?'<div class="lite">前置与回看　'+deps.join('')+'</div>'+fold('查文件间依赖的真实位置',uses.join('')):'<p class="hint">本目录中无须先读其他业务文件。</p>');
+      const seq=entry[id]||[];
+      seq.sort((a,b)=>fn[a].i-fn[b].i);
+      seq.forEach((k,i)=>{next[k]=[seq[i-1],seq[i+1]];});
+    }
+    for (const [id,k] of Object.entries(frames)) (stacks[k]||=[]).push(id);
+
+    function graph(k,f,file) {
+      const block=[];
+      const chain=f.before.map(other=>def(other,fn[other].file+' · '+fn[other].name));
+      if(f.cycle)block.push('<p class="note">循环依赖，联合阅读　'+ids.filter(v=>fn[v].cycle===f.cycle).map(v=>def(v)).join('　')+'。先看入口与退出条件，再回到递归下降或嵌套消息。</p>');
+      block.push(fold('直接前置与回看 · '+chain.length,chain.length?lite(chain):'<p>没有定位到入选函数前置，仍须检查外部接口。</p>'));
+      const pairs=(edges,reverse)=>edges.slice().sort((x,y)=>x[1]-y[1]).map(([other,at,how])=>{
+        const a=fn[other],line=reverse?files[a.file].path:file;
+        return h(how)+'　'+def(other,a.file+' · '+a.name)+'　'+fixed(line,at,line+':'+at);
+      });
+      block.push(fold('实际调用或引用点 · '+f.uses.length,list(pairs(f.uses,false))));
+      const parents=called[k]||[];
+      block.push(fold('上层调用与引用 · '+parents.length,list(pairs(parents,true))));
+      const contracts=f.iface.map(([n,name,type,x,y,line])=>h(type)+'　'+fixed(files[n].path,x,n+' · '+name,y)+'　→　'+fixed(file,line));
+      block.push(fold('用到的声明与类型 · '+contracts.length,list(contracts)));
+      block.push(fold('外部接口与未选符号 · '+f.other.length,list(f.other.map(([n,z,text])=>fixed(file,z,n+' · L'+z)+'　'+h(text)))));
+      block.push(fold('动态回调与登记位置',list(f.callbacks.map(([name,at,target,by,line])=>
+        fixed(file,at,name)+'　可对照 '+def(target)+'，登记者 '+def(by)+' '+fixed(files[fn[by].file].path,line)+'。实际对象另核。'))));
+      return block.join('');
+    }
+    function test(k,f) {
+      const evidence=stacks[k]||[];
+      let text=evidence.length?'<p><b>实际断点</b>　'+evidence.map(j=>a('lab.html#'+j,j+' · '+f.name)).join('　')+'</p>':'';
+      const r=f.route;
+      if(r) {
+        const [group,keys,lines]=r;
+        const chain=keys.map((id,i)=>{
+          const v=tests[id]||fn[id],path=tests[id]?v.path:files[v.file].path;
+          const label=tests[id]?fixed(path,v.a,v.name,v.b):def(id);
+          return label+(i<lines.length?'　'+fixed(path,lines[i],'查 L'+lines[i]):'');
+        });
+        text+=fold('同组命中与静态路径 · '+groups[group],
+          '<p class="hint">从同组进入的原测试或辅助函数沿静态关系查找。它不能替代栈帧记录，也不能证明每条分支都已走过。</p>'+
+          '<ol class="trace">'+chain.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+a('lab.html#run-'+group,'核对本组原命令'));
+      }
+      return text;
+    }
+
+    function showPart(s,file) {
+      const t=topics[s.t], title=s.title||t.name;
+      const groupLinks=s.observed.split(' ').filter(Boolean).map(code=>{
+        const [j,n]=code.split('=');return a('lab.html#run-'+j,groups[j]+' · '+n+' 行');
+      });
+      const refs=t.keys.map(k=>a('skills.html#'+k,k+' '+skills[k][0]+' · '+skills[k][1]));
+      const multi=s.a===s.b?'L'+s.a:'L'+s.a+'–'+s.b;
+      return '<div class="part" id="'+s.id+'" data-star="'+s.s+'"><h3><span class="stars">'+('★'.repeat(s.s))+'</span>　'+h(title)+'</h3>'+
+        '<div class="lite">'+fixed(file,s.a,multi+' 原文 ↗',s.b)+'<b>'+s.n+' 净行</b>'+a('#'+s.id,'本段链接')+a('map.html#T'+s.t,s.title?t.name:'查看业务主题')+'</div>'+
+        (s.title?'':'<p>'+h(reasons[s.why])+'</p>')+
+        '<div class="statline"><span>命中 '+s.hit+'</span><span>可计未中 '+(s.meas-s.hit)+'</span><span>无独立计数 '+(s.n-s.meas)+'</span></div>'+
+        fold('逐行复核与原仓对照','<dl>'+row('实际取用',linelist(file,s.runs))+row('存在计数',linelist(file,s.counter)||'无独立位置')+
+        row('实际命中',linelist(file,s.positive)||'没有记录')+row('原仓组命中',groupLinks.join('　'))+'</dl><p class="hint">按物理位置取并集。不同组可以反复经过同一行。无法由同组计数推断某条断言验证了全部分支。</p>')+
+        fold('能力、学习问题与独立核验','<p>'+h(t.why)+'</p><p>独立检查　'+h(t.check)+'</p><p class="hint">本主题的相关能力。每项的实际支撑范围请查对应证据。</p><p>'+refs.join('　')+'</p>')+
+        '</div>';
+    }
+    function output(key) {
+      const el=$(key),pane=el.querySelector('.fn-info');
+      if(pane.dataset.ready)return;
+      const f=fn[key],file=files[f.file].path;
+      const use=visible.get(key)||f.parts;
+      const jumpTo=next[key];
+      const hooks=[
+        row('形参与类型',h([f.args,f.types].filter(Boolean).join('　/　'))),
+        row('写入字段线索',h(f.write)),
+        row('返回与状态',h(f.returns)+' '+linelist(file,f.at)),
+        row('条件判断',linelist(file,f.condition)),
+        row('循环',linelist(file,f.loop)),
+        row('异常线索',linelist(file,f.failure)),
+        row('资源收尾线索',linelist(file,f.free))
+      ].join('');
+      const direct=use.map(x=>x.id);
+      const hidden=f.parts.filter(p=>!direct.includes(p.id));
+      pane.innerHTML=lite([a('#'+key,'函数直达'),ff(f.file,'文件 '+f.file),a('#find','回到筛选')])+
+        '<p class="hint">'+h(file)+' · '+h(f.scope)+' · 取 '+f.n+' 行'+(f.omit?'，另列 '+f.omit+' 行':'')+
+        (hidden.length?'。当前隐藏 '+hidden.length+' 个区段。':'')+'</p>'+
+        (f.focus?'<div class="inset"><p><strong>阅读重点</strong>　'+h(f.focus)+'</p></div>':'')+
+        test(key,f)+use.map(s=>showPart(s,file)).join('')+
+        fold('输入、状态、分支与资源','<p class="hint">以下是整个选读函数的静态定位线索。参数名和字段写入不能单独证明资源归属或实际分支。请回到上下文检查输入、所有权和失败返回。</p><dl>'+hooks+'</dl>')+
+        graph(key,f,file)+lite([jumpTo[0]?def(jumpTo[0],'← '+fn[jumpTo[0]].name):'',jumpTo[1]?def(jumpTo[1],fn[jumpTo[1]].name+' →'):''])+
+        hidden.map(s=>'<span id="'+s.id+'"></span>').join('');
+      pane.dataset.ready='1';
+    }
+    for(const k of ids)$(k).addEventListener('toggle',()=>{if($(k).open)output(k);});
+    function reset(){
+      starter=false;
+      for(const k of input)$(k).value='';
+    }
+    function find(manual=true) {
+      if(manual){
+        clearHash();
+        previousFilter=null;
+        back.hidden=true;
+      }
+      $('mode').textContent=explanation;
+      const [search,only,star,topic,skill,reach,run]=input.map(v=>$(v).value);
+      const terms=clean(search).split(' ').filter(Boolean);
+      if(run||topic||skill||reach)$('advanced').open=true;
+      const active=!!(starter||only||star||topic||skill||reach||run||terms.length);
+      if(!run&&!topic&&!skill&&!reach&&(!active||starter))$('advanced').open=false;
+      const prev=new Map(visible);
+      let n=0,sections=0,hit=0,eligible=0,net=0,inRun=0;
+      const showing=[];
+      visible.clear();
+      for(const id of dirs) {
+        const extFile=files[id], el=$('F'+id);
+        const narrow=only&&only!==id;
+        let count=0,sum=0;
+        for(const key of (entry[id]||[])) {
+          const f=fn[key];
+          const node=$(key);
+          const parts=(narrow||(starter&&!first.has(key)))?[]:f.parts.filter(s=>
+            (!star||s.s===+star)&&(!topic||s.t===topic)&&(!skill||topics[s.t].keys.includes(skill))&&
+            (!reach||(reach==='hit'?s.hit>0:reach==='zero'?s.meas&&!s.hit:!s.meas))&&
+            (!run||s.observed.split(' ').some(g=>g.startsWith(run+'=')&&+g.split('=')[1]>0))&&
+            terms.every(t=>s.search.includes(t)||extFile.path.toLowerCase().includes(t)||id===t));
+          if(node.hidden!==!parts.length)node.hidden=!parts.length;
+          if(!parts.length){node.open=false;continue;}
+          visible.set(key,parts);
+          count++;n++;
+          const amount=parts.reduce((t,s)=>t+s.n,0);
+          sum+=amount;net+=amount;
+          for(const p of parts) {
+            sections++;hit+=p.hit;eligible+=p.meas;
+            if(run)inRun+=Number(p.observed.split(' ').find(s=>s.startsWith(run+'=')).split('=')[1]);
+          }
+          if(!prev.has(key)||prev.get(key).map(p=>p.id).join()!==parts.map(p=>p.id).join()) {
+            const stars=node.querySelector('.stars'),mark=Math.max(...parts.map(x=>x.s));
+            stars.textContent='★'.repeat(mark);stars.setAttribute('aria-label',mark+' 星');
+            node.querySelector('.subcount').textContent='L'+(parts.length===f.parts.length?f.a:parts[0].a)+' · '+amount+' 行'+(parts.length!==f.parts.length?' / '+f.n:'');
+            const pane=node.querySelector('.fn-info');
+            delete pane.dataset.ready;
+            if (node.open)output(key);
+          }
+        }
+        const interfaceOnly=!narrow&&!starter&&!star&&!topic&&!reach&&!skill&&!run&&
+          (!terms.length||terms.every(t=>extFile.search.includes(t)));
+        el.hidden=!count&&!interfaceOnly;
+        if(el.hidden){el.open=false;continue;}
+        showing.push(id);
+        $('count'+id).textContent=count+' 个定义 · '+format(sum)+' 行'+(!count?' · 接口与数据':'');
+      }
+      for(const id of showing){
+        const seq=(entry[id]||[]).filter(k=>visible.has(k));
+        seq.forEach((k,i)=>{
+          const adjacent=[seq[i-1],seq[i+1]];
+          if(adjacent[0]!==next[k][0]||adjacent[1]!==next[k][1]){
+            next[k]=adjacent;
+            const element=$(k);
+            delete element.querySelector('.fn-info').dataset.ready;
+            if(element.open)output(k);
+          }
+        });
+        $('F'+id).open=active&&(showing.length<=2||visible.size<14);
+      }
+      if(!showing.length)$('total').textContent='没有符合条件的区段。请减少筛选条件或清空筛选。';
+      else {
+        let extra=run?'本组命中 '+format(inRun)+' 行　·　':'';
+        $('total').innerHTML=(starter?'开篇　':'')+showing.length+' 份文件 · '+format(n)+' 个定义 · '+format(sections)+' 个区段 · <b>'+format(net)+' 净行</b>'+
+          '<br><span class="liveinfo">'+extra+'全部组命中 '+format(hit)+'　·　可计未中 '+format(eligible-hit)+'　·　无独立计数 '+format(net-eligible)+'</span>';
+      }
+      $('starter').setAttribute('aria-pressed',String(starter));
+    }
+    const filter=delay(()=>find());
+    for(const id of input)$(id).addEventListener(id==='query'?'input':'change',filter);
+    $('starter').onclick=()=>{const old=starter;reset();starter=!old;find();};
+    $('reset').onclick=()=>{reset();find();};
+    $('all-files').onclick=()=>{for (const id of dirs)if(!$('F'+id).hidden)$('F'+id).open=true;};
+    $('close-files').onclick=()=>{for (const id of dirs)$('F'+id).open=false;};
+    jump=id=>{
+      if(!id)return;
+      if(id==='first'||/^(star[1-5]|topic\d+|run-\w+)$/.test(id)){
+        reset();
+        if(id==='first')starter=true;
+        else if(id.startsWith('star'))$('star').value=id.slice(4);
+        else if(id.startsWith('topic'))$('topic').value=id.slice(5);
+        else $('run').value=id.slice(4);
+        find(false);reveal($('total'));return;
+      }
+      const key=id.split('-')[0];
+      if(Object.hasOwn(fn,key)){
+        if(!visible.has(key)||(id!==key&&!visible.get(key).some(x=>x.id===id))){
+          remember();reset();find(false);
+          $('mode').textContent='已临时显示全目录。查看目标后可恢复之前的筛选。';
+        }
+        const el=$(key);$('F'+fn[key].file).open=true; el.open=true;output(key);
+        all('.focused').forEach(node=>node.classList.remove('focused'));
+        if(id!==key)$(id)?.classList.add('focused');
+        reveal($(id)||el);return;
+      }
+      if(/^F\d\d\d$/.test(id)&&$(id)?.hidden){remember();reset();find(false);}
+      reveal($(id));
+    };
+    find(false);
+  }
+  window.addEventListener('hashchange',()=>jump(anchor()));
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a');
+    if(a?.hash&&a.origin===location.origin&&a.pathname===location.pathname&&a.hash===location.hash){
+      e.preventDefault();jump(anchor());
+    }
+  });
+  if(anchor())jump(anchor());
+})();
+</script></body></html>

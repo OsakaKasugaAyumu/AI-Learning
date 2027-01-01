@@ -151,17 +151,20 @@ def page(path,title,active,body,wide=False):
     PAGES[path]=html.replace('href="@/','href="'+'../'*depth).replace('src="@/','src="'+'../'*depth)
 
 def index():
-    intro=hero('纯 C 学 AI　 /　 第一篇','从一次工具调用，读懂 Agent',
-        '提议、执行、回填是三个不同的时刻。先读 hax，找到一次工具请求为什么被拒绝。再读 ds4，看看动作已经发生，模型却收不到结果时会怎样。',
-        links([a('part-1/index.html','第一篇 · 两仓深读 →','primary'),a('part-1/original.html','原仓实测与断点'),a('part-1/hax.html#features','hax · 14 组功能'),a('part-1/ds4.html#features','ds4 · 18 组功能'),a('part-1/gaps.html','技术缺口'),link('#paths','原手册 ↓')]))
+    intro=hero('纯 C 学 AI　 /　 第一篇最终版','用 ds4 读懂 Agent',
+        '工具参数已经收齐，为什么程序还不能写文件？先读四个 C 函数，再用原仓测试对照实际结果。第一篇从 Agent Harness 出发，沿着一个项目理解 AI 应用工程。',
+        links([a('part-1-final/index.html','第一篇最终版 · 开始阅读 →','primary'),a('part-1-final/source.html#first','开篇 144 行'),a('part-1-final/source.html','源码目录'),a('part-1-final/lab.html','原仓验证')]))
     start=pair([card('01　/　先判断','读三条请求，在纸上写明什么时候可以查、什么时候需要问。','tasks/01.html','判断模型该做什么'),
       card('02　/　再跟踪','跟着一个调用号走到 C 回调，查清读数究竟属于哪次请求。','tasks/02.html','追踪一次工具回合'),
       card('05　/　查出假成功','让程序报告成功，却不创建工单。看你的测试能不能发现。','tasks/05.html','检验你的测试')])
-    volume=section('part-1','Agent Harness 与 AI 应用工程','两个项目，沿着证据读源码',
-        pair([card('01　/　hax','从一个受控的工具提议进入，追踪流式事件、拒绝、回填和会话恢复。7,433 行，占本仓自有 C 实现的 20.14%。','part-1/hax.html#first-read','先看五处 · 100 行'),
-              card('02　/　ds4','追到原生 Agent 的观察提交、服务队列、取消和工具检查点。14,492 行，占本仓自有 C 实现的 10.09%。','part-1/ds4.html#first-ds4','先看四处 · 113 行'),
-              card('独立验收　/　技术缺口','按 112 项能力查证据。能重读会话，还要能核实外部动作是否发生。再查检索、协议和真实交付的缺口。','part-1/gaps.html','怎样判断一次执行成功')])
-        +links([a('part-1/hax-original.html','运行 hax'),a('part-1/ds4-original.html','运行 ds4'),a('part-1/index.html#measure','统计口径与占比'),a('part-1/gaps.html#goals','五项独立目标'),a('part-1/index.html#guides','原九仓与离线指南')]))
+    volume=section('part-1-final','第一篇　 /　 Agent Harness 与 AI 应用工程','只读一个项目，把一次行动查清楚',
+        dl([('查实现',a('part-1-final/map.html','按业务查 60 个主题')+'　或从 '+a('part-1-final/source.html#F025','远程工具调用')+' 进入 33 份文件的源码指南。'),
+            ('看实证',a('part-1-final/lab.html#api','成功写入与拒绝执行')+'　查原仓用例、双断点记录与验证边界。'),
+            ('查缺口',a('part-1-final/skills.html','112 项能力')+'　与 '+a('part-1-final/verify.html','五项独立设计目标')+' 对照，分清局部实现和本人验收。')]))
+    volume+=section('part-1','版本归档　 /　 保留原有书签','往期研究与扩展入口',
+        details('查看双仓、九仓和原仓验证',
+        links([a('part-1/index.html','旧双仓深读'),a('part-1/original.html','旧版原仓实测'),a('part-1/hax.html#first-read','hax 早期入口'),a('part-1/ds4.html#first-ds4','ds4 旧版入口'),a('part-1/gaps.html','双仓缺口'),a('part-1/index.html#guides','九仓与离线指南')]))+
+        '<p class="hint">第二篇保留模型内部实现与推理算法的扩展位置。以下手册、练习和资料保留原有编号。</p>')
     body=intro+volume+section('start','历史练习　/　行动与证据','回看温度查询实例',start+
         '<p class="note">第一题只用纸笔。之后可以先练回归，再接真实模型。编号是查找位置，阅读顺序会根据前置条件调整。</p>')
     body+=section('paths','学习路线　/　四种用途','你想解决什么问题？',dl([(x[0],a(f'road.html#p{i}',x[1])+'<br>'+e(x[2])) for i,x in enumerate(ROUTES,1)]))
@@ -425,7 +428,7 @@ def record_page():
 def about():
     body=hero('版本与来源　/　阅读说明','如何使用这份手册','课堂上可以照着例子走一遍。等到独立复测，再换一份没有见过的输入，保存版本、操作和真实结果。')
     body+=section('source','资料范围','哪些内容经过核对？',dl([
-      ('第一篇',a('part-1/index.html','Agent Harness 与 AI 应用工程')+' 使用九个固定版本的业务源码。按任务、证据及独立验收查阅。旧资料中的项目分组与练习编号保持原貌，第一篇任务另有编号。'),
+      ('第一篇',a('part-1-final/index.html','第一篇最终版 · ds4')+' 独立呈现 AI 应用工程的源码、验证与能力边界。'+a('part-1/index.html','历史入口')+' 保留其他研究版本、项目分组与练习编号。'),
       ('练习与笔记','首版以 2026 年 12 月 29 日整理的 32 张学习任务卡为基础。案例、选项、交付物和练习顺序属于教学设计，示例数据没有充当真实运行结果。'),
       ('研究依据',a('checks.html','95 项验证方法')+' 分别列出研究、标准或工程资料。不同版本的协议不能拼接成同一项强制要求。'),
       ('源码选读',a('repos.html','71 个候选仓库')+' 采用 2026 年 12 月 28 日名册中的固定提交。部分实现同源。源码与测试只提供阅读线索，使用前需核对上游许可、依赖与实测条件。'),
@@ -450,6 +453,10 @@ def build():
     additional = volume_pages()
     assert not set(PAGES).intersection(additional)
     PAGES.update(additional)
+    from final_book import pages as final_pages
+    first = final_pages()
+    assert not set(PAGES).intersection(first)
+    PAGES.update(first)
     OUT.mkdir(exist_ok=True)
     for rel,html in PAGES.items():
         destination=OUT/rel
@@ -458,6 +465,6 @@ def build():
     for file in ('reader.css','study.css','study.js'):
         shutil.copyfile(THEME/file,OUT/file)
     (OUT/'.nojekyll').write_bytes(b'')
-    print(f'{len(PAGES)} pages | {len(tasks)} tasks | {len(notes)} notes | {len(checks)} checks | {len(repos)} historical repos | 9 source guides')
+    print(f'{len(PAGES)} pages | {len(tasks)} tasks | {len(notes)} notes | {len(checks)} checks | {len(repos)} historical repos | 9 archived guides | ds4 reader')
 if __name__=='__main__':
     build()

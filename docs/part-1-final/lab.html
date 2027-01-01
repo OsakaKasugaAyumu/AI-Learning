@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原仓验证 · ds4 · 第一篇最终版</title><meta name="description" content="从测试到实际行为"><style>:root {
+  color-scheme:light;
+  --paper:#faf7ee; --ink:#202c2a; --muted:#53625c; --line:#cbcdc0;
+  --green:#075d53; --terra:#863b27; --tint:#f1f2e8;
+  --serif:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;
+  --ui:system-ui,"Microsoft YaHei",sans-serif;
+  --code:Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1.05rem/1.85 var(--serif)}
+html{scroll-padding-top:1.2rem}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+a{color:var(--green);text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{color:var(--terra)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+[hidden]{display:none!important}
+header{border-top:5px solid var(--green);border-bottom:1px solid var(--line)}
+.wrap,main,footer{max-width:65rem;margin:auto;padding-inline:clamp(1rem,4vw,3.2rem)}
+.wrap,.nav,.links,.pair,.pager,.tools,.tagrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:.36rem 1.2rem}
+.wrap,.pager{justify-content:space-between}
+.wrap{padding-block:.7rem;font:600 .88rem/1.6 var(--ui)}
+.brand,.nav a{text-decoration:none;color:var(--ink)}
+.brand b{color:var(--green);letter-spacing:.055em}
+.nav{justify-content:start;gap:.15rem 1.5rem;padding-block:.12rem 0}
+.nav a{padding:.14rem 0 .52rem;border-bottom:3px solid transparent;color:var(--muted)}
+.nav a:hover,.nav a[aria-current]{color:var(--green);border-color:currentColor}
+.eyebrow,.stamp,.num{font:650 .76rem/1.65 var(--ui);letter-spacing:.075em;color:var(--terra)}
+.hero{padding:clamp(1.4rem,4vw,2.8rem) 0 1.15rem;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.9rem,4.2vw,3.05rem);letter-spacing:-.025em;line-height:1.26;margin:.35rem 0 .7rem}
+h2{font-size:clamp(1.28rem,2.8vw,1.7rem);line-height:1.45;margin:.15rem 0 .55rem}
+h3{font-size:clamp(1.18rem,2.45vw,1.53rem);line-height:1.45;margin:.26rem 0 .4rem}
+.lead{font-size:1.12rem;max-width:49rem}
+section{padding:1.35rem 0 .25rem}
+section+section{border-top:1px solid var(--line);margin-top:1.28rem}
+.pair,.entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.25rem;align-items:stretch;margin:.75rem 0}
+.choice{background:var(--tint);border-top:3px solid var(--green);padding:.85rem 1rem .95rem;font-size:.98rem}
+.links,.pager,.hint,.meta,.flag,footer,.tools,summary,.next{font:.9rem/1.75 var(--ui)}
+.links,.pager,.tools,.meta{margin-top:.63rem}
+.links a,.pager a,summary,.next a{font-weight:600}
+.hint,.meta,footer{color:var(--muted)}
+.note,.prompt{font:.92rem/1.75 var(--ui);border-left:3px solid var(--green);padding-left:.8rem;margin:.8rem 0}
+.prompt{background:var(--tint);padding:.65rem .9rem;margin:1.05rem 0}
+.prompt p+p{margin-top:.5rem}
+dl{margin:.8rem 0}
+dl>div{display:grid;grid-template-columns:minmax(11rem,1fr) minmax(0,3.15fr);gap:.2rem 1rem;border-top:1px solid var(--line);padding:.58rem 0}
+dt{color:var(--green);font:650 .94rem/1.8 var(--ui)}
+dd{font-size:.99rem}
+code,.mono{font: .9em/1.6 var(--code);overflow-wrap:anywhere}
+p,dd,h1,h2,h3,.pager,.entries,aside,.meta{overflow-wrap:anywhere}
+footer{margin-top:1.9rem;padding-block:1rem 2.35rem;border-top:1px solid var(--line)}
+summary{color:var(--green);cursor:pointer}
+details{margin-top:.8rem}
+.tools{gap:.5rem}
+button,input{font:inherit;color:var(--green);border:1px solid var(--line);background:transparent;padding:.26rem .7rem;border-radius:.23rem;cursor:pointer}
+input{min-width:0;width:min(100%,28rem);border-color:#899991;cursor:text;background:#fffdf7;color:var(--ink)}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.entries{gap:0 1.65rem;list-style:none;padding:0}
+.entries li{border-top:1px solid var(--line);padding:.65rem 0 .85rem}
+.tagrow{gap:.2rem .7rem;align-items:center}
+.flag{font-size:.77rem;color:var(--terra);font-weight:600}
+.entries li a{font:600 .99rem/1.55 var(--code)}
+.entries p{font-size:.98rem}
+.road{display:flex;gap:.25rem 1rem;flex-wrap:wrap;padding-top:.65rem;font:.89rem/1.7 var(--ui)}
+.lesson{max-width:75rem}
+.layout{display:grid;grid-template-columns:minmax(11.5rem,15rem) minmax(0,1fr);gap:clamp(1.8rem,4vw,3.5rem);padding-top:1.45rem;align-items:start}
+aside{position:sticky;top:1rem;border-top:2px solid var(--green);padding:.7rem 0;max-height:calc(100vh - 2rem);overflow:auto;font:.87rem/1.65 var(--ui)}
+aside h2{color:var(--green);font:650 .9rem/1.65 var(--ui)}
+aside a{display:block;text-decoration:none;padding:.23rem .16rem}
+aside a[aria-current]{font-weight:650;background:#e4ebdc;border-left:3px solid var(--green);padding-left:.48rem}
+aside a:hover{text-decoration:underline}
+aside details{border-top:1px solid var(--line);padding-top:.5rem}
+article{min-width:0}
+article h1{font-size:clamp(1.45rem,3.3vw,2.18rem)}
+article h2{font-size:1.26rem;margin-top:1.12rem}
+article .lead{font-size:1.03rem}
+.pager{border-block:1px solid var(--line);padding:.7rem 0}
+.pins{list-style:none;padding:0;margin:.5rem 0 1rem}
+.pins li{border-top:1px solid var(--line);padding:.3rem 0;font:.86rem/1.65 var(--code)}
+.pins a{display:grid;grid-template-columns:4.25rem minmax(0,1fr);text-decoration:none;gap:.2rem}
+.pins span{color:var(--terra)}
+.pins code{font-size:1em}
+.dep{font:.88rem/1.9 var(--ui);margin-top:.35rem}
+.dep a{white-space:normal;margin-right:.65rem;overflow-wrap:anywhere}
+.source{overflow-x:auto;background:#fffdf6;border-block:1px solid var(--line);margin:.8rem 0;font:.89rem/1.63 var(--code);tab-size:4}
+.row{display:flex;min-width:100%;width:max-content;white-space:pre;scroll-margin-top:4rem}
+.row:target{background:#f9e6b6;box-shadow:inset 3px 0 var(--terra)}
+.row:hover:not(:target){background:#eff2e9}
+.ln{display:inline-block;width:4.1rem;text-align:right;color:#65736b;border-right:1px solid #deded2;padding-right:.76rem;margin-right:.82rem;user-select:none;text-decoration:none;position:sticky;left:0;background:#f4f3e9}
+.row:target .ln{background:#f3dda5;color:var(--terra)}
+.srcbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;padding:.5rem 0;background:var(--paper);font:600 .83rem/1.6 var(--ui);gap:.3rem .65rem;border-bottom:1px solid var(--line)}
+.srcbar a{overflow-wrap:anywhere}
+.srcbar button{padding:.05rem .4rem}
+.source.soft .row{width:100%;white-space:pre-wrap}
+.source.soft .line{min-width:0;overflow-wrap:anywhere;padding-right:.45rem}
+.ln{flex:none}
+.c,.cm,.c1,.cs,.ch{color:#5a7064;font-style:italic}
+.k,.kd,.kr,.kn,.kt,.kc,.o+.k{color:#075d53;font-weight:600}
+.s,.s1,.s2,.sc,.se,.cpf{color:#943c24}
+.cp,.m,.mi,.mh,.mf{color:#734981}
+.nf{color:#145586;font-weight:600}
+@media(max-width:52rem){
+.layout{display:block}aside{position:static;max-height:none;margin:0 0 1.35rem;border-bottom:1px solid var(--line)}
+aside .group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .5rem}
+.source{font-size:.82rem}.ln{width:3rem;padding-right:.5rem;margin-right:.5rem}
+}
+@media(max-width:44rem){
+.pair,.entries,dl>div{grid-template-columns:minmax(0,1fr)}.nav{column-gap:.9rem}.stamp{display:none}
+.wrap{font-size:.83rem}.lead{font-size:1.02rem}.pager{gap:.45rem}.hero{padding-top:1.3rem}
+}
+@media print{aside,.tools,.srcbar,.pager,.nav{display:none}.layout{display:block}.row{white-space:pre-wrap;width:100%}.source{font-size:9pt}.line{overflow-wrap:anywhere}.choice{break-inside:avoid}}
+
+@media(max-width:44rem){
+ .source.soft .line>.w:first-child{font-size:.22em}
+ .source.soft .line{line-height:1.65}
+ .source.soft .row{padding:.08rem 0}
+}
+
+.primary{color:#fff;background:var(--green);padding:.42rem .9rem;text-decoration:none;border-radius:.15rem}
+.primary:hover{color:#fff;background:var(--terra)}
+.step dd,.focus{font:.94rem/2 var(--code)}
+.step dd a{display:inline-block;max-width:100%}
+.step dl>div{grid-template-columns:5.5rem minmax(0,1fr)}
+.step:target h2{color:var(--green)}
+.focus{font:.9rem/1.9 var(--ui);padding:.6rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.focus div a:not(:first-child){font-family:var(--code);white-space:nowrap}
+.walk{border-top:1px solid var(--line);padding:.65rem 0 0}
+.walk summary{font-weight:600;font-size:1rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.9rem/1.7 var(--code);color:#153a35;background:var(--tint);padding:.85rem}
+#run h3{margin-top:1rem;font-size:1.12rem}
+#run h3 a{font:600 .86rem/1.7 var(--ui)}
+@media(max-width:44rem){.step dl>div{grid-template-columns:minmax(0,1fr)}.step dd{font-size:.87rem}}
+
+@media(min-width:55rem){.pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:44.01rem) and (max-width:54.99rem){.pair>.choice:last-child{grid-column:1/-1}}
+.path{display:block;line-height:2.1}
+.path a{display:inline-block}
+.choice h3{font-size:1.21rem}
+.choice summary{font-size:.88rem}
+.choice details{border-top:1px solid var(--line);padding-top:.55rem}
+.choice details p{margin-top:.4rem}
+.num{font:600 .84rem var(--code);margin-right:.45rem}
+.step .hint{margin:.2rem 0;color:var(--ink)}
+
+
+/* This supplement keeps the paper, type scale and reading rhythm of reader.css. */
+:root{--fern:#e9eee3;--soft:#fffdf6}
+.skip{position:fixed;left:1rem;top:-10rem;padding:.4rem .85rem;background:var(--soft);z-index:10}
+.skip:focus{top:.5rem}
+.prose{max-width:58rem}
+header .nav{gap:.2rem 1.14rem}
+h1{font-size:clamp(1.95rem,4.25vw,2.9rem)}
+main>section p+p,main>section>p+ul,main>section>p+ol,details p+p{margin-top:.64rem}
+.hero .lead{max-width:43rem}
+.hero .links{margin:1rem 0 .18rem}
+.hero .links .primary{padding:.52rem .96rem}
+.ref,.mono,.label{font-family:var(--code);overflow-wrap:anywhere}
+section,dl,summary,dd,li,nav,div,select,button,pre,a{min-width:0;overflow-wrap:anywhere}
+dl>div{grid-template-columns:minmax(10.8rem,1fr) minmax(0,2.75fr)}
+dl.start-list>div{grid-template-columns:12.1rem minmax(0,1fr);padding:.9rem 0}
+.start-list dt a.mono{font-size:1.04rem}
+summary{line-height:1.68}
+summary:focus-visible,select:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+summary:hover{color:var(--terra)}
+a[target="_blank"]{text-underline-offset:.3em}
+.spread,.file,.fn{border-top:1px solid var(--line);margin:0;padding:0}
+.spread>summary,.file>summary,.fn>summary{padding:.78rem .12rem}
+.spread[open],.file[open]{padding-bottom:.95rem}
+.spread>summary{font-size:1rem}
+.spread[open]>summary,.file[open]>summary{color:var(--terra)}
+.spread:target>summary,.file:target>summary,.fn:target>summary,dt span:target{background:var(--fern);box-shadow:inset 3px 0 var(--green);padding-left:.6rem}
+.spread dl{margin-top:.6rem}
+:target{scroll-margin-top:.5rem}
+.trace{padding-left:1.6rem;font-size:1rem}
+.trace li{margin:.25rem 0}
+.subcount,.num,.numsmall{font:500 .84rem/1.66 var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
+.num{font:600 .88rem/1.75 var(--code);color:var(--terra)}
+.numsmall{font:.81rem/1.75 var(--code)}
+.subcount{margin-left:.45rem}
+.stars{font:.85rem/1.5 var(--ui);color:var(--terra);white-space:nowrap;letter-spacing:.025rem}
+.file>summary,.fn>summary{list-style:none;display:grid;grid-template-columns:1rem 2rem minmax(0,1.24fr) minmax(0,1fr) auto;gap:.35rem .6rem;align-items:baseline}
+.file>summary::-webkit-details-marker,.fn>summary::-webkit-details-marker{display:none}
+.fn>summary{padding:.44rem .25rem;grid-template-columns:.8rem 2.3rem minmax(0,1fr) auto auto}
+.file>summary::before,.fn>summary::before{content:"＋";font-family:var(--ui);color:var(--green);font-size:.9rem}
+.file[open]>summary::before,.fn[open]>summary::before{content:"−"}
+.file>summary code{font-size:1rem}
+.file[open]>summary{border-bottom:1px solid var(--line);background:var(--tint)}
+.file>summary .subcount,.fn>summary .subcount{font-variant-numeric:tabular-nums;white-space:normal}
+.file-read{margin:.85rem 0 1.2rem}
+.file-read p{margin-bottom:.36rem}
+.fn>summary code{font:.94rem/1.5 var(--code)}
+.fn[open]{border-top:2px solid var(--green)}
+.fn[open]>summary{background:var(--fern)}
+.fn-info{padding:.7rem 0 1.35rem}
+.fn-info>.links{margin-top:0}
+.fn-info h3{font-size:1.15rem}
+.fn-info p,.file-read p{font-size:.99rem}
+.part{border-left:2px solid var(--line);margin:1rem 0;padding:.22rem 0 .32rem 1rem}
+.part[data-star="5"]{border-color:var(--terra)}
+.part h3{margin-top:0}
+.part summary,.fn-info details summary{font-size:.9rem}
+.part:target{background:var(--tint)}
+.pins a{display:inline}
+.pins li{padding:.45rem 0;font: .88rem/1.72 var(--ui)}
+.pins li a{font-family:var(--code)}
+.lite{display:flex;align-items:baseline;gap:.1rem .95rem;flex-wrap:wrap;font:.88rem/1.68 var(--ui);margin:.58rem 0}
+.lite a{font-family:var(--code);display:inline-block;max-width:100%}
+.toolbar{padding:.65rem 0 .75rem;font:600 .89rem/1.7 var(--ui)}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem .92rem}
+.filters label{display:block;min-width:0}
+.filters label.query{grid-column:span 2}
+.filters select,.filters input{color:var(--ink);background:var(--soft);max-width:100%;width:100%;font:400 .92rem/1.6 var(--ui);border:1px solid #939a8d;border-radius:.18rem;height:2.5rem;margin-top:.2rem;padding:0 .43rem}
+.toolbar button{font-weight:600;min-height:2.19rem}
+.results{margin:.7rem 0 0;border-block:1px solid var(--line);padding:.55rem .4rem;color:var(--green);font:600 .94rem/1.78 var(--ui);background:var(--tint);font-variant-numeric:tabular-nums}
+.results b{color:var(--terra)}
+.tools{gap:.5rem .66rem}
+.controls{display:flex;gap:.35rem .86rem;flex-wrap:wrap}
+.liveinfo{color:var(--muted);font:.86rem/1.72 var(--ui)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem;list-style:none;padding:0}
+.split li{border-top:1px solid var(--line);padding:.42rem 0;font-size:.94rem}
+.inset{margin:.7rem 0;border-left:3px solid var(--green);padding:.2rem .85rem}
+.verdict,.key{font:600 .87rem/1.63 var(--ui);color:var(--terra)}
+.key{min-width:3.1rem;display:inline-block;font-family:var(--code)}
+.spread[open]>.inset{margin-top:.15rem}
+.booknote{color:var(--muted);font:.88rem/1.7 var(--ui);margin:.8rem 0}
+.foldfoot{margin-top:1rem}
+.float-tools{position:sticky;bottom:.35rem;z-index:2;display:flex;gap:.7rem;justify-content:flex-end;pointer-events:none}
+.float-tools a{background:var(--soft);border:1px solid var(--line);padding:.26rem .6rem;font:600 .86rem/1.7 var(--ui);text-decoration:none;pointer-events:auto;box-shadow:0 2px 6px #202c2a0c}
+@media(max-width:54rem){
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .file>summary{grid-template-columns:.9rem 1.85rem minmax(0,1fr) auto}
+ .file>summary .about-file{grid-area:2/3/3/-1;color:var(--muted);font-size:.84rem}
+ .file>summary code{font-size:.92rem}.file>summary .subcount{font-size:.78rem}
+ .fn>summary{column-gap:.33rem}
+ .part{padding-left:.7rem}
+}
+@media(max-width:44rem){
+ .wrap{padding-top:.58rem}.wrap .nav{column-gap:1rem;row-gap:0}
+ .nav a{padding:.06rem 0 .24rem}.brand{display:block;width:100%}
+ dl>div,dl.start-list>div,.split{grid-template-columns:minmax(0,1fr)}
+ .subcount{display:block;margin-left:0}
+ .file>summary{grid-template-columns:.72rem 1.7rem minmax(0,1fr);gap:.1rem .52rem}
+ .file>summary .about-file{grid-area:2/3/3/4}.file>summary .subcount{grid-area:3/3/4/4}
+ .fn>summary{grid-template-columns:.72rem 1.86rem minmax(0,1fr);gap:.1rem .45rem}
+ .fn>summary code{font-size:.88rem}.fn>summary .stars{grid-area:2/3/3/4;font-size:.72rem}
+ .fn>summary .subcount{grid-area:3/3/4/4;font-size:.78rem}
+ .file>.file-read{padding-left:.12rem}
+ .filters{gap:.55rem}.filters input,.filters select{font-size:1rem}
+ .part h3{font-size:1.05rem}
+ .tools button{min-height:2.55rem}
+ .hero .links{column-gap:1rem}
+}
+@media print{
+ .toolbar,.float-tools,.skip,.tools,.controls{display:none!important}
+ .spread>summary,.fn>summary,.file>summary{break-after:avoid}
+ .part,.trace li,dl>div{break-inside:avoid}.hero{padding-top:.7rem}
+}
+
+.file>summary .num,.fn>summary .numsmall{margin:0;white-space:nowrap;overflow-wrap:normal}
+.part.focused{background:var(--tint)}
+#advanced>.filters{padding-block:.4rem}
+.float-tools{right:.7rem;position:fixed;bottom:1.2rem}
+@media(max-width:64rem){
+ .float-tools{right:.1rem;bottom:.45rem}
+ .float-tools a{font-size:.75rem;opacity:.95;padding:.1rem .36rem}
+}
+@media(max-width:44rem){
+ header .nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1.1rem;row-gap:.23rem}
+ header .nav a{padding-block:.25rem;text-align:center}
+ .toolbar>.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.55rem}
+ .toolbar>.tools #restore{grid-column:1/-1}
+ .hero .links{display:flex;align-items:center;flex-wrap:wrap;gap:.48rem 1.2rem}
+ .hero .links .primary{width:100%;text-align:center}
+ .file>summary .num{font-size:.83rem}
+ .fn>summary{padding:.72rem .12rem}
+ .fn>summary .subcount{grid-area:2/3/3/4;margin-left:5.3rem;align-self:baseline}
+ .fn>summary .stars{grid-area:2/3/3/4;align-self:baseline;justify-self:start}
+}
+
+.fn .label{color:var(--muted);font:.78rem/1.65 var(--ui)}
+.fn .label:empty{display:none}
+.statline{display:flex;gap:.1rem 1rem;flex-wrap:wrap;font:.85rem/1.72 var(--ui);color:var(--muted)}
+.statline span{white-space:nowrap}
+</style></head>
+<body id="top" data-page="lab">
+<a class="skip" href="#reading">跳至正文</a><header><div class="wrap">
+<a class="brand" href="index.html"><b>AI Learning</b>　第一篇最终版</a><nav class="nav" aria-label="篇内导航"><a href="index.html">开篇</a><a href="map.html">业务地图</a><a href="source.html">源码指南</a><a href="lab.html" aria-current="page">原仓验证</a><a href="skills.html">能力缺口</a><a href="verify.html">独立验收</a></nav>
+</div></header><main id="reading" class="prose"><div class="hero">
+<div class="eyebrow">DS4　/　04　·　从测试到实际行为</div><h1>原仓验证</h1><p class="lead">上游已经准备了能运行的脚本与 C 测试。先复核工具实际做了什么，再从测试断点追到业务函数。</p><div class="links"><a href="#build">构建条件</a><a href="#api">12＋1 个原仓用例</a><a href="#runs">15 组运行</a><a href="#frames">断点与调用栈</a><a href="#pending">仍缺条件</a></div></div>
+<section id="build"><h2>先确认这条路径能跑</h2><p>本轮用原仓固定提交、Linux CPU 构建、可用的 libcurl 开发库与 pkg-config、Python 3、C 编译器和 make。先核对提交，在隔离的临时工作区运行。脚本使用自己的本地响应端，测试会写临时文件。无需模型权重或真实账户。</p><pre><code>git rev-parse HEAD
+# 18495dccf94a1f15c5e3442437dcfc01f1649859
+pkg-config --modversion libcurl
+make cpu
+python3 tests/test_agent_api.py</code></pre><p>保持 <code>DS4_AGENT_LOCAL_MODEL</code> 未设置。这样运行的是本轮复核过的无本地权重交互分支。检查输出中的每个用例和退出状态。不要给 Python 开启优化模式，脚本使用断言。缺少 libcurl 时，二进制可能仍能构建，但远程入口不可用。切换构建条件时使用新的干净工作区。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/Makefile" class="ref">原仓 Makefile</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L132-L184" class="ref">原仓输入与断言</a><a href="source.html#e0052" class="mono">关闭传输时的路径</a></div><details><summary>继续构建原仓前端测试与调试目标</summary><p>标准 CPU 构建只负责五个程序。下面的上游测试目标还会构建单独的测试程序，执行服务端、Agent 和网页恢复检查。命令按本次 Linux 环境列出。</p><pre><code>make -j3 CORE_OBJS=&#x27;$(CPU_CORE_OBJS)&#x27; DS4_LINK=cc DS4_LINK_LIBS=&#x27;-lm -pthread&#x27; CFLAGS=&#x27;-O2 -g -march=native -Wall -Wextra -std=c99 -D_GNU_SOURCE -fno-finite-math-only -DDS4_NO_GPU&#x27; test-frontends</code></pre><p>要跟断点时，另取相同提交的干净副本，以低优化的计数配置构建。先备好 GDB，再按后面的具体原测试设置断点。</p><pre><code>make -j3 CORE_OBJS=&#x27;$(CPU_CORE_OBJS)&#x27; DS4_LINK=&#x27;cc --coverage&#x27; DS4_LINK_LIBS=&#x27;-lm -pthread&#x27; CFLAGS=&#x27;-O0 -g --coverage -march=native -Wall -Wextra -std=c99 -D_GNU_SOURCE -fno-finite-math-only -DDS4_NO_GPU&#x27; cpu ds4_agent_test ds4_test</code></pre><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/Makefile#L1492-L1522" class="ref">前端测试目标</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L343-L345" class="ref">交互测试分支</a></div></details><details><summary>本轮实测环境与限制</summary><p>两次空白无盘虚拟机，4 vCPU、4 GiB 锁定内存，只有回环网络，普通用户执行。Alpine 3.22.8、GCC 14.2.0、libcurl 8.14.1、Python 3.12.16。全新重建时，五个普通前端程序的二进制指纹与首次一致。</p>
+<p>另用关闭远程依赖的构建作对照，入口返回 1 并提示重新构建。这个对照未计入主计数。计数构建与普通构建分别运行。服务端日志包含时间，原始摘要有差异，复跑剔除时间前缀后其余输出相同。</p>
+<p>所有结论限助手的本轮环境。没有新的演示程序、外部真实模型或个人独立复测。</p></details></section><section id="api"><h2>工具调用写进文件了吗？</h2><p>前 12 项逐一调用原版 <code>ds4-agent</code>。最后一项在伪终端中验证交互。替身给出模型响应，只能用来判断宿主行为。</p><dl class=""><div><dt><span class="mono" id="case-tools">tools</span></dt><dd><b>四笔调用、文件内容与图像回填</b><br>文件内容、四个调用 ID、图像与历史均符合断言<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L84-L101" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L158-L170" class="ref">原断言</a><a href="source.html#e0025" class="mono">api_calls</a><a href="source.html#e0034" class="mono">api_validate</a><a href="source.html#e0042" class="mono">api_execute</a><a href="source.html#e0045" class="mono">api_turn</a></span></dd></div><div><dt><span class="mono" id="case-usage_finish">usage_finish</span></dt><dd><b>用量和结束信息同时到达时保留工具结果</b><br>文件内容、四个调用 ID、图像与历史均符合断言<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L103-L116" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L158-L170" class="ref">原断言</a><a href="source.html#e0028" class="mono">api_chunk</a><a href="source.html#e0034" class="mono">api_validate</a><a href="source.html#e0042" class="mono">api_execute</a></span></dd></div><div><dt><span class="mono" id="case-compact">compact</span></dt><dd><b>压缩交接与单次记号</b><br>压缩后保留交接内容，标记仅写一次<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L60-L75" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L171-L177" class="ref">原断言</a><a href="source.html#e0043" class="mono">api_compact</a><a href="source.html#e0045" class="mono">api_turn</a></span></dd></div><div><dt><span class="mono" id="case-conflict">conflict</span></dt><dd><b>同一响应先后给出冲突的结束原因</b><br>程序非零退出，目标文件未创建<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L103-L116" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L180-L181" class="ref">原断言</a><a href="source.html#e0028" class="mono">api_chunk</a></span></dd></div><div><dt><span class="mono" id="case-late_text">late_text</span></dt><dd><b>结束后才来的文本</b><br>程序非零退出，目标文件未创建<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L103-L116" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L180-L181" class="ref">原断言</a><a href="source.html#e0028" class="mono">api_chunk</a><a href="source.html#e0035" class="mono">api_complete</a></span></dd></div><div><dt><span class="mono" id="case-late_call">late_call</span></dt><dd><b>结束后才来的调用</b><br>程序非零退出，目标文件未创建<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L103-L116" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L180-L181" class="ref">原断言</a><a href="source.html#e0028" class="mono">api_chunk</a><a href="source.html#e0035" class="mono">api_complete</a></span></dd></div><div><dt><span class="mono" id="case-length">length</span></dt><dd><b>生成达到长度限额</b><br>程序非零退出，目标文件未创建<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L99-L101" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L180-L181" class="ref">原断言</a><a href="source.html#e0034" class="mono">api_validate</a></span></dd></div><div><dt><span class="mono" id="case-disconnect">disconnect</span></dt><dd><b>连接中断</b><br>程序非零退出，目标文件未创建<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L95-L101" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L180-L181" class="ref">原断言</a><a href="source.html#e0030" class="mono">api_receive</a><a href="source.html#e0035" class="mono">api_complete</a><a href="source.html#e0034" class="mono">api_validate</a></span></dd></div><div><dt><span class="mono" id="case-missing_done">missing_done</span></dt><dd><b>缺少完整结束事件</b><br>程序非零退出，目标文件未创建<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L101-L116" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L180-L181" class="ref">原断言</a><a href="source.html#e0029" class="mono">api_line</a><a href="source.html#e0034" class="mono">api_validate</a><a href="source.html#e0035" class="mono">api_complete</a></span></dd></div><div><dt><span class="mono" id="case-malformed">malformed</span></dt><dd><b>工具参数片段畸形</b><br>程序非零退出，目标文件未创建<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L92-L98" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L180-L181" class="ref">原断言</a><a href="source.html#e0025" class="mono">api_calls</a><a href="source.html#e0034" class="mono">api_validate</a></span></dd></div><div><dt><span class="mono" id="case-error">error</span></dt><dd><b>模拟拒绝响应</b><br>程序非零退出，目标文件未创建，同时报告模拟拒绝<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L52-L54" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L180-L183" class="ref">原断言</a><a href="source.html#e0035" class="mono">api_complete</a></span></dd></div><div><dt><span class="mono" id="case-plain">plain</span></dt><dd><b>普通完整响应</b><br>程序返回 0 并给出预期正文<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L55-L58" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L178-L179" class="ref">原断言</a><a href="source.html#e0028" class="mono">api_chunk</a><a href="source.html#e0034" class="mono">api_validate</a></span></dd></div><div><dt><span class="mono" id="case-interactive">interactive</span></dt><dd><b>真实伪终端，远程会话编辑、压缩、重置与退出</b><br>无本地模型模式通过<br><span class="lite"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L76-L83" class="ref">模拟输入</a><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L187-L340" class="ref">原断言</a><a href="source.html#e0045" class="mono">api_turn</a><a href="source.html#e0043" class="mono">api_compact</a></span></dd></div></dl><p class="note">每个用例后的函数给出阅读方向。同一组计数没有拆到每个输入。<code>conflict</code> 故意给出冲突的结束原因。调用编号重复的判断另见 <a href="source.html#e0034" class="mono">api_validate</a>，该用例没有直接验证编号冲突。压缩后只写一次标记也无法证明并发幂等。</p><div class="links"><a href="source.html#first">回到 4 个关键函数</a><a href="verify.html#S-03">看独立幂等要求</a></div></section><section id="runs"><h2>15 组原仓运行分别证明什么？</h2><p>命令按原仓根目录给出。先备好对应构建目标，部分脚本另需 Python 包、伪终端或 Bash。上面的 API 脚本算一组。附属的七份 Python 脚本另有 62 个用例，不累加为 62 个应用闭环。</p><details id="run-api" class="spread"><summary><strong>远程行动轮与工具回填</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>python3 tests/test_agent_api.py</code></pre><p>原脚本起本地模型替身，驱动原版 ds4-agent。12 种输入和伪终端交互都通过，核文件内容、4 笔回填 ID、截断拒绝和压缩后的标记。</p><p class="note">没有外部真实模型。未指定本地权重，不证明跨引擎往返或幂等。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_api.py#L132" class="ref">上游入口</a><a href="source.html#run-api">查看本组命中的业务区段</a><a href="map.html#T85">远程行动轮、工具结果与压缩</a><a href="map.html#T84">从任意字节片段恢复一批工具请求</a><a href="map.html#T83">消息历史、图像与请求预算</a><a href="map.html#T82">远程模型连接、进度与取消</a><a href="map.html#T86">本地与远程会话切换</a><a href="map.html#T4">工具分派与观察提交</a><a href="map.html#T93">人工确认与迟到答复</a></div></details><details id="run-agent" class="spread"><summary><strong>本地工具与会话单元</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./ds4_agent_test</code></pre><p>默认 C 测试和内嵌套件正常结束。可追文本分片、工具观察、文件编辑、后台工作、压缩片段与重复轮计数。</p><p class="note">单元直接进入处理函数，不能证明本地模型驱动了完整一轮。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1559" class="ref">上游入口</a><a href="source.html#run-agent">查看本组命中的业务区段</a><a href="map.html#T6">工具语法与参数组装</a><a href="map.html#T10">增量预览的边界</a><a href="map.html#T4">工具分派与观察提交</a><a href="map.html#T5">上下文压缩和尾部保留</a><a href="map.html#T13">编辑预检与版本保护</a><a href="map.html#T16">后台命令的生命周期</a><a href="map.html#T87">跨回合重复检测与退出</a><a href="map.html#T94">线程消息、取消与用户队列</a></div></details><details id="run-server" class="spread"><summary><strong>服务端协议和状态</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./ds4_test --server</code></pre><p>以 --server 运行，查槽位调度、停止串、工具解析、运行中取消与缓存兼容。故意超时的 29 和 51 字节记录均在。</p><p class="note">没有启动带权重的常驻推理服务。请求内生成与真实并发吞吐另验。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7491" class="ref">上游入口</a><a href="source.html#run-server">查看本组命中的业务区段</a><a href="map.html#T21">槽位复用与排队</a><a href="map.html#T25">连接、取消与释放</a><a href="map.html#T28">多种服务请求的归一化</a><a href="map.html#T29">从模型输出恢复工具结构</a><a href="map.html#T30">停止串、字节尾部与用量</a><a href="map.html#T31">三类客户端的流式交付</a><a href="map.html#T24">磁盘前缀与缓存淘汰</a></div></details><details id="run-web" class="spread"><summary><strong>浏览器目标恢复</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>python3 tests/test_web_recovery.py ./tests/test_web_recovery</code></pre><p>原脚本联动本地响应端与 C 工具，核目标建立和恢复。</p><p class="note">确认等待函数没有因此得到实测。外部浏览器、用户审批和实际网页另证。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_web_recovery.py#L71" class="ref">上游入口</a><a href="source.html#run-web">查看本组命中的业务区段</a><a href="map.html#T15">网页工具与页面读取</a></div></details><details id="run-session" class="spread"><summary><strong>会话状态与消息拼接</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./tests/test_session_state</code></pre><p>原程序正常退出。可核同一文本观察在不同构造路径中的表示。</p><p class="note">有限的状态检查不能证明跨进程恢复或副作用对账。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_session_state.c#L1006" class="ref">上游入口</a><a href="source.html#run-session">查看本组命中的业务区段</a><a href="map.html#T38">消息到词元的应用接口</a><a href="map.html#T60">会话同步与前缀失效</a><a href="map.html#T61">会话快照的调用接口</a></div></details><details id="run-prefix" class="spread"><summary><strong>提示前缀</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./tests/test_prompt_prefix</code></pre><p>原前缀测试通过，检查角色、结构和异常输入。</p><p class="note">未测模型是否遵从指令。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_prompt_prefix.c#L101" class="ref">上游入口</a><a href="source.html#run-prefix">查看本组命中的业务区段</a><a href="map.html#T27">提示模板与输入前缀</a></div></details><details id="run-extract" class="spread"><summary><strong>答案提取与重新判定</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./ds4-eval --self-test-extractors</code></pre><p>原程序的提取器自检成功，含带干扰项的格式和重判路径。</p><p class="note">自检用原仓预置文本，不能核业务动作是否真的完成。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_eval.c#L3847" class="ref">上游入口</a><a href="source.html#run-extract">查看本组命中的业务区段</a><a href="map.html#T76">题库、提取与复判</a></div></details><details id="run-cases" class="spread"><summary><strong>题目合法性</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./ds4-eval --validate-cases</code></pre><p>校验 92 个核心条目和 50 个困难条目。12 个快速检查属于困难集合。</p><p class="note">没有实际作答。计数不能当作模型得分，也不证明数据集隔离。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_eval.c#L4752" class="ref">上游入口</a><a href="source.html#run-cases">查看本组命中的业务区段</a><a href="map.html#T76">题库、提取与复判</a></div></details><details id="run-term" class="spread"><summary><strong>终端交互与工具展示</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>python3 tests/ds4_agent_terminal_test.py ./ds4_agent_test</code></pre><p>伪终端检查通过，含三种工具格式、四种列宽、输入和刷新。</p><p class="note">使用测试程序，终端通过不等于真实模型或业务成功。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_terminal_test.py#L190" class="ref">上游入口</a><a href="source.html#run-term">查看本组命中的业务区段</a><a href="map.html#T19">交互进度与可见状态</a><a href="map.html#T90">交互事件与输入归属</a><a href="map.html#T10">增量预览的边界</a><a href="map.html#T94">线程消息、取消与用户队列</a></div></details><details id="run-gpu" class="spread"><summary><strong>设备预算参数</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./tests/test_gpu_args</code></pre><p>原参数与布局检查通过。</p><p class="note">仅核解析和显示，未测 GPU。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_gpu_args.c#L24" class="ref">上游入口</a><a href="source.html#run-gpu">查看本组命中的业务区段</a><a href="map.html#T80">设备选择和后端选项</a></div></details><details id="run-memory" class="spread"><summary><strong>Linux 系统内存指标</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./tests/test_linux_memory</code></pre><p>原输入解析测试通过。</p><p class="note">不能由该值推断部署峰值。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_linux_memory.c#L16" class="ref">上游入口</a><a href="source.html#run-memory">查看本组命中的业务区段</a><a href="map.html#T91">资源观测与运行信息</a></div></details><details id="run-quality" class="spread"><summary><strong>参照记录与质量指标</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./tests/test_quality_api</code></pre><p>原测试通过，核参照记录解析、首选项比较和续接预填安排。</p><p class="note">本地测试数据不能作为真实模型分布的独立质量结论。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_quality_api.c#L166" class="ref">上游入口</a><a href="source.html#run-quality">查看本组命中的业务区段</a><a href="map.html#T98">参照输出与质量比较</a></div></details><details id="run-image" class="spread"><summary><strong>输入图像解码</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./tests/test_image_decode</code></pre><p>上游图像测试返回成功，保留格式读取、解码及失败处理的应用交接。</p><p class="note">涉及的像素计算与补丁算法不计入第一篇，图像工具能读文件也不证明跨模态理解。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_image_decode.c#L108" class="ref">上游入口</a><a href="source.html#run-image">查看本组命中的业务区段</a><a href="map.html#T46">图像输入与模型交接</a></div></details><details id="run-cli" class="spread"><summary><strong>命令行输出边界</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>./tests/test_deepseek41_cli</code></pre><p>原脚本的 C 入口无参数运行，验证思考内容显示边界。</p><p class="note">入口在加载模型以前返回。未执行带模型分支。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_deepseek41_cli.c#L27" class="ref">上游入口</a><a href="source.html#run-cli">查看本组命中的业务区段</a><a href="map.html#T79">命令行生成与多轮交互</a></div></details><details id="run-args" class="spread"><summary><strong>五个程序的设备输入</strong>　<span class="subcount">两种构建均返回 0</span></summary><pre><code>bash tests/test_gpu_args_cli.sh</code></pre><p>原仓脚本报告 92 项通过，0 项失败，涉及五个前端的命令行。</p><p class="note">五个 main 有计数不代表五次实际模型加载，参数检查与推理须分开。</p><div class="links"><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_gpu_args_cli.sh#L1" class="ref">上游入口</a><a href="source.html#run-args">查看本组命中的业务区段</a><a href="map.html#T80">设备选择和后端选项</a><a href="map.html#T89">部署选项与可用性边界</a></div></details><details><summary>理解执行计数</summary><p>另以低优化的 GCC 覆盖构建对 15 组分别计量，共 107 个对象。程序退出后比对两种报告的文件和行号，按物理位置求并集。不同测试可能命中同一行，同组命中也不能证明某个输入触发了全部路径。</p><p>1,009 个入选定义至少有一个命中行。其中 858 个可从同一组的原仓入口沿静态关系找到路线。只有下列实际停下并核过调用栈的个案，才给出动态帧证据。</p></details></section><section id="frames"><h2>从测试跟到业务函数</h2><p>21 组使用测试入口与业务入口两个断点，保留 95 个实际栈帧。问题按本次核验编号查阅，编号不连续。上游测试函数和应用实现分开计量。</p><details id="D01" class="spread"><summary><span class="num">D01</span>分块输入带路径的 DSML 调用</summary><p><b>观察点</b>　看 p.state 到 DONE，p.calls.len 为 1，名称为 read，路径正确。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1589" class="ref">tests/ds4_agent_test.c · 1589</a></li><li><code>ds4_agent_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8796" class="ref">ds4_agent.c · 8796</a></li><li><code>test_agent_dsml_stream_tool_call_chunked</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8551" class="ref">ds4_agent.c · 8551</a></li><li><code>agent_test_stream_capture</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8179" class="ref">ds4_agent.c · 8179</a></li><li><a href="source.html#f0452" class="mono">agent_stream_text</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L4792" class="ref">ds4_agent.c · 4792</a></li><li><a href="source.html#f0443" class="mono">agent_stream_feed_dsml_byte</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L4499" class="ref">ds4_agent.c · 4499</a></li><li><a href="source.html#f0354" class="mono">agent_dsml_feed</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L2595" class="ref">ds4_agent.c · 2595</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8543-L8568" class="ref">test_agent_dsml_stream_tool_call_chunked</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0354" class="mono">agent_dsml_feed</a>　<a href="source.html#f0354">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_agent_dsml_stream_tool_call_chunked
+run
+break agent_dsml_feed
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D02" class="spread"><summary><span class="num">D02</span>推理区内出现形似工具调用的文本</summary><p><b>观察点</b>　观察 p.calls.len 为 0，显示忽略提示，不把原标签作为行动发出。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1589" class="ref">tests/ds4_agent_test.c · 1589</a></li><li><code>ds4_agent_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8794" class="ref">ds4_agent.c · 8794</a></li><li><code>test_agent_glm_stream_ignores_tool_inside_think</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8481" class="ref">ds4_agent.c · 8481</a></li><li><code>agent_test_stream_capture</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8179" class="ref">ds4_agent.c · 8179</a></li><li><a href="source.html#f0452" class="mono">agent_stream_text</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L4743" class="ref">ds4_agent.c · 4743</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8473-L8494" class="ref">test_agent_glm_stream_ignores_tool_inside_think</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0452" class="mono">agent_stream_text</a>　<a href="source.html#f0452">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_agent_glm_stream_ignores_tool_inside_think
+run
+break agent_stream_text
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D03" class="spread"><summary><span class="num">D03</span>已有词元 42，插入无效图像观察</summary><p><b>观察点</b>　检查 fits 返回 -1，count 仍为 -1，原记录仍只含 42，错误指向图像观察。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1596" class="ref">tests/ds4_agent_test.c · 1596</a></li><li><code>test_observation_error_is_not_context_exhaustion</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L972" class="ref">tests/ds4_agent_test.c · 972</a></li><li><a href="source.html#f0304" class="mono">agent_tool_observation_fits</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L10374" class="ref">ds4_agent.c · 10374</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L962-L979" class="ref">test_observation_error_is_not_context_exhaustion</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0304" class="mono">agent_tool_observation_fits</a>　<a href="source.html#f0304">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_observation_error_is_not_context_exhaustion
+run
+break agent_tool_observation_fits
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D04" class="spread"><summary><span class="num">D04</span>压缩边界附近有尚未完整的工具字节或图像跨度</summary><p><b>观察点</b>　比较需要向前查看的状态和图像边界，确认安全切点随状态改变。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1594" class="ref">tests/ds4_agent_test.c · 1594</a></li><li><code>test_compaction_boundaries</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1081" class="ref">tests/ds4_agent_test.c · 1081</a></li><li><a href="source.html#f0311" class="mono">agent_compact_tail_boundary</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L10482" class="ref">ds4_agent.c · 10482</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1058-L1153" class="ref">test_compaction_boundaries</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0311" class="mono">agent_compact_tail_boundary</a>　<a href="source.html#f0311">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_compaction_boundaries
+run
+break agent_compact_tail_boundary
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D06" class="spread"><summary><span class="num">D06</span>保存前后各恢复一次，再检查两份日志</summary><p><b>观察点</b>　保存前查不到检查点，保存后恢复到第 1 轮，恢复路径与原路径分离。继续读截断后的恢复。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1599" class="ref">tests/ds4_agent_test.c · 1599</a></li><li><code>test_chatlog</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L253" class="ref">tests/ds4_agent_test.c · 253</a></li><li><a href="source.html#f0773" class="mono">chatlog_restore</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L5099" class="ref">ds4_agent.c · 5099</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L206-L289" class="ref">test_chatlog</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0773" class="mono">chatlog_restore</a>　<a href="source.html#f0773">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_chatlog
+run
+break chatlog_restore
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D07" class="spread"><summary><span class="num">D07</span>在临时文件上检查替换、原内容保护和元数据</summary><p><b>观察点</b>　检查写入受阻时读回的字节仍与原值一致，再核替换后的权限及扩展属性。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1597" class="ref">tests/ds4_agent_test.c · 1597</a></li><li><code>test_atomic_file_tools</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L39" class="ref">tests/ds4_agent_test.c · 39</a></li><li><code>test_write_file</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L28" class="ref">tests/ds4_agent_test.c · 28</a></li><li><a href="source.html#f0511" class="mono">agent_replace_file</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L7695" class="ref">ds4_agent.c · 7695</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L31-L101" class="ref">test_atomic_file_tools</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0511" class="mono">agent_replace_file</a>　<a href="source.html#f0511">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_atomic_file_tools
+run
+break agent_replace_file
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D09" class="spread"><summary><span class="num">D09</span>后台命令运行期间不轮询，随后读取状态和大量输出</summary><p><b>观察点</b>　查 timed_out、退出状态及 job 字节数。2,097,152 字节的输出只在观察里保留有限尾部。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1601" class="ref">tests/ds4_agent_test.c · 1601</a></li><li><code>test_background_jobs</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L372" class="ref">tests/ds4_agent_test.c · 372</a></li><li><a href="source.html#f0614" class="mono">agent_bash_observation</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L9756" class="ref">ds4_agent.c · 9756</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L355-L443" class="ref">test_background_jobs</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0614" class="mono">agent_bash_observation</a>　<a href="source.html#f0614">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_background_jobs
+run
+break agent_bash_observation
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D10" class="spread"><summary><span class="num">D10</span>把工具声明、客户端系统文本和用户请求拼成提示</summary><p><b>观察点</b>　核对 tools、client、user_m 都能找到，工具说明位于系统文本前，用户内容在其后。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7540" class="ref">tests/ds4_test.c · 7540</a></li><li><code>test_run_entry</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7477" class="ref">tests/ds4_test.c · 7477</a></li><li><code>test_server_unit_group</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7387" class="ref">tests/ds4_test.c · 7387</a></li><li><code>ds4_server_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L23649" class="ref">ds4_server.c · 23649</a></li><li><code>test_render_chat_prompt_text_renders_tools_before_system</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L18904" class="ref">ds4_server.c · 18904</a></li><li><a href="source.html#f1246" class="mono">render_chat_prompt_text</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L3717" class="ref">ds4_server.c · 3717</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L18889-L18915" class="ref">test_render_chat_prompt_text_renders_tools_before_system</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f1246" class="mono">render_chat_prompt_text</a>　<a href="source.html#f1246">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_test --server
+break test_render_chat_prompt_text_renders_tools_before_system
+run
+break render_chat_prompt_text
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D11" class="spread"><summary><span class="num">D11</span>新请求和原槽位没有共享前缀，另有空闲槽</summary><p><b>观察点</b>　检查 slots[1].assigned 指向当前任务、busy 为真，槽 0 未分配且队列已取空。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7540" class="ref">tests/ds4_test.c · 7540</a></li><li><code>test_run_entry</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7477" class="ref">tests/ds4_test.c · 7477</a></li><li><code>test_server_unit_group</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7387" class="ref">tests/ds4_test.c · 7387</a></li><li><code>ds4_server_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L23638" class="ref">ds4_server.c · 23638</a></li><li><code>test_dispatch_routes_alien_request_to_empty_slot</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L17052" class="ref">ds4_server.c · 17052</a></li><li><a href="source.html#f0860" class="mono">dispatch_jobs_locked</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L15179" class="ref">ds4_server.c · 15179</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L17031-L17063" class="ref">test_dispatch_routes_alien_request_to_empty_slot</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0860" class="mono">dispatch_jobs_locked</a>　<a href="source.html#f0860">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_test --server
+break test_dispatch_routes_alien_request_to_empty_slot
+run
+break dispatch_jobs_locked
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D12" class="spread"><summary><span class="num">D12</span>客户端在任务已运行时取消</summary><p><b>观察点</b>　取消后 j.done 仍为假，slot.running 仍指向 j。由工作方完成后才能置为完成。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7540" class="ref">tests/ds4_test.c · 7540</a></li><li><code>test_run_entry</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7477" class="ref">tests/ds4_test.c · 7477</a></li><li><code>test_server_unit_group</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7387" class="ref">tests/ds4_test.c · 7387</a></li><li><code>ds4_server_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L23773" class="ref">ds4_server.c · 23773</a></li><li><code>test_cancel_running_job_keeps_worker_ownership</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L21994" class="ref">ds4_server.c · 21994</a></li><li><a href="source.html#f1068" class="mono">server_cancel_job</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L15557" class="ref">ds4_server.c · 15557</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L21985-L22004" class="ref">test_cancel_running_job_keeps_worker_ownership</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f1068" class="mono">server_cancel_job</a>　<a href="source.html#f1068">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_test --server
+break test_cancel_running_job_keeps_worker_ownership
+run
+break server_cancel_job
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D13" class="spread"><summary><span class="num">D13</span>生成文本中存在不可解析的工具片段</summary><p><b>观察点</b>　检查 recovered、finish、err 和 calls.len。返回可恢复的 stop，同时保留错误，调用数为 0。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7540" class="ref">tests/ds4_test.c · 7540</a></li><li><code>test_run_entry</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7477" class="ref">tests/ds4_test.c · 7477</a></li><li><code>test_server_unit_group</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7387" class="ref">tests/ds4_test.c · 7387</a></li><li><code>ds4_server_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L23712" class="ref">ds4_server.c · 23712</a></li><li><code>test_tool_parse_failure_returns_recoverable_finish</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L20091" class="ref">ds4_server.c · 20091</a></li><li><a href="source.html#f1309" class="mono">parse_generated_message_for_response</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L6926" class="ref">ds4_server.c · 6926</a></li><li><a href="source.html#f1308" class="mono">parse_generated_message_for_response_for_syntax</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L6875" class="ref">ds4_server.c · 6875</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L20077-L20112" class="ref">test_tool_parse_failure_returns_recoverable_finish</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f1308" class="mono">parse_generated_message_for_response_for_syntax</a>　<a href="source.html#f1308">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_test --server
+break test_tool_parse_failure_returns_recoverable_finish
+run
+break parse_generated_message_for_response_for_syntax
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D14" class="spread"><summary><span class="num">D14</span>停止串只到了一部分，随后出现完整 STOP</summary><p><b>观察点</b>　观察 safe、pos 与 len。先释放安全前缀，命中后截掉完整停止串。对读 UTF-8 半字符。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7540" class="ref">tests/ds4_test.c · 7540</a></li><li><code>test_run_entry</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7477" class="ref">tests/ds4_test.c · 7477</a></li><li><code>test_server_unit_group</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7387" class="ref">tests/ds4_test.c · 7387</a></li><li><code>ds4_server_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L23755" class="ref">ds4_server.c · 23755</a></li><li><code>test_stop_list_streaming_holds_and_trims_stop_text</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L21386" class="ref">ds4_server.c · 21386</a></li><li><a href="source.html#f1330" class="mono">stop_list_stream_safe_len</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L1170" class="ref">ds4_server.c · 1170</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L21381-L21396" class="ref">test_stop_list_streaming_holds_and_trims_stop_text</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f1330" class="mono">stop_list_stream_safe_len</a>　<a href="source.html#f1330">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_test --server
+break test_stop_list_streaming_holds_and_trims_stop_text
+run
+break stop_list_stream_safe_len
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D15" class="spread"><summary><span class="num">D15</span>原始工具文本含转义字符，需建立下一次续接的后缀</summary><p><b>观察点</b>　比较解析后的参数与标准化模板，核对实际检查点和下一轮提示的一致性。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7540" class="ref">tests/ds4_test.c · 7540</a></li><li><code>test_run_entry</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7477" class="ref">tests/ds4_test.c · 7477</a></li><li><code>test_server_unit_group</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7387" class="ref">tests/ds4_test.c · 7387</a></li><li><code>ds4_server_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L23720" class="ref">ds4_server.c · 23720</a></li><li><code>test_tool_checkpoint_suffix_is_future_prompt_canonical</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L20305" class="ref">ds4_server.c · 20305</a></li><li><a href="source.html#f0892" class="mono">build_tool_checkpoint_suffix</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L13103" class="ref">ds4_server.c · 13103</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L20270-L20341" class="ref">test_tool_checkpoint_suffix_is_future_prompt_canonical</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0892" class="mono">build_tool_checkpoint_suffix</a>　<a href="source.html#f0892">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_test --server
+break test_tool_checkpoint_suffix_is_future_prompt_canonical
+run
+break build_tool_checkpoint_suffix
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D16" class="spread"><summary><span class="num">D16</span>缓存文本前缀匹配，但存储格式版本已过期</summary><p><b>观察点</b>　核对写入的旧版标记和查找返回，不能把过期负载复用给当前请求。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7540" class="ref">tests/ds4_test.c · 7540</a></li><li><code>test_run_entry</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7477" class="ref">tests/ds4_test.c · 7477</a></li><li><code>test_server_unit_group</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_test.c#L7387" class="ref">tests/ds4_test.c · 7387</a></li><li><code>ds4_server_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L23788" class="ref">ds4_server.c · 23788</a></li><li><code>test_kv_cache_lookup_rejects_stale_payload_abi</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L22489" class="ref">ds4_server.c · 22489</a></li><li><a href="source.html#f1053" class="mono">ds4_kvstore_find_text_prefix</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_kvstore.c#L1214" class="ref">ds4_kvstore.c · 1214</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L22457-L22496" class="ref">test_kv_cache_lookup_rejects_stale_payload_abi</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f1053" class="mono">ds4_kvstore_find_text_prefix</a>　<a href="source.html#f1053">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_test --server
+break test_kv_cache_lookup_rejects_stale_payload_abi
+run
+break ds4_kvstore_find_text_prefix
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D17" class="spread"><summary><span class="num">D17</span>原仓内置带干扰数字和多种答案格式的样例</summary><p><b>观察点</b>　跟随 failed、提取值和 regrade 的状态，严格与宽松匹配分别核对。另查内置题库有效性。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><a href="source.html#f4297" class="mono">main</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_eval.c#L4754" class="ref">ds4_eval.c · 4754</a></li><li><code>run_extractor_self_tests</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_eval.c#L3851" class="ref">ds4_eval.c · 3851</a></li><li><code>regrade_status_self_test_case</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_eval.c#L3826" class="ref">ds4_eval.c · 3826</a></li><li><a href="source.html#f4279" class="mono">regrade_case_outcome</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_eval.c#L3651" class="ref">ds4_eval.c · 3651</a></li><li><a href="source.html#f4269" class="mono">answer_matches</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_eval.c#L3390" class="ref">ds4_eval.c · 3390</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_eval.c#L3847-L4063" class="ref">run_extractor_self_tests</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f4269" class="mono">answer_matches</a>　<a href="source.html#f4269">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4-eval --self-test-extractors
+break run_extractor_self_tests
+run
+break answer_matches
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="D18" class="spread"><summary><span class="num">D18</span>将文本观察通过两条消息构建路径加入上下文</summary><p><b>观察点</b>　比较 actual.len 与 expected.len、词元逐项一致性及拒绝后长度。GPU 条件块另列。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_session_state.c#L1021" class="ref">tests/test_session_state.c · 1021</a></li><li><code>test_text_observations</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_session_state.c#L433" class="ref">tests/test_session_state.c · 433</a></li><li><a href="source.html#f1756" class="mono">ds4_chat_append_message</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4.c#L47885" class="ref">ds4.c · 47885</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_session_state.c#L395-L543" class="ref">test_text_observations</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f1756" class="mono">ds4_chat_append_message</a>　<a href="source.html#f1756">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./tests/test_session_state
+break test_text_observations
+run
+break ds4_chat_append_message
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="E01" class="spread"><summary><span class="num">E01</span>上传中的停顿、持续到来的片段和无流量三种情况</summary><p><b>观察点</b>　检查有进展时继续、真正空闲后取消以及失败说明。回调单测并未真实等待网络超时。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1567" class="ref">tests/ds4_agent_test.c · 1567</a></li><li><code>test_api_idle_timeout</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1544" class="ref">tests/ds4_agent_test.c · 1544</a></li><li><a href="source.html#e0031" class="mono">api_cancel</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent_api.h#L453" class="ref">ds4_agent_api.h · 453</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1540-L1556" class="ref">test_api_idle_timeout</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#e0031" class="mono">api_cancel</a>　<a href="source.html#e0031">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_api_idle_timeout
+run
+break api_cancel
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="E02" class="spread"><summary><span class="num">E02</span>多次相同的工具结果、内容变化与空轮标识</summary><p><b>观察点</b>　比对连续计数的更新和清零。执行器已经做过的动作不因此撤销。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1570" class="ref">tests/ds4_agent_test.c · 1570</a></li><li><code>test_tool_loop</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1478" class="ref">tests/ds4_agent_test.c · 1478</a></li><li><a href="source.html#e0007" class="mono">agent_loop_record_round</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L10254" class="ref">ds4_agent.c · 10254</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1464-L1505" class="ref">test_tool_loop</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#e0007" class="mono">agent_loop_record_round</a>　<a href="source.html#e0007">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_tool_loop
+run
+break agent_loop_record_round
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="E03" class="spread"><summary><span class="num">E03</span>思考中重复与不应改写的区段</summary><p><b>观察点</b>　检查哪些生成状态允许尝试退出重复，哪些应保持原样。只核处理函数。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1571" class="ref">tests/ds4_agent_test.c · 1571</a></li><li><code>test_thinking_loop_scope</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1516" class="ref">tests/ds4_agent_test.c · 1516</a></li><li><a href="source.html#f0632" class="mono">worker_break_thinking_loop</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L11279" class="ref">ds4_agent.c · 11279</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1507-L1537" class="ref">test_thinking_loop_scope</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0632" class="mono">worker_break_thinking_loop</a>　<a href="source.html#f0632">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_thinking_loop_scope
+run
+break worker_break_thinking_loop
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="E04" class="spread"><summary><span class="num">E04</span>同一提示被消耗后再次获取</summary><p><b>观察点</b>　检查提示何时出现、何时返回空及是否混入工具模板。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1589" class="ref">tests/ds4_agent_test.c · 1589</a></li><li><code>ds4_agent_unit_tests_run</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8773" class="ref">ds4_agent.c · 8773</a></li><li><code>test_agent_hints_state</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8723" class="ref">ds4_agent.c · 8723</a></li><li><a href="source.html#f0393" class="mono">agent_hints_note</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L1634" class="ref">ds4_agent.c · 1634</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L8712-L8770" class="ref">test_agent_hints_state</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#f0393" class="mono">agent_hints_note</a>　<a href="source.html#f0393">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_agent_hints_state
+run
+break agent_hints_note
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details><details id="E05" class="spread"><summary><span class="num">E05</span>在带有过去思考内容的尾部选择保留区间</summary><p><b>观察点</b>　检查删除数、保留位置和配对边界。局部清理不证明完整模型压缩。</p><p class="hint">按调用者到被调者排列。帧的行号是调试器停留位置，可能与函数定义起点不同。</p><ol class="trace"><li><code>main</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1593" class="ref">tests/ds4_agent_test.c · 1593</a></li><li><code>test_compact_past_thinking</code>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1036" class="ref">tests/ds4_agent_test.c · 1036</a></li><li><a href="source.html#e0008" class="mono">agent_compact_clean_tail</a>　<a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L10625" class="ref">ds4_agent.c · 10625</a></li></ol><dl class=""><div><dt>原测试</dt><dd><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/ds4_agent_test.c#L1018-L1056" class="ref">test_compact_past_thinking</a></dd></div><div><dt>跟踪入口</dt><dd><a href="source.html#e0008" class="mono">agent_compact_clean_tail</a>　<a href="source.html#e0008">打开业务依赖</a></dd></div></dl><details><summary>查看原仓命令与断点顺序</summary><pre><code>gdb --args ./ds4_agent_test
+break test_compact_past_thinking
+run
+break agent_compact_clean_tail
+continue
+bt</code></pre><p class="hint">使用带调试符号的同版程序。核对当前栈内仍有原测试，再继续运行到退出。函数被内联或有同名实现时要按文件和行号定位。</p></details></details></section><section id="pending"><h2>哪些应用还不能算跑通？</h2><p>原仓本地 Agent 和 Server 分别尝试了三份不兼容的 GGUF，六次都因缺少 <code>deepseek4.block_count</code> 退出。没有带兼容权重的真实推理结果。</p><dl class=""><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_agent.c#L14762" class="ref">本地模型驱动的 Agent</a></dt><dd>载入受阻　本轮只观察到三份不兼容的模型在加载前被拒绝。核完整行动轮需要受支持的权重、真实提示及独立结果记录。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/ds4_server.c#L16186" class="ref">带权重的模型服务</a></dt><dd>载入受阻　三份不兼容文件均在启动时被拒绝。还需可用模型、就绪探针、实际请求和独立接收记录。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_compaction.py#L24" class="ref">近满窗口后的继续执行</a></dt><dd>条件未满足　原仓要求兼容权重、伪终端、pyte 和新输出位置。检查压缩、恢复后的动作及实际产物。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_agent_vision.py#L42" class="ref">视觉与编辑联动</a></dt><dd>条件未满足　需要视觉模型和指定图像资源。核工具看到的图像、文件修改和缓存命中。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_server_batching.py#L170" class="ref">多槽位的并发基线</a></dt><dd>条件未满足　需要可用服务，先比较成对结果一致性和基线，再看时延。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_server_speculative_stop.py#L210" class="ref">流式停止和工具续接</a></dt><dd>条件未满足　需要模型服务。脚本自行提供工具结果，不能替代外部执行。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_server_story.py#L14" class="ref">长输入后的回忆与续接</a></dt><dd>条件未满足　需要有足够上下文的端点。分别核首轮信息是否存在和后续输入能否复用。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_server_vision_live_state.py#L333" class="ref">视觉请求的会话路由</a></dt><dd>条件未满足　需要视觉服务，多次请求检查槽位和图像身份。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_server_vision_cache.py#L154" class="ref">视觉缓存的连续请求</a></dt><dd>条件未满足　要在同一输入下比较复用和冷算，脚本回填仍需和实际动作区分。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_server_vision_agent.py#L11" class="ref">外部客户端的图像任务</a></dt><dd>条件未满足　原脚本还依赖独立客户端。核任务文件与图像结果，不能只看对话。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_deepseek41_http.py#L40" class="ref">稀疏零权重协议夹具</a></dt><dd>条件未满足　原仓要求另备特定的 V4.1 文件。该夹具只能核 HTTP 和会话行为。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_qwen4_35b_http.py#L8" class="ref">Qwen 服务回归</a></dt><dd>条件未满足　需要匹配的 Qwen4 服务。核协议、响应和终止信号。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/test_qwen4_checkpoint_replay.py#L41" class="ref">检查点重放</a></dt><dd>条件未满足　需要原仓相应模型与已准备的重放条件。区分同一输入可恢复和动作再次执行。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/qwen4_agent_qa/README.md#L5" class="ref">原仓四轮编码任务</a></dt><dd>条件未满足　需要可推理的环境、隔离工作目录和原仓题目。逐轮核代码产物。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/qwen4_agent_qa/grade.py#L14" class="ref">四轮任务评分</a></dt><dd>条件未满足　需要完整四轮输出和对应题目。评分脚本不是 Agent 实现。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/tests/qwen4_agent_qa/recheck_ledger.py#L10" class="ref">账本任务再检查</a></dt><dd>条件未满足　需要原仓任务产物。这里对照业务验收思路，不证明宿主内置对账。</dd></div><div><dt><a href="https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/speed-bench/serve_concurrency_bench.py#L321" class="ref">服务负载比较</a></dt><dd>条件未满足　需要正常服务与固定输入。分开看端到端请求和引擎内计时。</dd></div></dl><div class="links"><a href="skills.html#T-09">看宿主能力边界</a><a href="verify.html#joint18">换题与个人复验</a></div></section>
+<nav class="pager" aria-label="前后页"><a href="source.html">← 源码指南</a><a href="#top">回到页首 ↑</a><a href="skills.html">能力缺口 →</a></nav></main>
+<footer><div>第一篇最终版　·　纯 C 学 AI　/　<a href="https://github.com/antirez/ds4/tree/18495dccf94a1f15c5e3442437dcfc01f1649859" class="mono">antirez/ds4 @ 18495dccf94a</a>　·　核对日 2027-01-01</div>
+<div>可将本页单独保存为 HTML。离线跨页请保留同一目录，访问上游原文需要联网。　<a href="../index.html">返回书架</a></div></footer>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const all = (selector, base=document) => Array.from(base.querySelectorAll(selector));
+  const clean = text => text.toLowerCase().trim().replace(/\s+/gu,' ');
+  const format = n => n.toLocaleString('en-US');
+  const delay = fn => { let frame; return () => {cancelAnimationFrame(frame);frame=requestAnimationFrame(fn);}; };
+  const anchor = () => {try {return decodeURIComponent(location.hash.slice(1));}catch{return '';}};
+  const clearHash = () => {if (location.hash) history.replaceState(null,'',location.href.split('#')[0]);};
+  const reveal = node => {
+    if (!node) return;
+    let p = node;
+    while(p) { if(p.tagName==='DETAILS') p.open=true;p=p.parentElement; }
+    requestAnimationFrame(() => node.scrollIntoView({block:'start'}));
+  };
+  let jump = id => reveal($(id));
+  const floating=document.querySelector('.float-tools');
+  if(floating){
+    const showTools=()=>{floating.hidden=window.scrollY<900;};
+    window.addEventListener('scroll',delay(showTools),{passive:true});
+    showTools();
+  }
+  if(document.body.dataset.page==='skills') {
+    const sets=all('.skillset');
+    const make = (key) => $(key).value;
+    const filters=['query','scope','depth','level','group'];
+    const rows=all('.skill').map(node=>({node,search:clean(node.textContent+' '+node.id)}));
+    function find(replace=true) {
+      if(replace)clearHash();
+      let count=0;
+      const terms=clean(make('query')).split(' ');
+      for(const {node,search} of rows) {
+        const v=node.dataset;
+        const hit=(!make('scope')||v.status===make('scope'))&&(!make('depth')||v.depth===make('depth'))&&
+           (!make('level')||v.level===make('level'))&&(!make('group')||node.parentElement.dataset.topic===make('group'))&&
+           terms.every(t=>search.includes(t));
+        node.hidden=!hit;
+        if(hit)count++;else node.open=false;
+      }
+      for(const block of sets)block.hidden=!block.querySelector('.skill:not([hidden])');
+      $('total').textContent=count ? '当前 '+count+' / 112 项　·　点击能力查看证据与验收' : '没有相符条目。请减少条件或清空筛选。';
+    }
+    function reset(){for(const n of filters)$(n).value='';}
+    for(const n of filters)$(n).addEventListener(n==='query'?'input':'change',()=>find());
+    $('reset').onclick=()=>{ reset();find(); };
+    $('only-five').onclick=()=>{reset();$('depth').value='P5';find();};
+    $('only-missing').onclick=()=>{reset();$('scope').value='缺口';find();};
+    jump=id=>{
+      const node=$(id);
+      if(node?.hidden&&node.classList.contains('skill')){reset();find(false);}
+      reveal(node);
+    };
+    find(false);
+  }
+
+  if(document.body.dataset.page==='source') {
+    const {sha,files,fn,topics,reasons,skills,groups,tests,frames}=DS4;
+    const ext='https://github.com/antirez/ds4/blob/'+sha+'/';
+    const first=new Set(['e0034','e0035','e0042','e0045']);
+    const input=['query','file','star','topic','ability','reach','run'];
+    const h=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const a=(href,txt,css='')=>'<a class="'+css+'" href="'+h(href)+'">'+h(txt)+'</a>';
+    const path=(file,from,to)=>ext+file+(from?'#L'+from+(to&&to!==from?'-L'+to:''):'');
+    const fixed=(file,l,msg,end)=>a(path(file,l,end),msg||'L'+l,'ref');
+    const def=(k,label)=>a('#'+k,label||fn[k].name,'mono');
+    const ff=(i,label)=>a('#F'+i,label||i+' '+files[i].path,'mono');
+    const linelist=(file,s)=>s.split(',').filter(Boolean).map(x=>{
+      const [start,end]=x.split('-');return fixed(file,start,'L'+x,end);
+    }).join(' ');
+    const row=(t,c)=>c?'<div><dt>'+h(t)+'</dt><dd>'+c+'</dd></div>':'';
+    const fold=(label,body,klass='')=>body?'<details class="'+klass+'"><summary>'+h(label)+'</summary>'+body+'</details>':'';
+    const list=(entries,cls='pins')=>entries.length?'<ul class="'+cls+'">'+entries.map(v=>'<li>'+v+'</li>').join('')+'</ul>':'';
+    const lite=(links)=>links.length?'<div class="lite">'+links.join('')+'</div>':'';
+    const next = {}, entry = {}, called={}, ids=Object.keys(fn), dirs=Object.keys(files);
+    const stacks={};
+    const visible=new Map();
+    let starter=false,previousFilter=null;
+    const explanation=$('mode').textContent;
+    const back=$('restore');
+    const remember=()=>{
+      if(starter||input.some(n=>$(n).value)) {
+        previousFilter=[starter,...input.map(n=>$(n).value)];
+        back.hidden=false;
+      }
+    };
+    back.onclick=()=>{
+      if(!previousFilter)return;
+      starter=previousFilter[0];
+      input.forEach((n,i)=>{$(n).value=previousFilter[i+1];});
+      find();reveal($('find'));
+    };
+    for(const key of ids) {
+      const f=fn[key];
+      (entry[f.file] ||= []).push(key);
+      for(const [other,at,how] of f.uses)(called[other]||=[]).push([key,at,how]);
+      const data=clean([key, f.name, files[f.file].path, f.scope, f.types, f.args, f.write, f.iface.map(u=>u[1]).join(' ')].join(' '));
+      for(const seg of f.parts) {
+        const t=topics[seg.t];
+        seg.search=clean([data,seg.title,t.name,t.keys.join(' '),t.keys.map(k=>skills[k][0]).join(' '),seg.id].join(' '));
+      }
+    }
+    for(const id of dirs) {
+      const v=files[id], bound=$('F'+id);
+      v.search=clean(bound.querySelector('summary').textContent+' '+bound.querySelector('.file-read').textContent+' '+id);
+      const deps=v.before.map(n=>ff(n,n+(n>id?' ↩':'')));
+      const uses=v.before.map(n=>{
+        const rows=v.edges[n];
+        const samples=rows.map(([name,role,z,r])=>h(role)+'　'+fixed(files[n].path,z,name)+'　→　'+fixed(v.path,r));
+        return fold(n+' '+files[n].path+' · '+samples.length+' 处',list(samples));
+      });
+      const extra=(v.duo?'<p class="note">024 与 025 合读。先认宿主的工具和状态，再读远程传输。最后返回宿主核对线程切换。</p>':'');
+      bound.querySelector('.aux').innerHTML=extra+(deps.length?'<div class="lite">前置与回看　'+deps.join('')+'</div>'+fold('查文件间依赖的真实位置',uses.join('')):'<p class="hint">本目录中无须先读其他业务文件。</p>');
+      const seq=entry[id]||[];
+      seq.sort((a,b)=>fn[a].i-fn[b].i);
+      seq.forEach((k,i)=>{next[k]=[seq[i-1],seq[i+1]];});
+    }
+    for (const [id,k] of Object.entries(frames)) (stacks[k]||=[]).push(id);
+
+    function graph(k,f,file) {
+      const block=[];
+      const chain=f.before.map(other=>def(other,fn[other].file+' · '+fn[other].name));
+      if(f.cycle)block.push('<p class="note">循环依赖，联合阅读　'+ids.filter(v=>fn[v].cycle===f.cycle).map(v=>def(v)).join('　')+'。先看入口与退出条件，再回到递归下降或嵌套消息。</p>');
+      block.push(fold('直接前置与回看 · '+chain.length,chain.length?lite(chain):'<p>没有定位到入选函数前置，仍须检查外部接口。</p>'));
+      const pairs=(edges,reverse)=>edges.slice().sort((x,y)=>x[1]-y[1]).map(([other,at,how])=>{
+        const a=fn[other],line=reverse?files[a.file].path:file;
+        return h(how)+'　'+def(other,a.file+' · '+a.name)+'　'+fixed(line,at,line+':'+at);
+      });
+      block.push(fold('实际调用或引用点 · '+f.uses.length,list(pairs(f.uses,false))));
+      const parents=called[k]||[];
+      block.push(fold('上层调用与引用 · '+parents.length,list(pairs(parents,true))));
+      const contracts=f.iface.map(([n,name,type,x,y,line])=>h(type)+'　'+fixed(files[n].path,x,n+' · '+name,y)+'　→　'+fixed(file,line));
+      block.push(fold('用到的声明与类型 · '+contracts.length,list(contracts)));
+      block.push(fold('外部接口与未选符号 · '+f.other.length,list(f.other.map(([n,z,text])=>fixed(file,z,n+' · L'+z)+'　'+h(text)))));
+      block.push(fold('动态回调与登记位置',list(f.callbacks.map(([name,at,target,by,line])=>
+        fixed(file,at,name)+'　可对照 '+def(target)+'，登记者 '+def(by)+' '+fixed(files[fn[by].file].path,line)+'。实际对象另核。'))));
+      return block.join('');
+    }
+    function test(k,f) {
+      const evidence=stacks[k]||[];
+      let text=evidence.length?'<p><b>实际断点</b>　'+evidence.map(j=>a('lab.html#'+j,j+' · '+f.name)).join('　')+'</p>':'';
+      const r=f.route;
+      if(r) {
+        const [group,keys,lines]=r;
+        const chain=keys.map((id,i)=>{
+          const v=tests[id]||fn[id],path=tests[id]?v.path:files[v.file].path;
+          const label=tests[id]?fixed(path,v.a,v.name,v.b):def(id);
+          return label+(i<lines.length?'　'+fixed(path,lines[i],'查 L'+lines[i]):'');
+        });
+        text+=fold('同组命中与静态路径 · '+groups[group],
+          '<p class="hint">从同组进入的原测试或辅助函数沿静态关系查找。它不能替代栈帧记录，也不能证明每条分支都已走过。</p>'+
+          '<ol class="trace">'+chain.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+a('lab.html#run-'+group,'核对本组原命令'));
+      }
+      return text;
+    }
+
+    function showPart(s,file) {
+      const t=topics[s.t], title=s.title||t.name;
+      const groupLinks=s.observed.split(' ').filter(Boolean).map(code=>{
+        const [j,n]=code.split('=');return a('lab.html#run-'+j,groups[j]+' · '+n+' 行');
+      });
+      const refs=t.keys.map(k=>a('skills.html#'+k,k+' '+skills[k][0]+' · '+skills[k][1]));
+      const multi=s.a===s.b?'L'+s.a:'L'+s.a+'–'+s.b;
+      return '<div class="part" id="'+s.id+'" data-star="'+s.s+'"><h3><span class="stars">'+('★'.repeat(s.s))+'</span>　'+h(title)+'</h3>'+
+        '<div class="lite">'+fixed(file,s.a,multi+' 原文 ↗',s.b)+'<b>'+s.n+' 净行</b>'+a('#'+s.id,'本段链接')+a('map.html#T'+s.t,s.title?t.name:'查看业务主题')+'</div>'+
+        (s.title?'':'<p>'+h(reasons[s.why])+'</p>')+
+        '<div class="statline"><span>命中 '+s.hit+'</span><span>可计未中 '+(s.meas-s.hit)+'</span><span>无独立计数 '+(s.n-s.meas)+'</span></div>'+
+        fold('逐行复核与原仓对照','<dl>'+row('实际取用',linelist(file,s.runs))+row('存在计数',linelist(file,s.counter)||'无独立位置')+
+        row('实际命中',linelist(file,s.positive)||'没有记录')+row('原仓组命中',groupLinks.join('　'))+'</dl><p class="hint">按物理位置取并集。不同组可以反复经过同一行。无法由同组计数推断某条断言验证了全部分支。</p>')+
+        fold('能力、学习问题与独立核验','<p>'+h(t.why)+'</p><p>独立检查　'+h(t.check)+'</p><p class="hint">本主题的相关能力。每项的实际支撑范围请查对应证据。</p><p>'+refs.join('　')+'</p>')+
+        '</div>';
+    }
+    function output(key) {
+      const el=$(key),pane=el.querySelector('.fn-info');
+      if(pane.dataset.ready)return;
+      const f=fn[key],file=files[f.file].path;
+      const use=visible.get(key)||f.parts;
+      const jumpTo=next[key];
+      const hooks=[
+        row('形参与类型',h([f.args,f.types].filter(Boolean).join('　/　'))),
+        row('写入字段线索',h(f.write)),
+        row('返回与状态',h(f.returns)+' '+linelist(file,f.at)),
+        row('条件判断',linelist(file,f.condition)),
+        row('循环',linelist(file,f.loop)),
+        row('异常线索',linelist(file,f.failure)),
+        row('资源收尾线索',linelist(file,f.free))
+      ].join('');
+      const direct=use.map(x=>x.id);
+      const hidden=f.parts.filter(p=>!direct.includes(p.id));
+      pane.innerHTML=lite([a('#'+key,'函数直达'),ff(f.file,'文件 '+f.file),a('#find','回到筛选')])+
+        '<p class="hint">'+h(file)+' · '+h(f.scope)+' · 取 '+f.n+' 行'+(f.omit?'，另列 '+f.omit+' 行':'')+
+        (hidden.length?'。当前隐藏 '+hidden.length+' 个区段。':'')+'</p>'+
+        (f.focus?'<div class="inset"><p><strong>阅读重点</strong>　'+h(f.focus)+'</p></div>':'')+
+        test(key,f)+use.map(s=>showPart(s,file)).join('')+
+        fold('输入、状态、分支与资源','<p class="hint">以下是整个选读函数的静态定位线索。参数名和字段写入不能单独证明资源归属或实际分支。请回到上下文检查输入、所有权和失败返回。</p><dl>'+hooks+'</dl>')+
+        graph(key,f,file)+lite([jumpTo[0]?def(jumpTo[0],'← '+fn[jumpTo[0]].name):'',jumpTo[1]?def(jumpTo[1],fn[jumpTo[1]].name+' →'):''])+
+        hidden.map(s=>'<span id="'+s.id+'"></span>').join('');
+      pane.dataset.ready='1';
+    }
+    for(const k of ids)$(k).addEventListener('toggle',()=>{if($(k).open)output(k);});
+    function reset(){
+      starter=false;
+      for(const k of input)$(k).value='';
+    }
+    function find(manual=true) {
+      if(manual){
+        clearHash();
+        previousFilter=null;
+        back.hidden=true;
+      }
+      $('mode').textContent=explanation;
+      const [search,only,star,topic,skill,reach,run]=input.map(v=>$(v).value);
+      const terms=clean(search).split(' ').filter(Boolean);
+      if(run||topic||skill||reach)$('advanced').open=true;
+      const active=!!(starter||only||star||topic||skill||reach||run||terms.length);
+      if(!run&&!topic&&!skill&&!reach&&(!active||starter))$('advanced').open=false;
+      const prev=new Map(visible);
+      let n=0,sections=0,hit=0,eligible=0,net=0,inRun=0;
+      const showing=[];
+      visible.clear();
+      for(const id of dirs) {
+        const extFile=files[id], el=$('F'+id);
+        const narrow=only&&only!==id;
+        let count=0,sum=0;
+        for(const key of (entry[id]||[])) {
+          const f=fn[key];
+          const node=$(key);
+          const parts=(narrow||(starter&&!first.has(key)))?[]:f.parts.filter(s=>
+            (!star||s.s===+star)&&(!topic||s.t===topic)&&(!skill||topics[s.t].keys.includes(skill))&&
+            (!reach||(reach==='hit'?s.hit>0:reach==='zero'?s.meas&&!s.hit:!s.meas))&&
+            (!run||s.observed.split(' ').some(g=>g.startsWith(run+'=')&&+g.split('=')[1]>0))&&
+            terms.every(t=>s.search.includes(t)||extFile.path.toLowerCase().includes(t)||id===t));
+          if(node.hidden!==!parts.length)node.hidden=!parts.length;
+          if(!parts.length){node.open=false;continue;}
+          visible.set(key,parts);
+          count++;n++;
+          const amount=parts.reduce((t,s)=>t+s.n,0);
+          sum+=amount;net+=amount;
+          for(const p of parts) {
+            sections++;hit+=p.hit;eligible+=p.meas;
+            if(run)inRun+=Number(p.observed.split(' ').find(s=>s.startsWith(run+'=')).split('=')[1]);
+          }
+          if(!prev.has(key)||prev.get(key).map(p=>p.id).join()!==parts.map(p=>p.id).join()) {
+            const stars=node.querySelector('.stars'),mark=Math.max(...parts.map(x=>x.s));
+            stars.textContent='★'.repeat(mark);stars.setAttribute('aria-label',mark+' 星');
+            node.querySelector('.subcount').textContent='L'+(parts.length===f.parts.length?f.a:parts[0].a)+' · '+amount+' 行'+(parts.length!==f.parts.length?' / '+f.n:'');
+            const pane=node.querySelector('.fn-info');
+            delete pane.dataset.ready;
+            if (node.open)output(key);
+          }
+        }
+        const interfaceOnly=!narrow&&!starter&&!star&&!topic&&!reach&&!skill&&!run&&
+          (!terms.length||terms.every(t=>extFile.search.includes(t)));
+        el.hidden=!count&&!interfaceOnly;
+        if(el.hidden){el.open=false;continue;}
+        showing.push(id);
+        $('count'+id).textContent=count+' 个定义 · '+format(sum)+' 行'+(!count?' · 接口与数据':'');
+      }
+      for(const id of showing){
+        const seq=(entry[id]||[]).filter(k=>visible.has(k));
+        seq.forEach((k,i)=>{
+          const adjacent=[seq[i-1],seq[i+1]];
+          if(adjacent[0]!==next[k][0]||adjacent[1]!==next[k][1]){
+            next[k]=adjacent;
+            const element=$(k);
+            delete element.querySelector('.fn-info').dataset.ready;
+            if(element.open)output(k);
+          }
+        });
+        $('F'+id).open=active&&(showing.length<=2||visible.size<14);
+      }
+      if(!showing.length)$('total').textContent='没有符合条件的区段。请减少筛选条件或清空筛选。';
+      else {
+        let extra=run?'本组命中 '+format(inRun)+' 行　·　':'';
+        $('total').innerHTML=(starter?'开篇　':'')+showing.length+' 份文件 · '+format(n)+' 个定义 · '+format(sections)+' 个区段 · <b>'+format(net)+' 净行</b>'+
+          '<br><span class="liveinfo">'+extra+'全部组命中 '+format(hit)+'　·　可计未中 '+format(eligible-hit)+'　·　无独立计数 '+format(net-eligible)+'</span>';
+      }
+      $('starter').setAttribute('aria-pressed',String(starter));
+    }
+    const filter=delay(()=>find());
+    for(const id of input)$(id).addEventListener(id==='query'?'input':'change',filter);
+    $('starter').onclick=()=>{const old=starter;reset();starter=!old;find();};
+    $('reset').onclick=()=>{reset();find();};
+    $('all-files').onclick=()=>{for (const id of dirs)if(!$('F'+id).hidden)$('F'+id).open=true;};
+    $('close-files').onclick=()=>{for (const id of dirs)$('F'+id).open=false;};
+    jump=id=>{
+      if(!id)return;
+      if(id==='first'||/^(star[1-5]|topic\d+|run-\w+)$/.test(id)){
+        reset();
+        if(id==='first')starter=true;
+        else if(id.startsWith('star'))$('star').value=id.slice(4);
+        else if(id.startsWith('topic'))$('topic').value=id.slice(5);
+        else $('run').value=id.slice(4);
+        find(false);reveal($('total'));return;
+      }
+      const key=id.split('-')[0];
+      if(Object.hasOwn(fn,key)){
+        if(!visible.has(key)||(id!==key&&!visible.get(key).some(x=>x.id===id))){
+          remember();reset();find(false);
+          $('mode').textContent='已临时显示全目录。查看目标后可恢复之前的筛选。';
+        }
+        const el=$(key);$('F'+fn[key].file).open=true; el.open=true;output(key);
+        all('.focused').forEach(node=>node.classList.remove('focused'));
+        if(id!==key)$(id)?.classList.add('focused');
+        reveal($(id)||el);return;
+      }
+      if(/^F\d\d\d$/.test(id)&&$(id)?.hidden){remember();reset();find(false);}
+      reveal($(id));
+    };
+    find(false);
+  }
+  window.addEventListener('hashchange',()=>jump(anchor()));
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a');
+    if(a?.hash&&a.origin===location.origin&&a.pathname===location.pathname&&a.hash===location.hash){
+      e.preventDefault();jump(anchor());
+    }
+  });
+  if(anchor())jump(anchor());
+})();
+</script></body></html>

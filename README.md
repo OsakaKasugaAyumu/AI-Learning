@@ -1,5 +1,23 @@
 # AI Learning · 纯 C 学 AI
 
+## [第一篇最终版 · 用 ds4 读懂 Agent →](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/)
+
+四个工具调用看起来都收齐了，流里却少了最后的结束标记。文件会被写入吗？从 **[四个函数 · 144 个有效净行](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/source.html#first)** 开始，对照 [上游脚本的成功与拒绝用例](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/lab.html#api)，看纯 C 宿主如何决定是否行动。
+
+| 阅读目的 | 独立入口 |
+| --- | --- |
+| 按问题理解 Agent Harness 与 AI 应用工程 | [60 个业务主题与计量口径](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/map.html) |
+| 按依赖读文件、函数与星级区段 | [从底向上源码阅读指南](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/source.html) |
+| 对照原仓程序、命中行与断点 | [原仓验证](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/lab.html) |
+| 查哪些能力还需独立补足 | [112 项能力与缺口](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/skills.html) · [五个 P5 目标与联合验收](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/verify.html) |
+
+固定 [antirez/ds4 · 18495dcc](https://github.com/antirez/ds4/tree/18495dccf94a1f15c5e3442437dcfc01f1649859)，2027 年 1 月 1 日核对。第一篇深入 Agent、工具调用与模型服务。涉及引擎时只读应用接口和控制逻辑，模型内部算法留到第二篇。33 份文件、1,601 个定义、1,729 段，共 **37,929 净行**。占当前版本 54 份自有产品 C 文件和头文件的 144,867 个函数净行的 **26.18%**。全星级可查，目录总量不代表首次投入。
+
+原版 C 程序连接本地模型替身，12 个响应情形和 1 个交互情形通过。真实模型、实机、跨进程业务恢复和本人独立验收仍待验证。本站给出固定源码链接与学习定位，具体代码和许可由上游维护。
+
+<details>
+<summary>往期版本 · 双仓、九仓与旧版实测</summary>
+
 ## [第一篇 · 从 hax 到 ds4，读懂一次 Agent 行动 →](https://osakakasugaayumu.github.io/AI-Learning/part-1/)
 
 **[先读 hax 的 100 行](https://osakakasugaayumu.github.io/AI-Learning/part-1/hax.html#first-read)**　·　**[再看 ds4 的 113 行](https://osakakasugaayumu.github.io/AI-Learning/part-1/ds4.html#first-ds4)**　·　**[两仓技术缺口](https://osakakasugaayumu.github.io/AI-Learning/part-1/gaps.html)**
@@ -49,6 +67,8 @@
 
 </details>
 
+</details>
+
 ## 学习手册与原有练习
 
 [打开学习手册](https://osakakasugaayumu.github.io/AI-Learning/)　·　[从第一张任务卡开始](https://osakakasugaayumu.github.io/AI-Learning/tasks/01.html)　·　[写一份本地记录](https://osakakasugaayumu.github.io/AI-Learning/record.html)
@@ -82,6 +102,8 @@
 - 编辑内容只在当前页面处理。站点不上传，也不自动保存草稿。离开前请确认已下载。
 
 ## 本地阅读与维护
+
+- 第一篇最终版由 `tools/final_book.py` 读取 `content/part-1-final/` 及共用依据索引生成。六页均内嵌 Harness 样式与离线筛选。保存 `docs/part-1-final/` 可在本地按相对路径阅读，返回书架需保留上级目录。访问上游原文需联网。
 
 直接打开 [docs/index.html](docs/index.html) 即可阅读，也可以从仓库根目录运行以下命令。生成器只用 Python 3.10 及以上版本的标准库。
 
