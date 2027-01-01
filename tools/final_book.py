@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from html import escape
 from pathlib import Path
 import json
+import ds4_notes
 
 PROJECT = Path(__file__).resolve().parents[1]
 THEME = PROJECT / 'theme'
@@ -95,6 +96,7 @@ def home():
     assert lines(ks)==144
     intro='''<p class="lead">四个工具调用都收齐了，却少了最后的结束事件。程序能写文件吗？</p>'''
     intro+=links(link('#first','先读 4 个函数 · 144 行 →','primary'),link('lab.html#api','对照上游用例'),link('source.html','打开完整目录'))
+    intro+=links(link(ds4_notes.address('025','edit'),'写 025 公开笔记 ↗'),link('../ds4-notes/index.html','源码笔记与面试复习'))
     rows=[]
     for j,(k,question,answer) in enumerate(zip(ks,[
         '这一批请求完整吗？','谁能把响应交出去？','每一个结果交给谁？','什么时候继续下一轮？'],[
@@ -284,6 +286,7 @@ def verify_page():
 def code_page():
     intro='<p class="lead">先看一条调用如何结束，再从最小依赖往上读。每个文件独立编号，筛选只改变显示范围。展开函数即可查逐段原文、调用位置、命中证据和独立核验。</p>'
     intro+=links(link('#first','只看开篇 144 行','primary'),link('#F024','024 行动轮'),link('#F025','025 远程会话'),link('#F026','026 模型服务'),link('map.html#measure','计量口径'))
+    intro+=links(link('../ds4-notes/index.html','源码笔记与面试复习'),link(ds4_notes.address('025','edit'),'写 025 公开笔记 ↗'))
     keys={k for z in T.values()for k in z['keys']}
     controls=(search('query','搜索函数、文件、区段或符号','如 api_turn、回填、ds4_server.c')+
         select('star','区段星级',[(s,'★'*s+' '+v)for s,v in STAR.items()],'全部星级')+
@@ -310,7 +313,8 @@ def code_page():
     for n,v in W.items():
         title=f'<span class="num">{n}</span><code>{e(v["path"])}</code><span class="about-file">{e(v["title"])}</span><span class="subcount" id="count{n}">{v["count"]} 个定义 · {v["lines"]:,} 行</span>'
         info='<div class="file-read"><p>'+e(v['read'])+'</p><p><b>核验</b>　'+e(v['test'])+'</p>'
-        info+=links(src(v['path'],'固定原件 ↗'),link('#F'+n,'文件直达'),link('#find','回到筛选'))+'<div class="aux"></div>'
+        info+=links(src(v['path'],'固定原件 ↗'),link(ds4_notes.address(n,'edit'),'写公开笔记 ↗'),
+                    link('../ds4-notes/index.html#F'+n,'复习本文件'),link('#F'+n,'文件直达'),link('#find','回到筛选'))+'<div class="aux"></div>'
         if v['decl']:
             decl=''.join('<li>'+e(typ)+'　'+src(pos(v['path'],a,b),name)+'　<span class="numsmall">L'+str(a)+('–'+str(b) if a!=b else '')+'</span></li>'for name,typ,a,b in v['decl'])
             info+=more(f'接口、类型与数据入口 · {len(v["decl"])}','<ul class="split">'+decl+'</ul>',cls='decl',opened=not v['count'])

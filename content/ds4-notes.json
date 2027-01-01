@@ -1,0 +1,347 @@
+{
+  "001": {
+    "path": "ds4_ssd.h",
+    "group": "资源与配置",
+    "question": "缓存预算既能填容量又能填专家数量。你怎么从接口看出调用方拿到的单位？",
+    "focus": [
+      "ds4_parse_gib_arg",
+      "ds4_parse_streaming_cache_experts_arg"
+    ],
+    "blank": "d9b7e9e0df669fa5f459f748a0c720f6ef5ec183"
+  },
+  "002": {
+    "path": "ds4.h",
+    "group": "会话与上下文",
+    "question": "一次会话被取消后，谁持有句柄？取消、执行失败和正常结束要怎样区分？",
+    "focus": [
+      "ds4_session_create",
+      "ds4_session_set_cancel",
+      "ds4_session_free"
+    ],
+    "blank": "8a6bfa33408659aee0497c9d494d333805c67f63"
+  },
+  "003": {
+    "path": "ds4_json.h",
+    "group": "输入与协议",
+    "question": "JSON 被截在转义符或嵌套对象中间时，怎么判断还有哪些字节没读完？",
+    "focus": [
+      "f1190",
+      "f1187"
+    ],
+    "blank": "d47e41451c981deda913d45aa91d31fafe1178db"
+  },
+  "004": {
+    "path": "ds4_tool_text.h",
+    "group": "输入与协议",
+    "question": "正文恰好包含工具的结束标记，而且标记跨了两个分片，怎样避免误截断？",
+    "focus": [
+      "f1325",
+      "f1324"
+    ],
+    "blank": "2fac0c380c3ec34a642556c61a9e93654eaf3201"
+  },
+  "005": {
+    "path": "ds4_web.h",
+    "group": "Agent 与工具",
+    "question": "谁能同意这次网页操作？如果等待期间用户取消，回调和请求怎样对应？",
+    "focus": [
+      "ds4_web_config",
+      "ds4_web_create",
+      "ds4_web_free"
+    ],
+    "blank": "1c0890f3513f48dc6266f9bb93becbef7d1bba69"
+  },
+  "006": {
+    "path": "ds4_image.h",
+    "group": "输入与协议",
+    "question": "图像字节和解码结果归谁所有？解码失败时，调用方还需要清理什么？",
+    "focus": [
+      "ds4_image",
+      "ds4_image_decode_memory",
+      "ds4_image_free"
+    ],
+    "blank": "b1e25c8f4c9eeea55d77d7352035d383f03426fc"
+  },
+  "007": {
+    "path": "ds4_kvstore.h",
+    "group": "会话与上下文",
+    "question": "读回缓存后，哪些状态有依据说已恢复？哪些外部工具结果还得另外核对？",
+    "focus": [
+      "ds4_kvstore_load_result",
+      "ds4_kvstore_trailer_hooks"
+    ],
+    "blank": "94e9b2507821dbe41f5bb21a4953de792eb066ad"
+  },
+  "008": {
+    "path": "ds4_gpu_mgpu.h",
+    "group": "资源与配置",
+    "question": "编译期上限、启动时指定的设备数和实际可用设备数分别能说明什么？",
+    "focus": [
+      "DS4_MAX_GPUS",
+      "ds4_gpu_config"
+    ],
+    "blank": "98f398b56312307825fb3c88576d53ce64267416"
+  },
+  "009": {
+    "path": "ds4_gpu_args.h",
+    "group": "资源与配置",
+    "question": "设备参数解析失败时，调用方通过什么通道知道错误发生在哪里？",
+    "focus": [
+      "parse_gpu_vram_arg",
+      "format_gpu_layout_line"
+    ],
+    "blank": "5ef9e1a03de01b48267ee499ee8b5f9eb75cb0e7"
+  },
+  "010": {
+    "path": "ds4_distributed.h",
+    "group": "服务与并发",
+    "question": "配置已经解析成功，还要等到哪个信号才能接收推理请求？",
+    "focus": [
+      "ds4_dist_cli_parse_result",
+      "ds4_dist_session_route_ready"
+    ],
+    "blank": "70e49864922cef62c2f744305c22ff04e787524b"
+  },
+  "011": {
+    "path": "ds4_tp.h",
+    "group": "服务与并发",
+    "question": "主程序启动到一半失败，哪些后端对象由它负责收尾？从哪组接口能看出来？",
+    "focus": [
+      "ds4_tp_identity",
+      "ds4_tp_create",
+      "ds4_tp_free"
+    ],
+    "blank": "a2cec47f1c2915b589092cc7edda2275d40f7165"
+  },
+  "012": {
+    "path": "ds4_linux_memory.h",
+    "group": "资源与配置",
+    "question": "系统内存读数缺失或单位不一致时，为什么不能直接把它当作进程的内存峰值？",
+    "focus": [
+      "f3570",
+      "f3571"
+    ],
+    "blank": "1f19d064af87b54485a3dc399c85cb769ca27743"
+  },
+  "013": {
+    "path": "ds4_gpu.h",
+    "group": "资源与配置",
+    "question": "拿到一个不透明的张量句柄后，宿主什么时候才能安全地读到结果？",
+    "focus": [
+      "ds4_gpu_tensor",
+      "ds4_gpu_tensor_read",
+      "ds4_gpu_synchronize"
+    ],
+    "blank": "9bcff878f8eaf0e4c9f9cd00f74db163a65796d9"
+  },
+  "014": {
+    "path": "ds4_ssd.c",
+    "group": "资源与配置",
+    "question": "同一个数字按容量和按数量解析会得到什么？空值、错误单位和越界在哪里被拒绝？",
+    "focus": [
+      "f3563",
+      "f3564"
+    ],
+    "blank": "ddc5352bd16301c8448c51ec57bd0abad0039c66"
+  },
+  "015": {
+    "path": "ds4_gpu_args.c",
+    "group": "资源与配置",
+    "question": "设备列表中有空项、负数或太多条目时，如何避免把半份配置交给后续模块？",
+    "focus": [
+      "f4484",
+      "f4485"
+    ],
+    "blank": "1502557d481c7dd135a08ab354d74d52d89b5052"
+  },
+  "016": {
+    "path": "ds4_image.c",
+    "group": "输入与协议",
+    "question": "从文件和内存读取图像时，哪一步开始拥有缓冲区？两条失败路径的释放责任相同吗？",
+    "focus": [
+      "f2060",
+      "f2059",
+      "f2062"
+    ],
+    "blank": "d8b52582a5d673015014464f0e99db3ac71b1f5d"
+  },
+  "017": {
+    "path": "ds4_web.c",
+    "group": "Agent 与工具",
+    "question": "浏览器工具等到页面就绪之前，如果请求被取消或回复迟到，宿主还能接受哪个结果？",
+    "focus": [
+      "f0590",
+      "f0569",
+      "f0579"
+    ],
+    "blank": "6f1daf4f423066bc2e49fc978c49b72e47d5f088"
+  },
+  "018": {
+    "path": "ds4_distributed.c",
+    "group": "服务与并发",
+    "question": "配置冲突和路由尚未就绪都会导致请求无法执行，怎样从程序中区分这两种情况？",
+    "focus": [
+      "f3814",
+      "f3815",
+      "f3755"
+    ],
+    "blank": "e309776ee17905ba558479547025b2f3381c7c4c"
+  },
+  "019": {
+    "path": "ds4_tp.c",
+    "group": "服务与并发",
+    "question": "并行配置从哪一层传到引擎？配置互相冲突时，怎样在执行前报错？",
+    "focus": [
+      "f3839",
+      "f3840"
+    ],
+    "blank": "b6f584f5041f4f54d11f52aa06756ca73c87f2b7"
+  },
+  "020": {
+    "path": "ds4.c",
+    "group": "会话与上下文",
+    "question": "会话同步被打断时，如何分开检查模型状态、对话历史和已经发生的外部动作？",
+    "focus": [
+      "f3243",
+      "f3244"
+    ],
+    "blank": "b013a2d8b230ecc584880ab963993fef6aa42243"
+  },
+  "021": {
+    "path": "ds4_prompt_prefix.h",
+    "group": "会话与上下文",
+    "question": "把固定前缀追加到会话时，角色和轮次如何保持一致？空前缀会改变什么？",
+    "focus": [
+      "f1261"
+    ],
+    "blank": "17511755a2943e453c1487ad20101e8c8239fa17"
+  },
+  "022": {
+    "path": "ds4_prompt_prefix.c",
+    "group": "会话与上下文",
+    "question": "前缀文件里有错误的角色标记时，如何定位错误，并防止残缺的提示进入会话？",
+    "focus": [
+      "f1259",
+      "f1260",
+      "f1258"
+    ],
+    "blank": "d3b54f2318de555abbe165023eb19cf11820d441"
+  },
+  "023": {
+    "path": "ds4_kvstore.c",
+    "group": "会话与上下文",
+    "question": "前缀相同就一定能复用缓存吗？遇到截断文件或空间不足，你会检查哪一步？",
+    "focus": [
+      "f1053",
+      "f1054",
+      "f1026"
+    ],
+    "blank": "97562cddce34a324011b73c038c27b65c587463a"
+  },
+  "024": {
+    "path": "ds4_agent.c",
+    "group": "Agent 与工具",
+    "question": "一次 Agent 循环里，模型提议、实际执行和结果回填分别在哪一步发生？如何证明动作只执行了一次？",
+    "focus": [
+      "f0292",
+      "f0298",
+      "f0320"
+    ],
+    "blank": "3a0a73ee5aacb5b08efc76bd336329e979efe6d2"
+  },
+  "025": {
+    "path": "ds4_agent_api.h",
+    "group": "Agent 与工具",
+    "question": "四个工具调用都收齐了，却少了最后的 [DONE]。程序还会写文件吗？你会用哪两条证据回答？",
+    "focus": [
+      "e0034",
+      "e0035",
+      "e0042",
+      "e0045"
+    ],
+    "blank": "0d42940b6c96b7dda9bb1b9a45f3529f812fec46"
+  },
+  "026": {
+    "path": "ds4_server.c",
+    "group": "服务与并发",
+    "question": "同一笔请求在排队、生成、发送时分别断开，怎样判断槽位能否安全交给下一个请求？",
+    "focus": [
+      "f0861",
+      "f0862",
+      "f0851"
+    ],
+    "blank": "601f3f5818df54df78e18c3230c946512bbba914"
+  },
+  "027": {
+    "path": "ds4_cli.c",
+    "group": "Agent 与工具",
+    "question": "一次性命令和交互会话收到同样的中断信号，历史记录和下一次输入有何差别？",
+    "focus": [
+      "f4474",
+      "f4471"
+    ],
+    "blank": "d54b133834dfbe37e47c7531f181dad37f5c029f"
+  },
+  "028": {
+    "path": "ds4_eval_cases.h",
+    "group": "评测与性能",
+    "question": "评测题的来源、答案类型和可接受答案分别影响哪一步？哪些题不能直接按字符串相等判分？",
+    "focus": [
+      "eval_answer_kind",
+      "eval_case",
+      "eval_source"
+    ],
+    "blank": "fa910674c59c945a39e453a485211e1ad5f9736f"
+  },
+  "029": {
+    "path": "ds4_eval_cases.c",
+    "group": "评测与性能",
+    "question": "题库有多少题和这次实际评了多少题是同一个数吗？去哪里核对筛选后的分母？",
+    "focus": [
+      "eval_hard_sources",
+      "eval_hard_case_count"
+    ],
+    "blank": "dd2a15da3ef60ddb9abbf8ebd49d9752a2e29136"
+  },
+  "030": {
+    "path": "ds4_eval.c",
+    "group": "评测与性能",
+    "question": "模型输出没变，重新评分后准确率却变了。怎么排查答案提取、判题规则和跳过样本？",
+    "focus": [
+      "f4280",
+      "f4269",
+      "f4286"
+    ],
+    "blank": "511860b9edb496d2d0dfebdb27d17d49163abaf1"
+  },
+  "031": {
+    "path": "ds4_bench.c",
+    "group": "评测与性能",
+    "question": "为什么预填和逐词生成要分开计时？两次跑分前，你会先对齐哪些输入和运行条件？",
+    "focus": [
+      "f4356",
+      "f4348"
+    ],
+    "blank": "ddc94c516213f4c4d70c46318a502916b8a2d6df"
+  },
+  "032": {
+    "path": "gguf-tools/quality-testing/score_official.c",
+    "group": "评测与性能",
+    "question": "对照模型输出时，如何确认双方比较的是同一个目标位置？位置错一位会怎样影响结论？",
+    "focus": [
+      "f4325",
+      "f4333"
+    ],
+    "blank": "ca418df43e4b34e0359efb4cdcb0562f674682ab"
+  },
+  "033": {
+    "path": "speed-bench/session_concurrency_bench.c",
+    "group": "评测与性能",
+    "question": "并发吞吐提高之前，如何先用顺序执行的基线确认每个会话拿到了正确的结果？",
+    "focus": [
+      "f4398",
+      "f4401"
+    ],
+    "blank": "da1b82e9fe7f58178cf6124e7f13492e02bb7819"
+  }
+}

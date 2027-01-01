@@ -2,6 +2,8 @@
 
 **[第一篇最终版 · 用 ds4 读懂 Agent](https://osakakasugaayumu.github.io/AI-Learning/part-1-final/)**
 
+[写 025 公开笔记](https://github.com/OsakaKasugaAyumu/AI-Learning/edit/main/notes/ds4/ds4_agent_api.h.md) · [笔记目录](https://github.com/OsakaKasugaAyumu/AI-Learning/blob/main/notes/ds4/README.md) · [面试复习](https://osakakasugaayumu.github.io/AI-Learning/ds4-notes/)
+
 在 [antirez/ds4](https://github.com/antirez/ds4/tree/18495dccf94a1f15c5e3442437dcfc01f1649859) 的 C 源码中追踪一次工具调用。模型提出请求，宿主决定是否执行，再把结果交给模型。
 
 ## 先读 144 行

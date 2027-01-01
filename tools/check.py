@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 import re
 
 from check_final import check_final, inline as verify_final
+import ds4_notes
 from check_part1 import check_volume, verify_inline
 from build import (
     OUT, CONTENT, THEME, PAGES, build, load, checks, tasks, guides, repos,
@@ -42,7 +43,7 @@ class Markup(HTMLParser):
             require(a['id'] and a['id'] not in self.ids, (self.path, a['id']))
             self.ids.add(a['id'])
         if tag == 'script':
-            if self.path.startswith(('part-1/', 'part-1-final/')):
+            if self.path == ds4_notes.BOOK or self.path.startswith(('part-1/', 'part-1-final/')):
                 require(not attrs, (self.path, 'guide must have one local inline script'))
             else:
                 require(a.get('src') in ('study.js', '../study.js'), (self.path, 'script'))
@@ -73,6 +74,7 @@ class Markup(HTMLParser):
 def check_content():
     check_volume(require)
     check_final(require)
+    ds4_notes.check(require)
     require(len(tasks) == len(load('tasks')) == len(order) == 32, 'task count')
     require(set(tasks) == set(order) == set(guides) == set(practice), 'missing guide')
     require(len(checks) == len(load('checks')) == 95, 'check count')
@@ -135,6 +137,13 @@ def check_pages():
             verify_inline(name, html, require)
         elif name.startswith('part-1-final/'):
             verify_final(name, html, require)
+        elif name == ds4_notes.BOOK:
+            for asset in ('reader.css', 'ds4-notes.css', 'ds4-notes.js'):
+                require((THEME/asset).read_text('utf8') in html, (name, asset))
+            require(html.count('<script>') == html.count('</script>') == 1, name)
+            for n in ds4_notes.NOTES:
+                require(f'id="F{n}"' in html and ds4_notes.address(n,'edit') in html,
+                        (n, 'missing review or editor'))
         parser = Markup(name)
         parser.feed(html)
         parser.close()

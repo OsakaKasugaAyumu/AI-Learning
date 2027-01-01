@@ -457,6 +457,8 @@ def build():
     first = final_pages()
     assert not set(PAGES).intersection(first)
     PAGES.update(first)
+    import ds4_notes
+    PAGES[ds4_notes.BOOK] = ds4_notes.page()
     OUT.mkdir(exist_ok=True)
     for rel,html in PAGES.items():
         destination=OUT/rel
